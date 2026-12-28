@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "BuildSession": {
+      "title": "Model Kit Build Session",
+      "description": "Per-builder saved assembly progress, completed runner batches, active schedule mode, and personal notes for the RX-93 Nu Gundam Double Fin Funnel kit.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the builder who owns this build session",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "kitName": {
+          "type": "string",
+          "description": "Display title of the model kit build session",
+          "maxLength": 160
+        },
+        "routeMode": {
+          "type": "string",
+          "description": "Active assembly schedule mode (smart or orig)",
+          "maxLength": 16,
+          "pattern": "^(smart|orig)$"
+        },
+        "currentStep": {
+          "type": "string",
+          "description": "Currently active assembly or batch-cut step identifier",
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "completedSteps": {
+          "type": "array",
+          "description": "Unique list of completed step/wave IDs from the 96 RX-93 kit steps + 4 cutting waves (up to 100 entries)"
+        },
+        "completedRunners": {
+          "type": "array",
+          "description": "Unique list of fully cut runner codes from the 37 RX-93 runners"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional personal assembly note or reminder",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Last update server timestamp"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kitName",
+        "routeMode",
+        "currentStep",
+        "completedSteps",
+        "completedRunners",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/buildSessions/{sessionId}": {
+      "schema": "BuildSession",
+      "description": "Private per-builder model kit assembly progress and runner-batch checklist"
+    }
+  }
+}
