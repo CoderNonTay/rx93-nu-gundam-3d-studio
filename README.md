@@ -117,20 +117,25 @@ npm ci --omit=dev
 # (hoặc nếu dùng Bun: bun install --production)
 ```
 
-### 3. Deploy lên Google Cloud Run (Buildpack từ source, không cần Dockerfile)
+### 3. Deploy lên Google Cloud Run (trực tiếp từ source, không cần Dockerfile)
 
 ```bash
-gcloud run deploy rx93-3d-studio \
+CLOUDSDK_CORE_INTERACTIVE_UX_STYLE=OFF gcloud alpha run deploy rx93-3d-studio \
+  --project=pioneering-principle-z3zd3 \
+  --billing-project=pioneering-principle-z3zd3 \
   --source . \
-  --region asia-south1 \
-  --project pioneering-principle-z3zd3 \
+  --no-build \
+  --base-image=nodejs22 \
+  --run-upload \
+  --region=asia-south1 \
   --allow-unauthenticated \
-  --max-instances 1 \
+  --max=1 \
   --no-cpu-boost \
+  --labels=managed-by=antigravity \
   --quiet
 ```
 
-*(Nếu dùng dự án Google Cloud Starter Tier có cờ billing riêng, dùng `gcloud alpha run deploy` kèm `--billing-project <PROJECT_ID>` tương ứng.)*
+*(Với dự án Google Cloud trả phí thông thường không giới hạn Starter Tier, bạn có thể bỏ cờ `--max=1 --no-cpu-boost` và thay `--project` / `--billing-project` bằng Project ID của bạn.)*
 
 ### 4. Kiểm tra sau khi Deploy
 
