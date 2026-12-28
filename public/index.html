@@ -692,7 +692,408 @@
       display: grid;
       grid-template-columns: 264px minmax(0, 1fr) 356px;
       overflow: hidden;
+      transition: grid-template-columns 180ms var(--ease-out);
     }
+    .studio-grid.is-left-collapsed {
+      grid-template-columns: 0px minmax(0, 1fr) 356px;
+    }
+    .studio-grid.is-right-collapsed {
+      grid-template-columns: 264px minmax(0, 1fr) 0px;
+    }
+    .studio-grid.is-left-collapsed.is-right-collapsed {
+      grid-template-columns: 0px minmax(0, 1fr) 0px;
+    }
+    .studio-grid.is-left-collapsed .sidebar-left {
+      border-right: none;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .studio-grid.is-right-collapsed .sidebar-right {
+      border-left: none;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Consolidated Display Settings Popover Inner Layout (#studioOptionsPopover) */
+    .display-pop-section {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .display-pop-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+    .display-pop-hint {
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+    .display-seg-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .display-seg-row.is-3col {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .display-seg-row .mech-switch {
+      justify-content: center;
+      width: 100%;
+    }
+    .display-toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .opt-indicator-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .opt-indicator-dot[hidden] { display: none; }
+
+    /* Secondary Upward Video Export Popover Anchor on Bottom Transport Bar */
+    .transport-menu-anchor {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* Stage Workspace Container (Supports Overlay Drawer OR Split View for 2D / Original Scan) */
+    .stage-workspace-split {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      overflow: hidden;
+    }
+    .stage-workspace-split > .viewport-3d {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* Quick-Peek Reference Pane (#studioQuickRefPane: Slide-over Drawer OR Split View) */
+    .quick-ref-pane {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(460px, 62%);
+      max-width: 100%;
+      z-index: 32;
+      background: #101520;
+      border-left: 1px solid #323E54;
+      box-shadow: -18px 0 42px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+    .quick-ref-pane[hidden] { display: none; }
+    .stage-workspace-split.is-split-mode .quick-ref-pane {
+      position: relative;
+      inset: auto;
+      width: 48%;
+      flex: 0 0 48%;
+      box-shadow: none;
+      z-index: 12;
+    }
+    .quick-ref-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #0B0E15;
+      border-bottom: 1px solid #263042;
+      flex-shrink: 0;
+    }
+    .quick-ref-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #131926;
+      border: 1px solid #293449;
+      border-radius: 4px;
+      padding: 2px;
+    }
+    .quick-ref-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .quick-ref-step-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #141B29;
+      border-bottom: 1px solid #252F42;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+    .quick-ref-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 10px;
+      background: #F4F5F7;
+      color: #111318;
+    }
+    .quick-ref-scan-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+    .quick-ref-scan-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+      border: 1px solid #D1D5DB;
+      cursor: zoom-in;
+      background: #FFFFFF;
+    }
+
+    /* Dismissible First-Visit Floating Tip (No Permanent Vertical Space Eaten!) */
+    .first-visit-tip {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      max-width: min(410px, calc(100% - 20px));
+      z-index: 24;
+      background: rgba(11, 15, 24, 0.96);
+      border: 1px solid rgba(240, 130, 36, 0.55);
+      border-left: 3px solid var(--accent);
+      border-radius: 5px;
+      padding: 8px 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: #E2E8F0;
+    }
+    .first-visit-tip[hidden] { display: none; }
+    .first-visit-tip strong { color: #FDBA74; }
+    .first-visit-tip kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: #1E2738;
+      border: 1px solid #394660;
+      color: #F8FAFC;
+    }
+
+    /* WebGL Loading & Graceful Error Fallback Overlay (#webglStatusOverlay) */
+    .webgl-status-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 26;
+      background: radial-gradient(circle at 50% 42%, #151C29 0%, #0A0D14 78%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .webgl-status-overlay[hidden] { display: none; }
+    .webgl-status-card {
+      width: min(440px, 100%);
+      background: #111622;
+      border: 1px solid #303C52;
+      border-top: 3px solid var(--accent);
+      border-radius: 5px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .webgl-status-card.is-error { border-top-color: #EF4444; }
+    .webgl-spinner {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid #2A3447;
+      border-top-color: var(--accent);
+      animation: wglSpin 0.8s linear infinite;
+    }
+    @keyframes wglSpin { to { transform: rotate(360deg); } }
+    .webgl-status-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #F8FAFC;
+    }
+    .webgl-status-desc {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #CBD5E1;
+    }
+    .webgl-status-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    /* Prominent Hands-Busy Complete + Next Step CTA Button */
+    .btn-complete-next {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 5px;
+      border: 1px solid #F08224;
+      background: linear-gradient(180deg, #F08224 0%, #D96B11 100%);
+      color: #0B0E14;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(240, 130, 36, 0.28);
+      transition: transform 110ms var(--ease-out), filter 130ms var(--ease-out);
+    }
+    .btn-complete-next:hover { filter: brightness(1.06); }
+    .btn-complete-next:active { transform: scale(0.985); }
+    .btn-complete-next.is-completed-last {
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+      border-color: #34D399;
+      color: #052017;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+    }
+    .btn-complete-next-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kbd-chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: rgba(11, 14, 20, 0.20);
+      border: 1px solid rgba(11, 14, 20, 0.30);
+      color: inherit;
+    }
+
+    /* Tab 4 Runner Part-Code Search Panel (#runnerPartSearchResults) */
+    .runner-part-search-panel {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: #111827;
+      border: 1px solid rgba(240, 130, 36, 0.45);
+      border-left: 3px solid var(--accent);
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .runner-part-search-panel[hidden] { display: none; }
+    .part-search-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12.5px;
+      color: #FDBA74;
+    }
+    .part-search-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .part-search-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #0B101B;
+      border: 1px solid #243045;
+      border-radius: 4px;
+    }
+    .part-search-id {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #F8FAFC;
+    }
+    .part-search-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .part-step-jump-btn {
+      border: 1px solid #334155;
+      background: #161F30;
+      color: #E2E8F0;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .part-step-jump-btn:hover {
+      border-color: var(--accent);
+      color: #FDBA74;
+    }
+    .runner-insp-card.is-part-match {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(240, 130, 36, 0.35);
+    }
+    .runner-part-match-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FDBA74;
+      background: rgba(240, 130, 36, 0.16);
+      border: 1px solid rgba(240, 130, 36, 0.42);
+      border-radius: 3px;
+      padding: 2px 6px;
+    }
+
+    .desktop-only { display: inline-flex; }
 
     .sidebar-left {
       background: var(--bg-panel);
@@ -856,10 +1257,25 @@
       visibility: hidden;
       transform: scale(0.96) translateY(-4px);
       pointer-events: none;
-      transition: opacity 150ms var(--ease-out), transform 170ms var(--ease-out), visibility 150ms;
+      transition: opacity 140ms var(--ease-out), transform 160ms var(--ease-out);
     }
     .studio-popover.is-left { right: auto; left: 8px; transform-origin: top left; }
-    .studio-popover.is-open {
+    .studio-popover.display-popover {
+      width: min(336px, calc(100vw - 16px));
+      padding: 10px;
+      gap: 9px;
+      max-height: min(76dvh, 560px);
+      overflow-y: auto;
+    }
+    .studio-popover.is-upward {
+      top: auto;
+      bottom: calc(100% + 8px);
+      right: 0;
+      transform-origin: bottom right;
+      transform: scale(0.96) translateY(4px);
+    }
+    .studio-popover.is-open,
+    .studio-popover.is-upward.is-open {
       opacity: 1;
       visibility: visible;
       transform: scale(1) translateY(0);
@@ -1095,6 +1511,8 @@
 
     /* Transport Bar */
     .transport-bar {
+      position: relative;
+      z-index: 30;
       background: var(--bg-panel);
       border-top: 1px solid #252E40;
       padding: 8px 12px;
@@ -2554,9 +2972,26 @@
         transform: translateX(0);
       }
 
-      /* Tab 1 (Xưởng 3D): Mechanical Switchboards + Visible #camPresetsDock */
-      .studio-grid { display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+      /* Tab 1 (Xưởng 3D): Single-Row Top Bar + Maximized 3D Viewport + Mobile Quick-Ref Sheet */
+      .desktop-only { display: none !important; }
+      .studio-grid,
+      .studio-grid.is-left-collapsed,
+      .studio-grid.is-right-collapsed,
+      .studio-grid.is-left-collapsed.is-right-collapsed { display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+      .studio-grid.is-right-collapsed .sidebar-right { visibility: visible; pointer-events: auto; }
       .center-stage { flex: 0 0 auto; overflow: visible; max-width: 100%; }
+      .stage-workspace-split { display: block; overflow: visible; }
+      .quick-ref-pane,
+      .stage-workspace-split.is-split-mode .quick-ref-pane {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        flex: none !important;
+        z-index: 98 !important;
+        border-left: none;
+      }
+      .first-visit-tip { display: none !important; }
+      .kbd-chip { display: none; }
       .mech-stage-row { padding: 4px 6px; gap: 4px; }
       .mech-deck { padding: 2px; gap: 2px; }
       .mech-tools-scroll { padding: 4px 6px; gap: 4px; }
@@ -2700,6 +3135,16 @@
       .runner-inspect-chk { font-size: 10.5px; gap: 4px; }
     }
 
+    @media (min-width: 1025px) and (max-width: 1380px) {
+      .mech-stage-deck .mech-code { display: none; }
+      .mech-stage-deck .mech-switch { padding: 4px 7px; font-size: 11px; gap: 4px; }
+    }
+
+    @media (max-width: 430px) {
+      .mech-stage-deck .mech-code { display: none; }
+      .mech-stage-deck .mech-switch { padding: 4px 5px; font-size: 10.5px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -2753,6 +3198,10 @@
     <symbol id="ic-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M17 9.5h4M3 14.5h4M17 14.5h4"/><path d="M10.5 9.5 14.5 12l-4 2.5v-5Z"/></symbol>
     <symbol id="ic-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3v-4Z"/></symbol>
     <symbol id="ic-orbit" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.3"/><path d="M3 12a9 9 0 0 1 15.5-6.3"/><path d="M18.5 2.5v3.5h-3.5M5.5 21.5V18H9"/></symbol>
+    <symbol id="ic-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="ic-panel-right" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+    <symbol id="ic-split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></symbol>
+    <symbol id="ic-more" viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="18" r="1.6" fill="currentColor"/></symbol>
   </svg>
 
   <div class="app-shell">
@@ -2834,20 +3283,24 @@
 
       <section class="center-stage">
         <div class="mech-console-header">
-          <!-- ROW 1: 4 STAGE MODES + POPOVER TRIGGERS -->
-          <div class="mech-stage-row">
+          <!-- SINGLE COMPACT TOP BAR: 4 STAGE MODES (LEFT) + HIỂN THỊ & COLLAPSE TOGGLES (RIGHT) -->
+          <div class="mech-stage-row" role="toolbar" aria-label="Thanh chế độ Xưởng 3D">
             <button type="button" id="btnOpenStepsDrawer" class="mech-switch is-active mobile-only" data-open-drawer="studioStepsDrawer" aria-label="Mở danh sách 96 bước lắp">
               <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-menu"/></svg>
               <span>Bước</span>
             </button>
 
-            <div class="mech-deck mech-stage-deck" role="group" aria-label="Chế độ sân khấu Xưởng 3D">
-              <button type="button" id="btnModeAssemble" class="mech-switch is-active" data-stage-mode="assemble" aria-pressed="true" title="Lắp ráp từng bước 1 → 96 với giá vỉ Runner 3D">
+            <button type="button" id="btnToggleLeftSidebar" class="mech-switch desktop-only" aria-pressed="false" aria-label="Thu gọn hoặc mở cột lộ trình 96 bước" title="Thu gọn / mở cột trái để phóng to khung 3D">
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-panel-left"/></svg>
+            </button>
+
+            <div class="mech-deck mech-stage-deck" role="group" aria-label="4 chế độ chính Xưởng 3D">
+              <button type="button" id="btnModeAssemble" class="mech-switch is-active" data-stage-mode="assemble" aria-pressed="true" title="Lắp từng bước 1 → 96 kèm giá vỉ Runner 3D và mũi tên dẫn hướng khớp nối">
                 <span class="mech-led" aria-hidden="true"></span>
                 <span class="mech-code">01</span>
-                <span class="lbl-full">Lắp Từng Bước</span><span class="lbl-short">Lắp</span>
+                <span class="lbl-full">Lắp từng bước</span><span class="lbl-short">Lắp</span>
               </button>
-              <button type="button" id="btnCinemaMenu" class="mech-switch" data-stage-mode="cinema" aria-pressed="false" aria-expanded="false" aria-controls="cinemaMenuPopover" title="Phim 3D Full 96 bước có cảnh cắt Runner & xuất video .webm">
+              <button type="button" id="btnCinemaMenu" class="mech-switch" data-stage-mode="cinema" aria-pressed="false" aria-expanded="false" aria-controls="cinemaMenuPopover" title="Chiếu Phim 3D Full 96 bước hoặc lặp riêng bước hiện tại (vẫn xoay tự do góc camera)">
                 <span class="mech-led" aria-hidden="true"></span>
                 <span class="mech-code">02</span>
                 <span class="lbl-full">Phim 3D</span><span class="lbl-short">Phim</span>
@@ -2857,230 +3310,173 @@
                 <span class="mech-code">03</span>
                 <span class="lbl-full">Full Kit</span><span class="lbl-short">Full</span>
               </button>
-              <button type="button" id="btnModeDecalPass" class="mech-switch is-emerald" data-stage-mode="decal_pass" aria-pressed="false" title="Xưởng Dán Decal 1 Lượt qua 10 trạm cơ thể DZ-01..DZ-10">
+              <button type="button" id="btnModeDecalPass" class="mech-switch is-emerald" data-stage-mode="decal_pass" aria-pressed="false" title="Chế độ Dán Decal 1 Lượt sau khi lắp thô — bay camera qua 10 vùng cơ thể DZ-01..DZ-10">
                 <span class="mech-led" aria-hidden="true"></span>
                 <span class="mech-code">04</span>
-                <span class="lbl-full">Dán Decal 1 Lượt</span><span class="lbl-short">Decal 10V</span>
+                <span class="lbl-full">Decal 1 lượt</span><span class="lbl-short">Decal</span>
               </button>
             </div>
 
             <div class="mech-stage-aux">
-              <button type="button" id="btnStudioOptions" class="mech-switch" aria-label="Menu phím tắt xưởng 3D" aria-expanded="false" aria-controls="studioOptionsPopover" title="Menu tổng hợp phím tắt hiển thị">
+              <button type="button" id="btnStudioOptions" class="mech-switch" aria-haspopup="menu" aria-expanded="false" aria-controls="studioOptionsPopover" title="Tùy chỉnh Màu Sơn GK/Xám CAD, X-Ray, Decal, Nhãn Part, 12 Funnel, Cắt Vỉ và phạm vi hiển thị">
                 <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-sliders"/></svg>
+                <span>Hiển thị</span>
+                <span id="studioOptionsDot" class="opt-indicator-dot" hidden aria-hidden="true"></span>
+              </button>
+              <button type="button" id="btnToggleRightSidebar" class="mech-switch desktop-only" aria-pressed="false" aria-label="Thu gọn hoặc mở cột chi tiết bước" title="Thu gọn / mở cột phải để phóng to khung 3D">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-panel-right"/></svg>
               </button>
             </div>
 
-            <!-- Cinema & Video Export Popover -->
-            <div id="cinemaMenuPopover" class="studio-popover is-left" role="menu">
-              <button type="button" id="btnCinemaMenuRunnerCuts" class="studio-menu-item is-on" role="menuitemcheckbox" aria-checked="true">
-                <span class="studio-menu-left">
-                  <svg class="ic ic-sm"><use href="#ic-scissors"/></svg>
-                  <span class="studio-menu-stack">
-                    <span>✂ Cảnh Cắt Vỉ Runner Trong Phim Full</span>
-                    <span id="cinemaRunnerCutsSub" class="studio-menu-sub">Đang BẬT — Hiện giá vỉ Side-Rack & vòng cắt kìm</span>
-                  </span>
-                </span>
-                <span class="menu-state-dot"></span>
-              </button>
-              <button type="button" id="btnCinemaMenuDecal" class="studio-menu-item is-on" role="menuitemcheckbox" aria-checked="true">
-                <span class="studio-menu-left">
-                  <svg class="ic ic-sm"><use href="#ic-bolt"/></svg>
-                  <span class="studio-menu-stack">
-                    <span>Chế độ Decal trong Video</span>
-                    <span id="cinemaMenuDecalSub" class="studio-menu-sub">Đang BẬT — Theo bước lắp (44 tem)</span>
-                  </span>
-                </span>
-                <span class="menu-state-dot"></span>
-              </button>
-              <div class="studio-menu-sep"></div>
+            <!-- Cinema Playback Popover (Clean: Playback Only, No Duplicate Decal/Cut/Export!) -->
+            <div id="cinemaMenuPopover" class="studio-popover is-left" role="menu" aria-label="Chọn kiểu chiếu Phim 3D">
               <button type="button" id="btnStartFullMovie" class="studio-menu-item" role="menuitem">
                 <span class="studio-menu-left">
-                  <svg class="ic ic-sm"><use href="#ic-film"/></svg>
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-film"/></svg>
                   <span class="studio-menu-stack">
                     <span>Chiếu Phim Full 96 Bước (1 → 96)</span>
-                    <span class="studio-menu-sub">Cắt vỉ Runner 3D → đóng khớp + tự do xoay góc</span>
+                    <span class="studio-menu-sub">Tự động lắp toàn bộ kit • kéo chuột xoay góc tự do</span>
                   </span>
                 </span>
               </button>
               <button type="button" id="btnStartStepVideo" class="studio-menu-item" role="menuitem">
                 <span class="studio-menu-left">
-                  <svg class="ic ic-sm"><use href="#ic-play"/></svg>
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-play"/></svg>
                   <span class="studio-menu-stack">
                     <span>Chiếu Video Riêng Bước Này</span>
-                    <span class="studio-menu-sub">Lặp mượt tách vỉ → lắp khớp chi tiết</span>
-                  </span>
-                </span>
-              </button>
-              <div class="studio-menu-sep"></div>
-              <button type="button" id="btnQuickExportStepVideo" class="studio-menu-item" role="menuitem">
-                <span class="studio-menu-left">
-                  <svg class="ic ic-sm"><use href="#ic-video"/></svg>
-                  <span class="studio-menu-stack">
-                    <span>Quay & Tải Video Bước Này (.webm)</span>
-                    <span class="studio-menu-sub">Xuất 30fps kèm phụ đề pha cắt vỉ & lắp khớp</span>
-                  </span>
-                </span>
-              </button>
-              <button type="button" id="btnQuickExportFullVideo" class="studio-menu-item" role="menuitem">
-                <span class="studio-menu-left">
-                  <svg class="ic ic-sm"><use href="#ic-video"/></svg>
-                  <span class="studio-menu-stack">
-                    <span>Quay & Tải Phim Full 96 Bước (.webm)</span>
-                    <span class="studio-menu-sub">Ghi trọn bộ hành trình lắp ráp RX-93 1/100</span>
+                    <span class="studio-menu-sub">Lặp mượt tách vỉ → đóng khớp chi tiết bước đang xem</span>
                   </span>
                 </span>
               </button>
             </div>
 
-            <!-- Studio Quick Reference Popover (Preserves fast_reset & legacy hooks) -->
-            <div id="studioOptionsPopover" class="studio-popover" role="menu">
-              <button type="button" id="btnToggleSubAssembly" class="studio-menu-item is-on" role="menuitemcheckbox" aria-checked="true">
-                <span class="studio-menu-left">
-                  <svg class="ic ic-sm"><use href="#ic-layers"/></svg>
-                  <span class="studio-menu-stack">
-                    <span>Chỉ hiện cụm đang lắp</span>
-                    <span class="studio-menu-sub">Tắt để xem luôn toàn thân đang ghép dần</span>
-                  </span>
-                </span>
-                <span class="menu-state-dot"></span>
-              </button>
-              <button type="button" id="btnToggleLabelsMenu" class="studio-menu-item is-on" role="menuitemcheckbox" aria-checked="true">
-                <span class="studio-menu-left"><svg class="ic ic-sm"><use href="#ic-tag"/></svg><span>Hiện nhãn mũi tên mã Part</span></span>
-                <span class="menu-state-dot"></span>
-              </button>
+            <!-- Unified "Hiển thị" Display Settings Popover (Single Canonical Home for All View Settings!) -->
+            <div id="studioOptionsPopover" class="studio-popover display-popover" role="dialog" aria-label="Tùy chỉnh hiển thị Xưởng 3D">
+              <div class="display-pop-section">
+                <div class="display-pop-label">
+                  <span>Màu bề mặt mô hình</span>
+                </div>
+                <div class="display-seg-row" role="group" aria-label="Chế độ màu mô hình">
+                  <button type="button" class="mech-switch is-active" data-color-mode="verified" aria-pressed="true" title="7 tông màu nhựa & sơn GK chuẩn của RX-93">
+                    <span class="mech-led" aria-hidden="true"></span>
+                    <span class="mech-swatch-cluster" aria-hidden="true">
+                      <span class="mech-swatch" style="background:#E7ECF3"></span>
+                      <span class="mech-swatch" style="background:#1E232C"></span>
+                      <span class="mech-swatch" style="background:#EB7A1C"></span>
+                    </span>
+                    <span>Sơn GK</span>
+                  </button>
+                  <button type="button" class="mech-switch" data-color-mode="gray_cad" aria-pressed="false" title="4 sắc độ Xám Sơn Lót Mr. Surfacer 1000 để soi đường rãnh & khớp vát">
+                    <span class="mech-led" aria-hidden="true"></span>
+                    <span class="mech-swatch-cluster" aria-hidden="true">
+                      <span class="mech-swatch" style="background:#D6DCE5"></span>
+                      <span class="mech-swatch" style="background:#94A0B2"></span>
+                      <span class="mech-swatch" style="background:#4C5564"></span>
+                    </span>
+                    <span>Xám CAD</span>
+                  </button>
+                </div>
+                <p id="displayColorHint" class="display-pop-hint">Sơn GK chuẩn 7 tông màu thực tế của RX-93 Double Fin Funnel.</p>
+              </div>
+
               <div class="studio-menu-sep"></div>
-              <button type="button" id="btnToggleOrbit" class="studio-menu-item" role="menuitem">
-                <span class="studio-menu-left"><svg class="ic ic-sm"><use href="#ic-orbit"/></svg><span>Xoay trưng bày 360°</span></span>
-                <span class="menu-state-dot"></span>
-              </button>
-              <button type="button" id="btnToggleColorMode" class="studio-menu-item" role="menuitem">
-                <span class="studio-menu-left"><svg class="ic ic-sm"><use href="#ic-palette"/></svg><span>Đổi màu Sơn GK ⇄ Xám CAD</span></span>
-                <span class="menu-state-dot"></span>
-              </button>
-              <button type="button" id="btnToggleIsolate" class="studio-menu-item" role="menuitem">
-                <span class="studio-menu-left"><svg class="ic ic-sm"><use href="#ic-focus"/></svg><span>Cô lập soi bước này</span></span>
-                <span class="menu-state-dot"></span>
-              </button>
-              <button type="button" id="btnToggleXray" class="studio-menu-item" role="menuitem">
-                <span class="studio-menu-left"><svg class="ic ic-sm"><use href="#ic-xray"/></svg><span>Chuyển chế độ X-Ray khung xương</span></span>
-                <span class="menu-state-dot"></span>
-              </button>
-              <button type="button" id="btnToggleFunnelMenu" class="studio-menu-item" role="menuitem">
-                <span class="studio-menu-left"><svg class="ic ic-sm"><use href="#ic-bolt"/></svg><span>Phóng 12 cánh Fin Funnel</span></span>
-                <span class="menu-state-dot"></span>
-              </button>
+
+              <div class="display-pop-section">
+                <div class="display-pop-label">
+                  <span>X-Ray khung xương</span>
+                </div>
+                <div class="display-seg-row is-3col" role="group" aria-label="Chế độ X-Ray khung xương">
+                  <button type="button" class="mech-switch is-active" data-xray-mode="off" aria-pressed="true" title="Đóng đủ vỏ giáp đặc 100%">
+                    <span class="mech-led" aria-hidden="true"></span><span>Đủ giáp</span>
+                  </button>
+                  <button type="button" class="mech-switch" data-xray-mode="ghost" aria-pressed="false" title="Giáp ngoài trong suốt 16% để soi khung xương bên trong">
+                    <span class="mech-led" aria-hidden="true"></span><span>X-Ray mờ</span>
+                  </button>
+                  <button type="button" class="mech-switch" data-xray-mode="frame_only" aria-pressed="false" title="Tháo toàn bộ vỏ giáp, chỉ giữ khung xương cơ khí">
+                    <span class="mech-led" aria-hidden="true"></span><span>Khung</span>
+                  </button>
+                </div>
+              </div>
+
               <div class="studio-menu-sep"></div>
-              <button type="button" id="btnResetCam" class="studio-menu-item" role="menuitem">
-                <span class="studio-menu-left"><svg class="ic ic-sm"><use href="#ic-target"/></svg><span>Căn lại tâm camera</span></span>
-              </button>
-            </div>
-          </div>
 
-          <!-- ROW 2: DIRECT HORIZONTAL WORKSHOP SWITCHBOARD (DESKTOP & MOBILE) -->
-          <div class="mech-tools-strip" role="toolbar" aria-label="Bảng công tắc màu bề mặt, Decal, X-Ray và soi cơ khí">
-            <div class="mech-tools-scroll">
-              <!-- Surface / Color Mode Group -->
-              <div class="mech-seg-group" role="group" aria-label="Chế độ màu mô hình">
-                <button type="button" id="btnWorkshopColor" class="mech-switch" data-color-toggle="1" aria-pressed="false" title="Đổi nhanh giữa Màu Sơn GK Chuẩn và Xám Sơn Lót CAD">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-palette"/></svg>
-                  <span class="mech-code">MÀU</span>
-                </button>
-                <button type="button" class="mech-switch is-active" data-color-mode="verified" aria-pressed="true" title="7 tông nhựa & sơn GK Fortune Meow chuẩn">
-                  <span class="mech-led" aria-hidden="true"></span>
-                  <span class="mech-swatch-cluster" aria-hidden="true">
-                    <span class="mech-swatch" style="background:#E7ECF3"></span>
-                    <span class="mech-swatch" style="background:#1E232C"></span>
-                    <span class="mech-swatch" style="background:#EB7A1C"></span>
-                  </span>
-                  <span>Sơn GK</span>
-                </button>
-                <button type="button" class="mech-switch" data-color-mode="gray_cad" aria-pressed="false" title="4 sắc độ Xám Sơn Lót Mr. Surfacer 1000 soi cạnh vát 48°">
-                  <span class="mech-led" aria-hidden="true"></span>
-                  <span class="mech-swatch-cluster" aria-hidden="true">
-                    <span class="mech-swatch" style="background:#D6DCE5"></span>
-                    <span class="mech-swatch" style="background:#94A0B2"></span>
-                    <span class="mech-swatch" style="background:#4C5564"></span>
-                  </span>
-                  <span>Xám CAD</span>
-                </button>
+              <div class="display-pop-section">
+                <div class="display-pop-label">
+                  <span>Chế độ Decal (đồng bộ 3D & Sách 2D)</span>
+                </div>
+                <div class="display-seg-row is-3col" role="group" aria-label="Chế độ Decal đồng bộ 3D và 2D">
+                  <button type="button" class="mech-switch is-emerald is-active" data-decal-mode="step" aria-pressed="true" title="Hiển thị decal ngay theo từng bước lắp">
+                    <span class="mech-led" aria-hidden="true"></span><span>Theo bước</span>
+                  </button>
+                  <button type="button" class="mech-switch is-emerald" data-decal-mode="none" aria-pressed="false" title="Nhựa sạch không dán decal (Clean Build)">
+                    <span class="mech-led" aria-hidden="true"></span><span>Ko Decal</span>
+                  </button>
+                  <button type="button" class="mech-switch is-emerald" data-decal-mode="batch_end" aria-pressed="false" title="Lắp thô sạch (giữ mắt chìm #181) rồi dán decal 1 lượt cuối">
+                    <span class="mech-led" aria-hidden="true"></span><span>Dán 1 lượt</span>
+                  </button>
+                </div>
               </div>
 
-              <!-- X-Ray Inner-Frame Group -->
-              <div class="mech-seg-group" role="group" aria-label="Chế độ X-Ray khung xương">
-                <button type="button" id="btnWorkshopXray" class="mech-switch" data-xray-toggle="1" aria-pressed="false" title="Chuyển vòng X-Ray: Giáp Đủ → X-Ray Mờ → Lộ Khung">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-xray"/></svg>
-                  <span class="mech-code">X-RAY</span>
-                </button>
-                <button type="button" class="mech-switch is-active" data-xray-mode="off" aria-pressed="true" title="Đóng đủ vỏ giáp đặc 100%">
-                  <span class="mech-led" aria-hidden="true"></span><span>Đủ</span>
-                </button>
-                <button type="button" class="mech-switch" data-xray-mode="ghost" aria-pressed="false" title="Giáp ngoài bán trong suốt 16% thấy khung xương Gunmetal">
-                  <span class="mech-led" aria-hidden="true"></span><span>Mờ</span>
-                </button>
-                <button type="button" class="mech-switch" data-xray-mode="frame_only" aria-pressed="false" title="Tháo hẳn giáp ngoài chỉ giữ khung xương cơ khí">
-                  <span class="mech-led" aria-hidden="true"></span><span>Khung</span>
-                </button>
-              </div>
+              <div class="studio-menu-sep"></div>
 
-              <!-- 3-Way Decal Mode Group (Synchronized Immediately with Sách 2D) -->
-              <div class="mech-seg-group" role="group" aria-label="Chế độ Decal 3D và 2D">
-                <button type="button" class="mech-switch is-emerald is-active" data-decal-mode="step" aria-pressed="true" title="Dán và hiển thị Decal ngay theo từng bước lắp">
-                  <span class="mech-led" aria-hidden="true"></span>
-                  <span>Decal Bước</span>
-                </button>
-                <button type="button" class="mech-switch is-emerald" data-decal-mode="none" aria-pressed="false" title="Nhựa sạch không dán Decal (Clean Build)">
-                  <span class="mech-led" aria-hidden="true"></span>
-                  <span>Ko Decal</span>
-                </button>
-                <button type="button" class="mech-switch is-emerald" data-decal-mode="batch_end" aria-pressed="false" title="Lắp thô sạch 1–96 (giữ mắt chìm #181) rồi dán Decal 1 lượt cuối">
-                  <span class="mech-led" aria-hidden="true"></span>
-                  <span>Dán 1 Lượt</span>
-                </button>
-              </div>
-
-              <!-- Tactical Inspection & Cinema Runner-Cuts Switches -->
-              <div class="mech-seg-group" role="group" aria-label="Công cụ soi lắp cơ khí và cắt vỉ">
-                <button type="button" id="btnWorkshopScope" class="mech-switch is-active is-on" aria-pressed="true" title="Chỉ hiện cụm Mục đang lắp / Ghép dần toàn thân">
-                  <span class="mech-led" aria-hidden="true"></span>
-                  <span class="lbl-full">Cụm Lắp</span><span class="lbl-short">Cụm</span>
-                </button>
-                <button type="button" id="btnWorkshopIsolate" class="mech-switch" aria-pressed="false" title="Cô lập chỉ những chi tiết/cụm tham gia bước hiện tại">
-                  <span class="mech-led" aria-hidden="true"></span>
-                  <span class="lbl-full">Soi Bước</span><span class="lbl-short">Soi</span>
-                </button>
-                <button type="button" id="btnToggleLabels" class="mech-switch is-active is-on" aria-pressed="true" title="Bật/tắt nhãn mã part mũi tên CAD">
-                  <span class="mech-led" aria-hidden="true"></span>
-                  <span class="lbl-full">Nhãn Part</span><span class="lbl-short">Nhãn</span>
-                </button>
-                <button type="button" id="btnToggleFunnel" class="mech-switch" aria-pressed="false" title="Phóng đội hình chiến đấu đủ 12 cánh Fin Funnel">
-                  <span class="mech-led" aria-hidden="true"></span>
-                  <span class="lbl-full">12 Funnel</span><span class="lbl-short">12F</span>
-                </button>
-                <button type="button" id="btnCinemaRunnerCuts" class="mech-switch is-active is-on" data-cinema-runner-cuts="toolbar" aria-pressed="true" aria-checked="true" title="Bật/tắt cảnh cắt vỉ Runner 3D trong Phim Full 96 Bước">
-                  <span class="mech-led" aria-hidden="true"></span>
-                  <span>✂ Cắt Vỉ</span>
-                </button>
+              <div class="display-pop-section">
+                <div class="display-pop-label">
+                  <span>Hiển thị xưởng & Phim 3D</span>
+                </div>
+                <div class="display-toggle-list">
+                  <button type="button" id="btnWorkshopScope" class="studio-menu-item is-on" role="menuitemcheckbox" aria-checked="true" aria-pressed="true">
+                    <span class="studio-menu-left">
+                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-layers"/></svg>
+                      <span class="studio-menu-stack">
+                        <span>Chỉ hiện cụm đang lắp</span>
+                        <span class="studio-menu-sub">Tắt để thấy toàn thân đang ghép dần</span>
+                      </span>
+                    </span>
+                    <span class="menu-state-dot"></span>
+                  </button>
+                  <button type="button" id="btnWorkshopIsolate" class="studio-menu-item" role="menuitemcheckbox" aria-checked="false" aria-pressed="false">
+                    <span class="studio-menu-left">
+                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-focus"/></svg>
+                      <span class="studio-menu-stack">
+                        <span>Soi riêng bước này</span>
+                        <span class="studio-menu-sub">Tạm ẩn các bước cũ để soi khớp đang gắn</span>
+                      </span>
+                    </span>
+                    <span class="menu-state-dot"></span>
+                  </button>
+                  <button type="button" id="btnToggleLabels" class="studio-menu-item is-on" role="menuitemcheckbox" aria-checked="true" aria-pressed="true">
+                    <span class="studio-menu-left">
+                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-tag"/></svg>
+                      <span>Hiện nhãn mũi tên mã Part (L)</span>
+                    </span>
+                    <span class="menu-state-dot"></span>
+                  </button>
+                  <button type="button" id="btnToggleFunnel" class="studio-menu-item" role="menuitemcheckbox" aria-checked="false" aria-pressed="false">
+                    <span class="studio-menu-left">
+                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-bolt"/></svg>
+                      <span>Phóng đội hình 12 cánh Fin Funnel</span>
+                    </span>
+                    <span class="menu-state-dot"></span>
+                  </button>
+                  <button type="button" id="btnCinemaRunnerCuts" class="studio-menu-item is-on" data-cinema-runner-cuts="popover" role="menuitemcheckbox" aria-checked="true" aria-pressed="true">
+                    <span class="studio-menu-left">
+                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-scissors"/></svg>
+                      <span class="studio-menu-stack">
+                        <span>Cảnh cắt vỉ Runner trong Phim 3D</span>
+                        <span id="cinemaRunnerCutsSub" class="studio-menu-sub">Đang BẬT — Hiện giá vỉ Side-Rack & vòng cắt kìm</span>
+                      </span>
+                    </span>
+                    <span class="menu-state-dot"></span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- ROW 3: PERMANENT LIVE MODE EXPLANATION TELEMETRY BAR -->
-          <div id="workshopExplainBar" class="workshop-explain-bar" role="status" aria-live="polite">
-            <div class="explain-main-line">
-              <span id="workshopExplainCode" class="mech-code explain-code">STAGE • 01</span>
-              <strong id="workshopExplainTitle" class="explain-title">Xưởng Lắp Từng Bước (1 → 96)</strong>
-              <span id="workshopExplainSwatches" class="explain-swatches"></span>
-              <span id="workshopExplainMeta" class="explain-meta"></span>
-            </div>
-            <p id="workshopExplainDesc" class="explain-desc">
-              Hiển thị giá vỉ Runner 3D kèm vòng kìm cắt cam và mũi tên dẫn hướng lắp khớp cho đúng bước đang chọn. Tâm xoay camera tự bám sát cụm part đang ráp để soi chốt không bị văng góc.
-            </p>
-          </div>
-
-          <!-- ROW 4A: NON-DESTRUCTIVE FULL-KIT PREVIEW RETURN BANNER -->
+          <!-- CONTEXTUAL BANNER A: NON-DESTRUCTIVE FULL-KIT PREVIEW RETURN BAR (HIDDEN IN NORMAL ASSEMBLY) -->
           <div id="fullKitReturnBanner" class="fullkit-return-banner" hidden>
             <div class="fk-banner-info">
-              <span class="mech-code">PREVIEW 329 PART</span>
+              <span class="mech-code">FULL KIT 329 PART</span>
               <span id="fullKitSavedStepText">Đang xem trước RX-93 Hoàn Chỉnh — Tiến độ lắp giữ nguyên tại #01/96 • Bước 1-1</span>
             </div>
             <button type="button" id="btnReturnToActiveStep" class="mech-switch is-active" data-return-assemble="1">
@@ -3089,83 +3485,130 @@
             </button>
           </div>
 
-          <!-- ROW 4B: INTERACTIVE 3D MASTER DECAL PASS TOUR BAR (MOUNTED IN DECAL_PASS) -->
+          <!-- CONTEXTUAL BANNER B: 3D MASTER DECAL PASS TOUR BAR (ONLY IN DECAL_PASS MODE) -->
           <div id="decalPassHudBar" class="decal-pass-hud" hidden></div>
         </div>
 
-        <div id="viewport3d" class="viewport-3d">
-          <span class="hangar-reticle is-tl" aria-hidden="true"></span>
-          <span class="hangar-reticle is-tr" aria-hidden="true"></span>
-          <span class="hangar-reticle is-bl" aria-hidden="true"></span>
-          <span class="hangar-reticle is-br" aria-hidden="true"></span>
+        <div id="stageWorkspaceSplit" class="stage-workspace-split">
+          <div id="viewport3d" class="viewport-3d">
+            <span class="hangar-reticle is-tl" aria-hidden="true"></span>
+            <span class="hangar-reticle is-tr" aria-hidden="true"></span>
+            <span class="hangar-reticle is-bl" aria-hidden="true"></span>
+            <span class="hangar-reticle is-br" aria-hidden="true"></span>
 
-          <canvas id="webglCanvas"></canvas>
-          <svg id="calloutLeaderSvg" class="callout-leader-svg" aria-hidden="true"></svg>
-          <div id="partLabelsLayer" class="part-labels-layer"></div>
+            <canvas id="webglCanvas"></canvas>
+            <svg id="calloutLeaderSvg" class="callout-leader-svg" aria-hidden="true"></svg>
+            <div id="partLabelsLayer" class="part-labels-layer"></div>
 
-          <!-- Camera Angle Presets Dock (Visible on BOTH Desktop and Mobile!) -->
-          <div id="camPresetsDock" class="cam-presets-dock" role="group" aria-label="Góc nhìn camera 3D">
-            <button type="button" class="cam-preset-btn" data-cam-angle="front">Trước</button>
-            <button type="button" class="cam-preset-btn is-on" data-cam-angle="hero">45°</button>
-            <button type="button" class="cam-preset-btn" data-cam-angle="back">Sau</button>
-            <button type="button" id="btnDockOrbit" class="cam-preset-btn" title="Bật/tắt xoay tròn 360°">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-orbit"/></svg><span>360°</span>
-            </button>
-            <button type="button" id="btnDockResetCam" class="cam-preset-btn" data-cam-angle="reset" data-cam-reset="1" title="Căn lại tâm xoay về chi tiết đang lắp">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-target"/></svg><span>Căn tâm</span>
-            </button>
+            <!-- WebGL Loading & Graceful Failure Fallback Overlay -->
+            <div id="webglStatusOverlay" class="webgl-status-overlay" role="status" aria-live="polite">
+              <div id="webglStatusCard" class="webgl-status-card">
+                <div id="webglStatusSpinner" class="webgl-spinner" aria-hidden="true"></div>
+                <h3 id="webglStatusTitle" class="webgl-status-title">Đang khởi tạo Xưởng 3D RX-93 ν Gundam...</h3>
+                <p id="webglStatusDesc" class="webgl-status-desc">Đang dựng 329 chi tiết cơ khí và 12 cánh Double Fin Funnel. Các tab Sách 2D, Sách Gốc và 37 Runner luôn sẵn sàng mở bất cứ lúc nào.</p>
+                <div id="webglStatusActions" class="webgl-status-actions" hidden>
+                  <button type="button" id="btnRetryWebGL" class="btn btn-primary">Thử khởi tạo lại 3D</button>
+                  <button type="button" class="btn" data-fallback-tab="manual2d">Mở Sách 2D</button>
+                  <button type="button" class="btn" data-fallback-tab="original">Mở Sách Gốc</button>
+                  <button type="button" class="btn" data-fallback-tab="runners">Mở 37 Runner</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- First-Visit Non-Blocking Tip (Dismissed Permanently After Closing) -->
+            <div id="workshopFirstVisitTip" class="first-visit-tip" hidden>
+              <div>
+                <strong>Mẹo thao tác rảnh tay:</strong> Dùng <kbd>←</kbd> <kbd>→</kbd> chuyển bước, <kbd>Space</kbd> phát/dừng, <kbd>Enter</kbd> đánh dấu <strong>Đã lắp + sang bước tiếp</strong>. Mọi cài đặt Màu, X-Ray, Decal, Cắt Vỉ nằm gọn trong nút <strong>Hiển thị</strong>.
+              </div>
+              <button type="button" id="btnDismissIntroTip" class="btn btn-sm" aria-label="Đóng mẹo">Đóng</button>
+            </div>
+
+            <!-- Sole Canonical Camera Angle Presets Dock (Visible on BOTH Desktop and Mobile) -->
+            <div id="camPresetsDock" class="cam-presets-dock" role="group" aria-label="Góc nhìn camera 3D">
+              <button type="button" class="cam-preset-btn" data-cam-angle="front">Trước</button>
+              <button type="button" class="cam-preset-btn is-on" data-cam-angle="hero">45°</button>
+              <button type="button" class="cam-preset-btn" data-cam-angle="back">Sau</button>
+              <button type="button" id="btnDockOrbit" class="cam-preset-btn" title="Bật/tắt xoay tròn 360° (O)">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-orbit"/></svg><span>360°</span>
+              </button>
+              <button type="button" id="btnDockResetCam" class="cam-preset-btn" data-cam-angle="reset" data-cam-reset="1" title="Căn lại tâm xoay về chi tiết đang lắp">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-target"/></svg><span>Căn tâm</span>
+              </button>
+            </div>
+
+            <!-- Streamlined Cinema Playback HUD (Playback Only — Zero Duplicate Decal/Cut/Export Buttons) -->
+            <div id="cinemaHudBar" class="cinema-hud" hidden>
+              <div class="cinema-hud-top">
+                <div class="cinema-meta">
+                  <span id="cinemaModeBadge" class="cinema-badge">PHIM FULL 96 BƯỚC</span>
+                  <span id="cinemaTitleText" class="cinema-title">#01 / 96 • Bước 1-1 — Lõi sọ độc lập</span>
+                  <button type="button" id="btnCinemaAutoCam" class="btn btn-sm" hidden title="Bấm để camera tự bám lại góc quay đạo diễn">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-target"/></svg><span>Tự bám góc</span>
+                  </button>
+                </div>
+                <div class="cinema-controls">
+                  <button type="button" id="btnCinemaSpeed" class="btn btn-sm speed-cycle-btn" title="Đổi tốc độ phim timelapse">2.0×</button>
+                  <button type="button" id="btnCinemaPause" class="btn btn-sm btn-primary">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-pause"/></svg><span>Dừng</span>
+                  </button>
+                  <button type="button" id="btnCinemaExit" class="btn btn-sm" aria-label="Thoát chế độ phim">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg><span>Thoát</span>
+                  </button>
+                </div>
+              </div>
+              <div class="cinema-progress-track">
+                <div id="cinemaProgressFill" class="cinema-progress-fill"></div>
+              </div>
+            </div>
           </div>
 
-          <!-- Cinematic 3D Video Studio Overlay HUD -->
-          <div id="cinemaHudBar" class="cinema-hud" hidden>
-            <div class="cinema-hud-top">
-              <div class="cinema-meta">
-                <span id="cinemaModeBadge" class="cinema-badge">PHIM FULL 96 BƯỚC</span>
-                <span id="cinemaTitleText" class="cinema-title">#01 / 96 • Bước 1-1 — Lõi sọ độc lập</span>
-                <button type="button" id="btnCinemaAutoCam" class="btn btn-sm" hidden title="Bấm để camera tự bám lại góc quay đạo diễn">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-target"/></svg><span>Tự bám góc</span>
+          <!-- Quick-Peek Reference Panel (Slide-Over Drawer OR Split View for Current Step 2D / Original Scan) -->
+          <aside id="studioQuickRefPane" class="quick-ref-pane" aria-label="Xem nhanh bản vẽ Sách 2D và Sách Gốc" hidden>
+            <div class="quick-ref-header">
+              <div class="quick-ref-tabs" role="group" aria-label="Chọn nguồn xem nhanh">
+                <button type="button" id="btnQuickRefMode2D" class="mech-switch is-active" data-quick-ref-mode="2d" aria-pressed="true">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-book"/></svg>
+                  <span>Sách 2D</span>
+                </button>
+                <button type="button" id="btnQuickRefModeScan" class="mech-switch" data-quick-ref-mode="scan" aria-pressed="false">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-scan"/></svg>
+                  <span>Sách Gốc</span>
                 </button>
               </div>
-              <div class="cinema-controls">
-                <button type="button" id="btnCinemaHudRunnerCuts" class="btn btn-sm is-on" data-cinema-runner-cuts="hud" aria-pressed="true" aria-checked="true" title="Bật/tắt cảnh cắt vỉ Runner trong Phim Full">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-scissors"/></svg><span>✂ Cắt Vỉ: Bật</span>
+              <div class="quick-ref-actions">
+                <button type="button" id="btnQuickRefToggleSplit" class="btn btn-sm desktop-only" aria-pressed="false" title="Chuyển giữa trượt đè và chia đôi màn hình 3D | 2D">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-split"/></svg>
+                  <span>Chia đôi</span>
                 </button>
-                <button type="button" id="btnCinemaSpeed" class="btn btn-sm speed-cycle-btn" title="Đổi tốc độ phim timelapse">2.0×</button>
-                <button type="button" id="btnCinemaPause" class="btn btn-sm btn-primary">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-pause"/></svg><span>Dừng</span>
+                <button type="button" id="btnQuickRefOpenFullTab" class="btn btn-sm" title="Mở toàn bộ trang tài liệu ở tab riêng">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-arrow-ur"/></svg>
+                  <span>Tab đầy đủ</span>
                 </button>
-                <button type="button" id="btnCinemaDecal" class="btn btn-sm" title="Chuyển chế độ Decal ngay trong lúc chiếu video">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-bolt"/></svg><span>Decal: Bước</span>
-                </button>
-                <button type="button" id="btnCinemaRecord" class="btn btn-sm" title="Quay và tải file video .webm">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-video"/></svg><span>Tải Video</span>
-                </button>
-                <button type="button" id="btnCinemaExit" class="btn btn-sm" aria-label="Thoát chế độ phim">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg><span>Thoát</span>
+                <button type="button" id="btnQuickRefClose" class="btn btn-sm" aria-label="Đóng khung xem nhanh">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg>
                 </button>
               </div>
             </div>
-            <div class="cinema-progress-track">
-              <div id="cinemaProgressFill" class="cinema-progress-fill"></div>
+            <div class="quick-ref-step-bar">
+              <strong id="quickRefStepLabel">#01 / 96 • Bước 1-1</strong>
+              <span style="font-size:10.5px;color:var(--ink-muted)">Tự đồng bộ khi chuyển bước</span>
             </div>
-          </div>
+            <div id="quickRefBody" class="quick-ref-body"></div>
+          </aside>
         </div>
 
-        <!-- Compact Single-Row Transport Dock -->
+        <!-- Compact Single-Row Bottom Transport Bar + Secondary Video Export Menu -->
         <div class="transport-bar">
           <div class="transport-main-row">
             <div class="transport-btns">
-              <button type="button" id="btnPrevStep" class="btn btn-icon" aria-label="Bước trước" title="Bước trước">
+              <button type="button" id="btnPrevStep" class="btn btn-icon" aria-label="Bước trước" title="Bước trước (←)">
                 <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-prev"/></svg>
               </button>
-              <button type="button" id="btnPlayPause" class="btn btn-primary">
+              <button type="button" id="btnPlayPause" class="btn btn-primary" title="Phát hoặc dừng diễn hoạt (Space)">
                 <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-pause"/></svg>
                 <span>Dừng</span>
               </button>
-              <button type="button" id="btnReplayStep" class="btn btn-icon" aria-label="Phát lại bước này" title="Phát lại">
-                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-replay"/></svg>
-              </button>
-              <button type="button" id="btnNextStep" class="btn btn-primary">
+              <button type="button" id="btnNextStep" class="btn btn-primary" title="Bước tiếp theo (→)">
                 <span>Tiếp</span>
                 <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-next"/></svg>
               </button>
@@ -3178,6 +3621,39 @@
 
             <button type="button" id="btnCycleSpeed" class="btn speed-cycle-btn" title="Bấm để đổi tốc độ diễn hoạt">1.0×</button>
             <span id="stepCounterText" class="step-counter">1 / 96</span>
+
+            <div class="transport-menu-anchor">
+              <button type="button" id="btnVideoExportMenu" class="btn btn-icon" aria-label="Quay video .webm và tùy chọn phát lại" aria-haspopup="menu" aria-expanded="false" aria-controls="videoExportPopover" title="Quay & Tải Video (.webm) / Phát lại">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-more"/></svg>
+              </button>
+              <div id="videoExportPopover" class="studio-popover is-upward" role="menu" aria-label="Xuất video .webm và phát lại">
+                <button type="button" id="btnReplayStep" class="studio-menu-item" role="menuitem">
+                  <span class="studio-menu-left">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-replay"/></svg>
+                    <span>Phát lại bước này (R)</span>
+                  </span>
+                </button>
+                <div class="studio-menu-sep"></div>
+                <button type="button" id="btnQuickExportStepVideo" class="studio-menu-item" role="menuitem">
+                  <span class="studio-menu-left">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-video"/></svg>
+                    <span class="studio-menu-stack">
+                      <span>Quay & Tải Video Bước Này (.webm)</span>
+                      <span class="studio-menu-sub">Xuất 30fps kèm phụ đề pha cắt vỉ & đóng khớp</span>
+                    </span>
+                  </span>
+                </button>
+                <button type="button" id="btnQuickExportFullVideo" class="studio-menu-item" role="menuitem">
+                  <span class="studio-menu-left">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-video"/></svg>
+                    <span class="studio-menu-stack">
+                      <span>Quay & Tải Phim Full 96 Bước (.webm)</span>
+                      <span class="studio-menu-sub">Ghi trọn bộ hành trình lắp ráp RX-93 1/100</span>
+                    </span>
+                  </span>
+                </button>
+              </div>
+            </div>
           </div>
           <div id="animPhaseHint" class="phase-hint">Định vị vỉ Runner 3D và tách từng part ra khỏi cổng nhựa...</div>
         </div>
@@ -3198,12 +3674,21 @@
             <svg class="ic" aria-hidden="true"><use href="#ic-alert"/></svg>
             <span>Chú ý đối xứng Trái (L) / Phải (R) trước khi bóp khớp.</span>
           </div>
+
+          <button type="button" id="btnCompleteAndNext" class="btn-complete-next" title="Đánh dấu hoàn thành bước này và nhảy ngay sang bước kế tiếp (phím Enter)">
+            <span class="btn-complete-next-left">
+              <svg class="ic" aria-hidden="true"><use href="#ic-check"/></svg>
+              <span id="btnCompleteAndNextLabel">Đã lắp + Bước tiếp theo</span>
+            </span>
+            <kbd class="kbd-chip">Enter</kbd>
+          </button>
+
           <div class="cross-links-row">
-            <button type="button" id="btnJumpTo2DPDF" class="btn btn-primary">
+            <button type="button" id="btnJumpTo2DPDF" class="btn" title="Mở nhanh bản vẽ 2D bước này ngay cạnh 3D mà không rời tab">
               <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-book"/></svg>
               <span>Sách 2D Bước này</span>
             </button>
-            <button type="button" id="btnJumpToOrigScan" class="btn">
+            <button type="button" id="btnJumpToOrigScan" class="btn" title="Mở nhanh trang scan sách gốc của bước này ngay cạnh 3D">
               <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-scan"/></svg>
               <span>Sách Gốc Scan</span>
             </button>
@@ -3399,7 +3884,7 @@
             <option value="3">Vứt vỏ Giai Đoạn 3 (ST-13 → ST-19)</option>
             <option value="4">Vứt vỏ Giai Đoạn 4 (ST-20 → ST-21)</option>
           </select>
-          <input type="search" id="runnerSearchInput" class="field-input" placeholder="Tìm mã vỉ hoặc phụ kiện (A1, F3, G6, PE_A47, DECAL)...">
+          <input type="search" id="runnerSearchInput" class="field-input" placeholder="Tìm mã vỉ hoặc mã part (VD: A1, B12, B1-12, G1-26, PE_A47)...">
         </div>
         <div id="runnerQuickFilters" class="runner-quick-filters" role="group" aria-label="Bộ lọc nhanh 40 thẻ kiểm hộp">
           <button type="button" class="mech-switch is-active" data-runner-filter="all" aria-pressed="true">Tất cả (40)</button>
@@ -3412,6 +3897,8 @@
           <button type="button" class="mech-switch" data-runner-filter="4" aria-pressed="false">GĐ 4</button>
         </div>
       </div>
+
+      <div id="runnerPartSearchResults" class="runner-part-search-panel" hidden aria-live="polite"></div>
 
       <div id="runnerCardsGrid" class="runner-insp-grid"></div>
 

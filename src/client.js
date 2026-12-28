@@ -1271,6 +1271,108 @@ const ORIG_PAGES_MANIFEST = [
   { num: 37, key: 'sec12_03b',             group: 'weapons', groupLabel: 'Mục 6–12: Backpack & Vũ Khí',  title: 'Mục 12: Gắn Thanh Đỡ Trong Suốt & Trưng Bày Full-Loadout',       firstStep: '12-3' }
 ];
 
+// Pure part-code search helper across all 96 build steps (e.g. "B12", "B1-12", "A1(7)", "G1-26")
+export function searchPartsAcrossSteps(rawQuery, wfSteps = STEP_WF.steps || [], runnersMap = VERIFIED_RUNNERS) {
+  const trimmed = String(rawQuery || '').trim().toUpperCase();
+  if (!trimmed) {
+    return { isPartQuery: false, matchedParts: [], matchedRunners: new Set() };
+  }
+
+  // If user typed an exact runner/accessory code without a part separator (e.g. "A1", "B3", "G6", "PE_A47", "BASE", "DECAL"),
+  // keep pure runner filtering without spamming part-match rows.
+  if (VALID_PLASTIC_RUNNER_SET.has(trimmed) || VALID_EXTRA_SET.has(trimmed)) {
+    return { isPartQuery: false, matchedParts: [], matchedRunners: new Set() };
+  }
+
+  // Parse explicit separated form: "B1-12", "B1 12", "B1(12)", "B1:12", "A1_7"
+  const sepMatch = trimmed.match(/^([A-G]\d?)\s*[-:(/\s_]+\s*(\d+[A-Z]?)\)?$/);
+  // Parse compact form: "B12", "A17", "G126", "F314"
+  const compactNorm = trimmed.replace(/[^A-Z0-9]/g, '');
+  const letterNumMatch = compactNorm.match(/^([A-G])(\d+[A-Z]?)$/);
+
+  const isPartQuery = Boolean(sepMatch || (letterNumMatch && compactNorm.length >= 2));
+  if (!isPartQuery) {
+    return { isPartQuery: false, matchedParts: [], matchedRunners: new Set() };
+  }
+
+  const resultsByKey = new Map();
+  const matchedRunners = new Set();
+
+  for (const ws of wfSteps) {
+    const breakdown = Array.isArray(ws.runnersBreakdown) ? ws.runnersBreakdown : [];
+    for (const rb of breakdown) {
+      const rCode = String(rb.runner || '').toUpperCase();
+      const parts = Array.isArray(rb.parts) ? rb.parts : [];
+      for (const p of parts) {
+        const pNum = String(p.num ?? '').toUpperCase();
+        if (!pNum) continue;
+        let priority = 0;
+
+        if (sepMatch) {
+          const [, qRunner, qNum] = sepMatch;
+          if (rCode === qRunner && pNum === qNum) {
+            priority = 1;
+          } else if (qRunner.length === 1 && rCode.startsWith(qRunner) && pNum === qNum) {
+            priority = 2;
+          }
+        } else {
+          // Exact concatenated match: e.g. "B12" -> B1 + 2, "A17" -> A1 + 7, "G126" -> G1 + 26
+          if (`${rCode}${pNum}` === compactNorm) {
+            priority = 1;
+          } else if (letterNumMatch) {
+            // Letter + part number match: e.g. "B12" -> any B* runner with part 12 ("B1-12", "B2-12", ...)
+            const [, qLetter, qNum] = letterNumMatch;
+            if (rCode.startsWith(qLetter) && pNum === qNum) {
+              priority = 2;
+            }
+          }
+        }
+
+        if (!priority) continue;
+
+        const key = `${rCode}-${pNum}`;
+        matchedRunners.add(rCode);
+        if (!resultsByKey.has(key)) {
+          const rMeta = runnersMap[rCode] || {};
+          resultsByKey.set(key, {
+            key,
+            runner: rCode,
+            num: pNum,
+            priority,
+            runnerName: rb.runnerName || rMeta.name || '',
+            color: rb.color || rMeta.color || '#cbd5e1',
+            totalQty: 0,
+            steps: []
+          });
+        }
+        const entry = resultsByKey.get(key);
+        entry.priority = Math.min(entry.priority, priority);
+        const qty = Number(p.qty) || 1;
+        entry.totalQty += qty;
+        const existingStep = entry.steps.find((s) => s.step === ws.step);
+        if (existingStep) {
+          existingStep.qty += qty;
+        } else {
+          entry.steps.push({
+            step: ws.step,
+            seq: ws.seq,
+            title: ws.title,
+            qty
+          });
+        }
+      }
+    }
+  }
+
+  const matchedParts = Array.from(resultsByKey.values()).sort((a, b) => {
+    if (a.priority !== b.priority) return a.priority - b.priority;
+    if (a.runner !== b.runner) return a.runner.localeCompare(b.runner);
+    return (Number.parseInt(a.num, 10) || 0) - (Number.parseInt(b.num, 10) || 0);
+  });
+
+  return { isPartQuery: matchedParts.length > 0, matchedParts, matchedRunners };
+}
+
 // ============================================================================
 // BROWSER RUNTIME BOOTSTRAP
 // ============================================================================
@@ -1278,6 +1380,7 @@ function bootStudioApp() {
   const SPEED_PRESETS = [0.6, 1.0, 1.7];
   const CINEMA_SPEEDS = [1.0, 2.0, 4.0, 8.0];
   const NIP_PHASE_END = 0.28;
+  const INTRO_TIP_STORAGE_KEY = 'rx93_intro_tip_dismissed_v21';
 
   const state = {
     activeTab: 'studio',
@@ -1329,7 +1432,12 @@ function bootStudioApp() {
     origFilter: 'all',
     pdf2dBuilt: false,
     pdfOrigBuilt: false,
-    active2DZoomStepId: null
+    active2DZoomStepId: null,
+    quickRefOpen: false,
+    quickRefMode: '2d',           // '2d' | 'scan'
+    quickRefSplit: false,
+    leftSidebarCollapsed: false,
+    rightSidebarCollapsed: false
   };
   window.__STUDIO_STATE__ = state;
 
@@ -1514,18 +1622,68 @@ function bootStudioApp() {
   const canvasEl = document.getElementById('webglCanvas');
   const leaderSvgEl = document.getElementById('calloutLeaderSvg');
   const labelsLayer = document.getElementById('partLabelsLayer');
+  const elWebglOverlay = document.getElementById('webglStatusOverlay');
+  const elWebglCard = document.getElementById('webglStatusCard');
+  const elWebglSpinner = document.getElementById('webglStatusSpinner');
+  const elWebglTitle = document.getElementById('webglStatusTitle');
+  const elWebglDesc = document.getElementById('webglStatusDesc');
+  const elWebglActions = document.getElementById('webglStatusActions');
 
-  const renderer = new THREE.WebGLRenderer({
-    canvas: canvasEl,
-    antialias: false,
-    alpha: true,
-    powerPreference: 'high-performance'
-  });
-  renderer.setPixelRatio(1);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.96;
-  renderer.shadowMap.enabled = false;
-  renderer.setClearColor(0x000000, 0);
+  let renderer = null;
+  let webglReady = false;
+  let webglError = null;
+
+  function showWebGLStatus(mode, detailMsg = '') {
+    if (!elWebglOverlay) return;
+    elWebglOverlay.hidden = false;
+    const isErr = mode === 'error';
+    elWebglCard?.classList.toggle('is-error', isErr);
+    if (elWebglSpinner) elWebglSpinner.hidden = isErr;
+    if (elWebglActions) elWebglActions.hidden = !isErr;
+    if (elWebglTitle) {
+      elWebglTitle.textContent = isErr
+        ? 'Không thể khởi tạo khung hình 3D (WebGL)'
+        : 'Đang khởi tạo Xưởng 3D RX-93 ν Gundam...';
+    }
+    if (elWebglDesc) {
+      elWebglDesc.textContent = isErr
+        ? `Thiết bị hoặc trình duyệt hiện không tạo được ngữ cảnh đồ họa 3D (${detailMsg || 'WebGL bị tắt hoặc quá tải GPU'}). Bạn vẫn có thể mở xem toàn bộ Sách 2D, Sách Gốc Scan và 37 Runner bình thường.`
+        : 'Đang dựng 329 chi tiết cơ khí và 12 cánh Double Fin Funnel. Các tab Sách 2D, Sách Gốc và 37 Runner luôn sẵn sàng mở bất cứ lúc nào.';
+    }
+  }
+
+  function hideWebGLStatus() {
+    if (elWebglOverlay) elWebglOverlay.hidden = true;
+  }
+
+  function createWebGLRendererSafe() {
+    if (!canvasEl) throw new Error('Không tìm thấy phần tử canvas WebGL');
+    const r = new THREE.WebGLRenderer({
+      canvas: canvasEl,
+      antialias: false,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    r.setPixelRatio(1);
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = 0.96;
+    r.shadowMap.enabled = false;
+    r.setClearColor(0x000000, 0);
+    return r;
+  }
+
+  showWebGLStatus('loading');
+
+  try {
+    renderer = createWebGLRendererSafe();
+    webglReady = true;
+    webglError = null;
+  } catch (err) {
+    renderer = null;
+    webglReady = false;
+    webglError = (err && err.message) ? String(err.message) : 'WebGL context unavailable';
+    showWebGLStatus('error', webglError);
+  }
 
   const scene = new THREE.Scene();
   scene.background = null;
@@ -1597,7 +1755,21 @@ function bootStudioApp() {
   const guideArrowsRoot = new THREE.Group();
   scene.add(guideArrowsRoot);
 
-  const { parts: gundamParts, funnelUnits } = buildSculptedNuGundam(gundamRoot, KIT);
+  let gundamParts = [];
+  let funnelUnits = [];
+  if (webglReady) {
+    try {
+      const built = buildSculptedNuGundam(gundamRoot, KIT);
+      gundamParts = built.parts || [];
+      funnelUnits = built.funnelUnits || [];
+    } catch (err) {
+      webglReady = false;
+      webglError = (err && err.message) ? String(err.message) : '3D geometry build error';
+      gundamParts = [];
+      funnelUnits = [];
+      showWebGLStatus('error', webglError);
+    }
+  }
 
   gundamRoot.updateMatrixWorld(true);
   const GUNDAM_PART_BY_GROUP = new Map();
@@ -1665,11 +1837,35 @@ function bootStudioApp() {
   }
 
   function renderStudioImmediate() {
+    if (!webglReady || !renderer) return;
     markSceneDirty(1);
     if (state.activeTab === 'studio') {
-      update3DSceneFrame(performance.now() * 0.001);
+      try {
+        update3DSceneFrame(performance.now() * 0.001);
+        renderer.render(scene, camera);
+      } catch (err) {
+        webglReady = false;
+        webglError = (err && err.message) ? String(err.message) : 'WebGL render error';
+        showWebGLStatus('error', webglError);
+      }
     }
   }
+
+  canvasEl?.addEventListener('webglcontextlost', (ev) => {
+    ev.preventDefault();
+    webglReady = false;
+    webglError = 'Mất kết nối ngữ cảnh đồ họa WebGL';
+    showWebGLStatus('error', webglError);
+  });
+  canvasEl?.addEventListener('webglcontextrestored', () => {
+    webglReady = Boolean(renderer);
+    webglError = null;
+    if (webglReady) {
+      hideWebGLStatus();
+      handleResize();
+      renderStudioImmediate();
+    }
+  });
 
   controls.addEventListener('change', () => markSceneDirty(2));
 
@@ -2593,7 +2789,7 @@ function bootStudioApp() {
   }
 
   function handleResize() {
-    if (viewportEl) {
+    if (viewportEl && webglReady && renderer) {
       const rect = viewportEl.getBoundingClientRect();
       const w = Math.max(260, rect.width);
       const h = Math.max(220, rect.height);
@@ -2933,6 +3129,27 @@ function bootStudioApp() {
         : 'Đang TẮT — Timelapse thuần đóng khớp nhanh';
     }
 
+    const elColorHint = document.getElementById('displayColorHint');
+    if (elColorHint) {
+      elColorHint.textContent = state.colorMode === 'gray_cad'
+        ? 'Xám sơn lót Primer CAD (Mr. Surfacer 1000) giúp soi rõ đường rãnh & góc vát 48°.'
+        : 'Sơn GK chuẩn 7 tông màu thực tế của RX-93 Double Fin Funnel.';
+    }
+
+    const elOptDot = document.getElementById('studioOptionsDot');
+    if (elOptDot) {
+      const hasCustomDisplay =
+        state.colorMode !== 'verified' ||
+        state.xrayMode !== 'off' ||
+        state.decalMode !== 'step' ||
+        !state.subAssemblyOnly ||
+        state.isolateStep ||
+        !state.showLabels ||
+        state.funnelAttack ||
+        !state.cinemaShowRunnerCuts;
+      elOptDot.hidden = !hasCustomDisplay;
+    }
+
     document.getElementById('btnModeSmart')?.classList.toggle('active', state.routeMode === 'smart');
     document.getElementById('btnModeOrig')?.classList.toggle('active', state.routeMode === 'orig');
 
@@ -3047,6 +3264,9 @@ function bootStudioApp() {
         `;
       }
     }
+    if (state.quickRefOpen && state.quickRefMode === '2d') {
+      renderQuickRefPane();
+    }
   }
 
   function setDecalMode(nextMode, opts = {}) {
@@ -3065,9 +3285,8 @@ function bootStudioApp() {
   function setCinemaRunnerCuts(nextVal, opts = {}) {
     state.cinemaShowRunnerCuts = Boolean(nextVal);
     syncWorkshopSwitchesUI();
-    if (state.activeTab === 'studio') {
-      update3DSceneFrame(performance.now() * 0.001);
-      renderer.render(scene, camera);
+    if (state.activeTab === 'studio' && webglReady && renderer) {
+      renderStudioImmediate();
     }
     if (!opts.silentExplain) {
       renderWorkshopExplainBar(state.cinemaShowRunnerCuts ? 'runner_cuts_on' : 'runner_cuts_off');
@@ -3274,8 +3493,22 @@ function bootStudioApp() {
       });
     });
 
+    const btnCompNext = document.getElementById('btnCompleteAndNext');
+    const lblCompNext = document.getElementById('btnCompleteAndNextLabel');
+    if (btnCompNext && lblCompNext) {
+      const isLast = state.currentIndex >= state.timeline.length - 1;
+      const isDone = state.completedSteps.has(item.id);
+      btnCompNext.classList.toggle('is-completed-last', isLast && isDone);
+      lblCompNext.textContent = isLast
+        ? (isDone ? `✓ Đã hoàn tất bước cuối ${item.step}` : `Hoàn tất bước cuối ${item.step}`)
+        : (isDone ? `Đã lắp ${item.step} • Sang bước tiếp theo` : 'Đã lắp + Bước tiếp theo');
+    }
+
     updateProgressReadout();
     updateFullKitReturnBannerUI();
+    if (state.quickRefOpen) {
+      renderQuickRefPane();
+    }
   }
 
   function updateProgressReadout() {
@@ -4004,11 +4237,14 @@ function bootStudioApp() {
     }
   }
 
+  const elRunnerPartSearchResults = document.getElementById('runnerPartSearchResults');
+
   function renderRunnerCardsGrid() {
     if (!elRunnerCardsGrid) return;
     const phaseFilter = state.runnerFilterPhase || 'all';
     const q = (state.runnerSearch || '').trim().toUpperCase();
     const retiredSet = computeRetiredRunnersFromSteps(state.completedSteps);
+    const partLookup = searchPartsAcrossSteps(q, STEP_WF.steps || [], VERIFIED_RUNNERS);
 
     updateRunnerInspectionHeaderUI();
 
@@ -4023,6 +4259,48 @@ function bootStudioApp() {
       });
     }
 
+    // Render matched part-code results panel (e.g. searching "B12" shows runner B* & exact steps using part 12)
+    const partTagsByRunner = new Map();
+    if (elRunnerPartSearchResults) {
+      if (partLookup.isPartQuery && partLookup.matchedParts.length > 0) {
+        for (const mp of partLookup.matchedParts) {
+          if (!partTagsByRunner.has(mp.runner)) partTagsByRunner.set(mp.runner, []);
+          partTagsByRunner.get(mp.runner).push(mp.key);
+        }
+        elRunnerPartSearchResults.hidden = false;
+        elRunnerPartSearchResults.innerHTML = `
+          <div class="part-search-hdr">
+            <strong>Tìm thấy ${partLookup.matchedParts.length} mã Part khớp với "${escapeHtml(q)}" trên ${partLookup.matchedRunners.size} vỉ Runner</strong>
+            <span style="font-size:11px;color:var(--ink-muted)">Bấm bước để mở ngay Xưởng 3D hoặc Sách 2D</span>
+          </div>
+          <div class="part-search-list">
+            ${partLookup.matchedParts.slice(0, 12).map((mp) => `
+              <div class="part-search-row" data-part-result="${escapeHtml(mp.key)}">
+                <span class="part-search-id">
+                  <span class="swatch-dot" style="background:${escapeHtml(mp.color)}"></span>
+                  <span>Vỉ ${escapeHtml(mp.runner)} • Part ${escapeHtml(mp.num)}</span>
+                  <span style="font-size:11px;font-weight:600;color:var(--ink-muted)">(${escapeHtml(mp.runnerName)} • ×${escapeHtml(mp.totalQty)})</span>
+                </span>
+                <div class="part-search-steps">
+                  ${mp.steps.map((st) => `
+                    <button type="button" class="part-step-jump-btn" data-part-jump-3d="${escapeHtml(st.step)}" title="Mở Bước ${escapeHtml(st.step)} trong Xưởng 3D: ${escapeHtml(st.title)}">
+                      ${ic('cube')}<span>Bước ${escapeHtml(st.step)}${st.qty > 1 ? ` ×${escapeHtml(st.qty)}` : ''}</span>
+                    </button>
+                    <button type="button" class="part-step-jump-btn" data-part-jump-2d="${escapeHtml(st.step)}" title="Mở Bước ${escapeHtml(st.step)} trong Sách 2D">
+                      <span>2D</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        elRunnerPartSearchResults.hidden = true;
+        elRunnerPartSearchResults.innerHTML = '';
+      }
+    }
+
     const filtered = ALL_RUNNER_CARDS.filter((item) => {
       if (phaseFilter === 'runner' && item.category !== 'runner') return false;
       if (phaseFilter === 'accessory' && item.category !== 'accessory') return false;
@@ -4031,6 +4309,7 @@ function bootStudioApp() {
         if (item.category !== 'runner' || String(item.retirePhase) !== phaseFilter) return false;
       }
       if (q) {
+        if (partLookup.isPartQuery && partLookup.matchedRunners.has(item.code)) return true;
         const hay = `${item.code} ${item.name} ${item.label} ${item.note} ${item.sheet}`.toUpperCase();
         if (!hay.includes(q)) return false;
       }
@@ -4042,7 +4321,7 @@ function bootStudioApp() {
       const emptyEl = document.createElement('div');
       emptyEl.className = 'runner-empty-state';
       emptyEl.setAttribute('data-runner-empty', '1');
-      emptyEl.textContent = 'Không tìm thấy vỉ Runner hoặc phụ kiện nào khớp với từ khóa đang lọc.';
+      emptyEl.textContent = 'Không tìm thấy vỉ Runner, phụ kiện hoặc mã Part nào khớp với từ khóa đang lọc.';
       elRunnerCardsGrid.appendChild(emptyEl);
       return;
     }
@@ -4050,13 +4329,14 @@ function bootStudioApp() {
     elRunnerCardsGrid.innerHTML = filtered.map((item) => {
       const isInspected = isItemInspected(item.code);
       const isRetired = item.category === 'runner' && retiredSet.has(item.code);
+      const matchedPartList = partTagsByRunner.get(item.code) || [];
       const svgVisual = renderRunnerVisualCardSVG(item.code, KIT, MANUAL_PACK);
       const scheduleText = item.category === 'runner'
         ? (item.isHub ? 'Kệ thường trực G1–G6' : `Hết ở Bước ${item.retireStepId}`)
         : `Phụ kiện • Trang ${item.sheet}`;
 
       return `
-        <article class="runner-insp-card ${isInspected ? 'is-inspected' : ''} ${isRetired ? 'is-retired' : ''}"
+        <article class="runner-insp-card ${isInspected ? 'is-inspected' : ''} ${isRetired ? 'is-retired' : ''} ${matchedPartList.length ? 'is-part-match' : ''}"
                  data-runner-card="${escapeHtml(item.code)}"
                  data-runner-category="${escapeHtml(item.category)}"
                  data-piece-count="${escapeHtml(item.pieceCount)}">
@@ -4077,6 +4357,7 @@ function bootStudioApp() {
 
           <div class="runner-card-meta">
             <span class="runner-schedule-hint">${escapeHtml(scheduleText)}</span>
+            ${matchedPartList.length ? `<span class="runner-part-match-tag">Khớp: ${escapeHtml(matchedPartList.join(', '))}</span>` : ''}
             <span class="runner-retired-badge ${isRetired ? 'is-retired' : ''}" data-runner-retired-badge="${escapeHtml(item.code)}" ${isRetired ? '' : 'hidden'}>
               ✓ Đã cắt hết • Vứt vỏ
             </span>
@@ -4093,6 +4374,18 @@ function bootStudioApp() {
       `;
     }).join('');
   }
+
+  elRunnerPartSearchResults?.addEventListener('click', (e) => {
+    const btn3d = e.target.closest('[data-part-jump-3d]');
+    if (btn3d) {
+      jumpTo3DStep(btn3d.getAttribute('data-part-jump-3d'));
+      return;
+    }
+    const btn2d = e.target.closest('[data-part-jump-2d]');
+    if (btn2d) {
+      open2DPDFToStep(btn2d.getAttribute('data-part-jump-2d'));
+    }
+  });
 
   elRunnerCardsGrid?.addEventListener('change', (e) => {
     const chk = e.target.closest('[data-runner-inspect]');
@@ -4447,18 +4740,22 @@ function bootStudioApp() {
     if (elCinemaAutoCamBtn) {
       elCinemaAutoCamBtn.hidden = !state.cinemaUserCam;
     }
-    elCinemaSpeedBtn.textContent = `${state.cinemaSpeed.toFixed(1)}×`;
-    elCinemaPauseBtn.innerHTML = state.cinemaPaused
-      ? `${ic('play')}<span>Tiếp</span>`
-      : `${ic('pause')}<span>Dừng</span>`;
-    elCinemaRecBtn.innerHTML = state.recording
-      ? `${ic('video')}<span>Lưu Video</span>`
-      : `${ic('video')}<span>Tải Video</span>`;
+    if (elCinemaSpeedBtn) elCinemaSpeedBtn.textContent = `${state.cinemaSpeed.toFixed(1)}×`;
+    if (elCinemaPauseBtn) {
+      elCinemaPauseBtn.innerHTML = state.cinemaPaused
+        ? `${ic('play')}<span>Tiếp</span>`
+        : `${ic('pause')}<span>Dừng</span>`;
+    }
+    if (elCinemaRecBtn) {
+      elCinemaRecBtn.innerHTML = state.recording
+        ? `${ic('video')}<span>Lưu Video</span>`
+        : `${ic('video')}<span>Tải Video</span>`;
+    }
 
     const pct = state.cinemaMode === 'full'
       ? ((state.currentIndex + state.progress) / Math.max(1, state.timeline.length)) * 100
       : state.progress * 100;
-    elCinemaFill.style.width = `${Math.min(100, Math.max(0, pct)).toFixed(1)}%`;
+    if (elCinemaFill) elCinemaFill.style.width = `${Math.min(100, Math.max(0, pct)).toFixed(1)}%`;
   }
 
   function drawRecordingCompositeFrame() {
@@ -4510,6 +4807,10 @@ function bootStudioApp() {
   function startCanvasVideoRecording() {
     if (state.recording) {
       stopCanvasVideoRecording();
+      return;
+    }
+    if (!webglReady || !renderer) {
+      showToast('Khung 3D WebGL chưa khả dụng — hãy thử khởi tạo lại 3D trước khi quay video.');
       return;
     }
     if (
@@ -4587,7 +4888,7 @@ function bootStudioApp() {
       videoRecorder.start(200);
       state.recording = true;
       updateCinemaHudUI();
-      showToast('Đang quay video 3D (30fps) — bấm "Lưu Video" để tải file .webm!');
+      showToast('Đang quay video 3D (30fps) — bấm "Thoát" để dừng và tải file .webm!');
     } catch (err) {
       state.recording = false;
       videoRecorder = null;
@@ -4617,6 +4918,11 @@ function bootStudioApp() {
   function startCinemaMode(mode = 'full', autoRecord = false) {
     closeStudioPopover();
     closeCinemaPopover();
+    closeVideoExportPopover();
+    if (!webglReady || !renderer) {
+      showToast('Khung 3D WebGL chưa khả dụng — hãy thử khởi tạo lại 3D hoặc xem Sách 2D.');
+      return;
+    }
     if (state.activeTab !== 'studio') switchMainTab('studio');
 
     if (!state._preCinemaSnapshot) {
@@ -4720,12 +5026,29 @@ function bootStudioApp() {
   // --------------------------------------------------------------------------
   const elStudioOptBtn = document.getElementById('btnStudioOptions');
   const elStudioPopover = document.getElementById('studioOptionsPopover');
+  const elVideoExportBtn = document.getElementById('btnVideoExportMenu');
+  const elVideoExportPopover = document.getElementById('videoExportPopover');
   const elMobileBackdrop = document.getElementById('mobileDrawerBackdrop');
+  const elStudioGrid = document.getElementById('tab-3d');
+  const elToggleLeftBtn = document.getElementById('btnToggleLeftSidebar');
+  const elToggleRightBtn = document.getElementById('btnToggleRightSidebar');
+  const elWorkspaceSplit = document.getElementById('stageWorkspaceSplit');
+  const elQuickRefPane = document.getElementById('studioQuickRefPane');
+  const elQuickRefBody = document.getElementById('quickRefBody');
+  const elQuickRefStepLabel = document.getElementById('quickRefStepLabel');
+  const elQuickRefToggleSplit = document.getElementById('btnQuickRefToggleSplit');
+  const elFirstVisitTip = document.getElementById('workshopFirstVisitTip');
 
   function closeStudioPopover() {
     if (!elStudioPopover) return;
     elStudioPopover.classList.remove('is-open');
     elStudioOptBtn?.setAttribute('aria-expanded', 'false');
+  }
+
+  function closeVideoExportPopover() {
+    if (!elVideoExportPopover) return;
+    elVideoExportPopover.classList.remove('is-open');
+    elVideoExportBtn?.setAttribute('aria-expanded', 'false');
   }
 
   function closeMobileDrawers() {
@@ -4737,15 +5060,251 @@ function bootStudioApp() {
     closeMobileDrawers();
     closeStudioPopover();
     closeCinemaPopover();
+    closeVideoExportPopover();
     const el = document.getElementById(drawerId);
     if (!el) return;
     el.classList.add('is-drawer-open');
     if (elMobileBackdrop) elMobileBackdrop.classList.add('is-open');
   }
 
+  // Collapsible Left / Right Sidebars (Desktop Hands-Busy Stage Expansion)
+  function syncSidebarCollapseUI() {
+    if (elStudioGrid) {
+      elStudioGrid.classList.toggle('is-left-collapsed', Boolean(state.leftSidebarCollapsed));
+      elStudioGrid.classList.toggle('is-right-collapsed', Boolean(state.rightSidebarCollapsed));
+    }
+    if (elToggleLeftBtn) {
+      elToggleLeftBtn.classList.toggle('is-active', Boolean(state.leftSidebarCollapsed));
+      elToggleLeftBtn.setAttribute('aria-pressed', String(Boolean(state.leftSidebarCollapsed)));
+    }
+    if (elToggleRightBtn) {
+      elToggleRightBtn.classList.toggle('is-active', Boolean(state.rightSidebarCollapsed));
+      elToggleRightBtn.setAttribute('aria-pressed', String(Boolean(state.rightSidebarCollapsed)));
+    }
+    requestAnimationFrame(() => {
+      handleResize();
+      renderStudioImmediate();
+    });
+  }
+
+  elToggleLeftBtn?.addEventListener('click', () => {
+    state.leftSidebarCollapsed = !state.leftSidebarCollapsed;
+    syncSidebarCollapseUI();
+  });
+  elToggleRightBtn?.addEventListener('click', () => {
+    state.rightSidebarCollapsed = !state.rightSidebarCollapsed;
+    syncSidebarCollapseUI();
+  });
+
+  // Quick-Peek Reference Pane (Slide-Over Drawer OR Split View for Current Step 2D / Original Scan)
+  function renderQuickRefPane() {
+    if (!elQuickRefPane || !elQuickRefBody) return;
+    const item = state.timeline[state.currentIndex];
+    const stepId = item ? item.step : getActiveBuildStepId();
+    const stObj = STEP_BY_ID.get(stepId);
+    const wfStep = STEP_WF_BY_ID.get(stepId);
+    const seqStr = String(state.currentIndex + 1).padStart(2, '0');
+
+    if (elQuickRefStepLabel) {
+      elQuickRefStepLabel.textContent = `#${seqStr} / 96 • Bước ${stepId}${item ? ` — ${item.title}` : ''}`;
+    }
+
+    document.querySelectorAll('[data-quick-ref-mode]').forEach((btn) => {
+      const isCur = btn.dataset.quickRefMode === state.quickRefMode;
+      btn.classList.toggle('is-active', isCur);
+      btn.setAttribute('aria-pressed', String(isCur));
+    });
+
+    if (elQuickRefToggleSplit) {
+      elQuickRefToggleSplit.classList.toggle('btn-primary', Boolean(state.quickRefSplit));
+      elQuickRefToggleSplit.setAttribute('aria-pressed', String(Boolean(state.quickRefSplit)));
+    }
+    if (elWorkspaceSplit) {
+      elWorkspaceSplit.classList.toggle('is-split-mode', Boolean(state.quickRefOpen && state.quickRefSplit));
+    }
+
+    if (state.quickRefMode === 'scan') {
+      const pageKey = (stObj && stObj.pageKey) || (item && item.pageKey) || 'sec1';
+      const pageMeta = ORIG_PAGES_MANIFEST.find((p) => p.key === pageKey);
+      const imgSrc = MANUAL_PACK[pageKey] || `/manuals/${pageKey}.webp`;
+      const pageTitle = pageMeta
+        ? `Trang ${String(pageMeta.num).padStart(2, '0')} / 37 — ${pageMeta.title}`
+        : `Trang scan gốc (${pageKey})`;
+      elQuickRefBody.innerHTML = `
+        <div class="quick-ref-scan-wrap">
+          <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#111827">
+            <span>${escapeHtml(pageTitle)}</span>
+            <button type="button" class="paper-btn-outline" data-quick-zoom-orig="${escapeHtml(pageKey)}" data-quick-zoom-title="${escapeHtml(pageTitle)}">
+              ${ic('zoom')}<span>Phóng to</span>
+            </button>
+          </div>
+          <img src="${imgSrc}" alt="${escapeHtml(pageTitle)}" data-quick-zoom-orig="${escapeHtml(pageKey)}" data-quick-zoom-title="${escapeHtml(pageTitle)}">
+        </div>
+      `;
+    } else if (stObj) {
+      const supplyStripHTML = wfStep ? renderStep2DSupplyStripHTML(wfStep, stObj) : '';
+      const decalBannerHTML = renderStep2DDecalBannerHTML(stObj, state.decalMode);
+      const svg2d = render2DAssemblyDiagramSVG(stObj, VERIFIED_RUNNERS, { decalMode: state.decalMode });
+      const microStrip = renderMicroStepsStripHTML(stObj, VERIFIED_RUNNERS);
+      elQuickRefBody.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${supplyStripHTML}
+          ${decalBannerHTML}
+          <div class="svg-paper-frame" data-quick-zoom-2d="${escapeHtml(stObj.step)}" title="Bấm để phóng to bản vẽ kỹ thuật 2D">
+            ${svg2d}
+          </div>
+          ${microStrip}
+        </div>
+      `;
+    }
+  }
+
+  function openQuickRefPane(mode = '2d') {
+    if (!elQuickRefPane) return;
+    closeStudioPopover();
+    closeCinemaPopover();
+    closeVideoExportPopover();
+    state.quickRefMode = mode === 'scan' ? 'scan' : '2d';
+    state.quickRefOpen = true;
+    elQuickRefPane.hidden = false;
+    renderQuickRefPane();
+    if (state.quickRefSplit) {
+      requestAnimationFrame(() => {
+        handleResize();
+        renderStudioImmediate();
+      });
+    }
+  }
+
+  function closeQuickRefPane() {
+    if (!elQuickRefPane || !state.quickRefOpen) return;
+    state.quickRefOpen = false;
+    elQuickRefPane.hidden = true;
+    if (elWorkspaceSplit) elWorkspaceSplit.classList.remove('is-split-mode');
+    requestAnimationFrame(() => {
+      handleResize();
+      renderStudioImmediate();
+    });
+  }
+
+  document.querySelectorAll('[data-quick-ref-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.quickRefMode = btn.dataset.quickRefMode === 'scan' ? 'scan' : '2d';
+      renderQuickRefPane();
+    });
+  });
+  elQuickRefToggleSplit?.addEventListener('click', () => {
+    state.quickRefSplit = !state.quickRefSplit;
+    renderQuickRefPane();
+    requestAnimationFrame(() => {
+      handleResize();
+      renderStudioImmediate();
+    });
+  });
+  document.getElementById('btnQuickRefOpenFullTab')?.addEventListener('click', () => {
+    const mode = state.quickRefMode;
+    const item = state.timeline[state.currentIndex];
+    closeQuickRefPane();
+    if (mode === 'scan') {
+      if (item) openOrigScanToPageKey(item.pageKey || 'sec1');
+      else switchMainTab('original');
+    } else {
+      open2DPDFToStep(getActiveBuildStepId());
+    }
+  });
+  document.getElementById('btnQuickRefClose')?.addEventListener('click', closeQuickRefPane);
+  elQuickRefBody?.addEventListener('click', (e) => {
+    const zoomOrig = e.target.closest('[data-quick-zoom-orig]');
+    if (zoomOrig) {
+      openOrigManualZoom(zoomOrig.getAttribute('data-quick-zoom-orig'), zoomOrig.getAttribute('data-quick-zoom-title'));
+      return;
+    }
+    const zoom2d = e.target.closest('[data-quick-zoom-2d]');
+    if (zoom2d) {
+      const stObj = STEP_BY_ID.get(zoom2d.getAttribute('data-quick-zoom-2d'));
+      if (stObj) open2DZoomModal(stObj);
+    }
+  });
+
+  // First-Visit Dismissible Tip (Never eats permanent vertical space once dismissed)
+  function initFirstVisitTip() {
+    if (!elFirstVisitTip) return;
+    let dismissed = false;
+    try {
+      dismissed = window.localStorage.getItem(INTRO_TIP_STORAGE_KEY) === '1';
+    } catch {
+      dismissed = false;
+    }
+    elFirstVisitTip.hidden = dismissed || !webglReady;
+  }
+  document.getElementById('btnDismissIntroTip')?.addEventListener('click', () => {
+    if (elFirstVisitTip) elFirstVisitTip.hidden = true;
+    try {
+      window.localStorage.setItem(INTRO_TIP_STORAGE_KEY, '1');
+    } catch {
+      // ignore private mode storage errors
+    }
+  });
+
+  // WebGL Fallback Recovery & Static-Tab Jump Actions
+  document.querySelectorAll('[data-fallback-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchMainTab(btn.getAttribute('data-fallback-tab'));
+    });
+  });
+  document.getElementById('btnRetryWebGL')?.addEventListener('click', () => {
+    showWebGLStatus('loading');
+    try {
+      renderer = createWebGLRendererSafe();
+      if (gundamParts.length === 0) {
+        const built = buildSculptedNuGundam(gundamRoot, KIT);
+        gundamParts = built.parts || [];
+        funnelUnits = built.funnelUnits || [];
+        gundamRoot.updateMatrixWorld(true);
+        GUNDAM_PART_BY_GROUP.clear();
+        for (const p of gundamParts) {
+          p.homeBox = new THREE.Box3().setFromObject(p.group);
+          p.homeBoxCenter = p.homeBox.getCenter(new THREE.Vector3());
+          GUNDAM_PART_BY_GROUP.set(p.group, p);
+        }
+      }
+      webglReady = true;
+      webglError = null;
+      prewarmWebGLResourcesOnce();
+      handleResize();
+      sync3DColorAndXrayEngine();
+      sync3DDecalEngine();
+      focusCameraForCurrentStep(true);
+      prepare3DForActiveItem();
+      renderStudioImmediate();
+      hideWebGLStatus();
+      showToast('Đã khởi tạo lại Xưởng 3D thành công!');
+    } catch (err) {
+      renderer = null;
+      webglReady = false;
+      webglError = (err && err.message) ? String(err.message) : 'WebGL context unavailable';
+      showWebGLStatus('error', webglError);
+    }
+  });
+
+  // Complete Step + Advance Next Helper (Used by Large CTA Button & Enter Shortcut)
+  function completeCurrentStepAndAdvance() {
+    if (state.cinemaMode) stopCinemaMode({ skipStageRestore: true });
+    const cur = state.timeline[state.currentIndex];
+    if (cur) setStepCompleted(cur.id, true);
+    if (state.currentIndex < state.timeline.length - 1) {
+      selectStepIndex(state.currentIndex + 1, true);
+    } else {
+      renderActiveStepDetails();
+      showToast('Chúc mừng! Bạn đã hoàn tất toàn bộ 96 bước lắp RX-93 ν Gundam!');
+    }
+  }
+  document.getElementById('btnCompleteAndNext')?.addEventListener('click', completeCurrentStepAndAdvance);
+
   elStudioOptBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     closeCinemaPopover();
+    closeVideoExportPopover();
     const next = !elStudioPopover.classList.contains('is-open');
     elStudioPopover.classList.toggle('is-open', next);
     elStudioOptBtn.setAttribute('aria-expanded', String(next));
@@ -4754,10 +5313,20 @@ function bootStudioApp() {
   elCinemaMenuBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     closeStudioPopover();
+    closeVideoExportPopover();
     const next = !elCinemaPopover.classList.contains('is-open');
     elCinemaPopover.classList.toggle('is-open', next);
     elCinemaMenuBtn.setAttribute('aria-expanded', String(next));
     renderWorkshopExplainBar('stage_cinema');
+  });
+
+  elVideoExportBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeStudioPopover();
+    closeCinemaPopover();
+    const next = !elVideoExportPopover.classList.contains('is-open');
+    elVideoExportPopover.classList.toggle('is-open', next);
+    elVideoExportBtn.setAttribute('aria-expanded', String(next));
   });
 
   document.addEventListener('click', (e) => {
@@ -4766,6 +5335,9 @@ function bootStudioApp() {
     }
     if (elCinemaPopover && !elCinemaPopover.contains(e.target) && !elCinemaMenuBtn?.contains(e.target)) {
       closeCinemaPopover();
+    }
+    if (elVideoExportPopover && !elVideoExportPopover.contains(e.target) && !elVideoExportBtn?.contains(e.target)) {
+      closeVideoExportPopover();
     }
   });
 
@@ -4804,7 +5376,7 @@ function bootStudioApp() {
     btn.addEventListener('click', () => setXrayMode(btn.dataset.xrayMode));
   });
 
-  // Decal Mode 3-Way Controls (both 3D toolbar & Sách 2D toolbar!)
+  // Decal Mode 3-Way Controls (both 3D Display popover & Sách 2D toolbar!)
   document.querySelectorAll('[data-decal-mode]').forEach((btn) => {
     btn.addEventListener('click', () => setDecalMode(btn.dataset.decalMode));
   });
@@ -4896,11 +5468,17 @@ function bootStudioApp() {
     });
   });
 
-  // Cinema Menu & HUD Buttons
+  // Cinema Menu, Video Export Menu & HUD Buttons
   document.getElementById('btnStartFullMovie')?.addEventListener('click', () => startCinemaMode('full', false));
   document.getElementById('btnStartStepVideo')?.addEventListener('click', () => startCinemaMode('step', false));
-  document.getElementById('btnQuickExportStepVideo')?.addEventListener('click', () => startCinemaMode('step', true));
-  document.getElementById('btnQuickExportFullVideo')?.addEventListener('click', () => startCinemaMode('full', true));
+  document.getElementById('btnQuickExportStepVideo')?.addEventListener('click', () => {
+    closeVideoExportPopover();
+    startCinemaMode('step', true);
+  });
+  document.getElementById('btnQuickExportFullVideo')?.addEventListener('click', () => {
+    closeVideoExportPopover();
+    startCinemaMode('full', true);
+  });
 
   elCinemaSpeedBtn?.addEventListener('click', () => {
     state.cinemaSpeedIdx = (state.cinemaSpeedIdx + 1) % CINEMA_SPEEDS.length;
@@ -4923,7 +5501,7 @@ function bootStudioApp() {
   elCinemaRecBtn?.addEventListener('click', startCanvasVideoRecording);
   document.getElementById('btnCinemaExit')?.addEventListener('click', () => stopCinemaMode());
 
-  // Camera Presets & 360° Auto-Orbit
+  // Camera Presets & 360° Auto-Orbit (Single Canonical Home: #camPresetsDock)
   const btnToggleOrbitMenu = document.getElementById('btnToggleOrbit');
   const btnDockOrbit = document.getElementById('btnDockOrbit');
   function setAutoOrbit(next) {
@@ -4978,21 +5556,27 @@ function bootStudioApp() {
     }
   });
 
-  // Keyboard Shortcuts
+  // Hands-Busy Keyboard Shortcuts (←/→ Step, Space Play/Pause, Enter Complete+Next, Esc Close)
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+      closeQuickRefPane();
       closeMobileDrawers();
       closeStudioPopover();
       closeCinemaPopover();
+      closeVideoExportPopover();
       if (state.cinemaMode) stopCinemaMode();
       return;
     }
     const tag = (e.target && e.target.tagName) || '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+    if (document.querySelector('dialog[open]')) return;
     if (state.activeTab !== 'studio') return;
 
-    if (e.code === 'Space') {
+    if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+      e.preventDefault();
+      completeCurrentStepAndAdvance();
+    } else if (e.code === 'Space') {
       e.preventDefault();
       if (state.cinemaMode) {
         state.cinemaPaused = !state.cinemaPaused;
@@ -5025,12 +5609,13 @@ function bootStudioApp() {
     }
   });
 
-  // Main Tab Switcher (Guards against rAF camera overwrite & auto-scrolls Sách 2D above the fold!)
+  // Main Tab Switcher (Always Works Even When WebGL Is Unavailable!)
   function switchMainTab(rawTarget, opts = {}) {
     const target = normalizeTabTarget(rawTarget) || 'studio';
     closeMobileDrawers();
     closeStudioPopover();
     closeCinemaPopover();
+    closeVideoExportPopover();
     if (target !== 'studio' && state.cinemaMode) stopCinemaMode();
 
     state.activeTab = target;
@@ -5048,7 +5633,7 @@ function bootStudioApp() {
     if (target === 'studio') {
       handleResize();
       renderStudioImmediate();
-      if (!opts.preserveDecalZoneCam) {
+      if (webglReady && !opts.preserveDecalZoneCam) {
         requestAnimationFrame(() => {
           handleResize();
           if (state.stageMode === 'decal_pass') {
@@ -5085,14 +5670,12 @@ function bootStudioApp() {
     switchMainTab(next.dataset.mainTab);
   });
 
-  // Cross-Tab & Toolbar Jump Controls
+  // Right-Panel Quick-Peek Triggers (Open Slide-Over / Split View Without Leaving 3D!)
   document.getElementById('btnJumpTo2DPDF')?.addEventListener('click', () => {
-    open2DPDFToStep(getActiveBuildStepId());
+    openQuickRefPane('2d');
   });
   document.getElementById('btnJumpToOrigScan')?.addEventListener('click', () => {
-    const item = state.timeline[state.currentIndex];
-    if (item) openOrigScanToPageKey(item.pageKey || 'sec1');
-    else switchMainTab('original');
+    openQuickRefPane('scan');
   });
   document.getElementById('btnJumpMasterDecal2D')?.addEventListener('click', () => {
     scrollTo2DPDFElement('decalMasterPanel');
@@ -5190,6 +5773,7 @@ function bootStudioApp() {
     updatePlayButtonUI();
   });
   document.getElementById('btnReplayStep')?.addEventListener('click', () => {
+    closeVideoExportPopover();
     if (state.stageMode !== 'assemble') setStageMode('assemble');
     state.progress = 0;
     state.playing = true;
@@ -5221,6 +5805,7 @@ function bootStudioApp() {
     const cur = state.timeline[state.currentIndex];
     if (!cur) return;
     setStepCompleted(cur.id, elDoneStepCheckbox.checked);
+    renderActiveStepDetails();
   });
 
   // 37 Runner Filter & Search Controls
@@ -5251,6 +5836,13 @@ function bootStudioApp() {
     const activeStep = getActiveBuildStepId();
     const effStage = state.cinemaMode ? 'cinema' : state.stageMode;
     return {
+      webglReady: Boolean(webglReady),
+      webglError: webglError || null,
+      quickRefOpen: Boolean(state.quickRefOpen),
+      quickRefMode: state.quickRefMode,
+      quickRefSplit: Boolean(state.quickRefSplit),
+      leftSidebarCollapsed: Boolean(state.leftSidebarCollapsed),
+      rightSidebarCollapsed: Boolean(state.rightSidebarCollapsed),
       routeMode: state.routeMode,
       currentStep: activeStep,
       stepId: activeStep,
@@ -5384,6 +5976,9 @@ function bootStudioApp() {
   }
 
   function getDebugMemoryStats() {
+    if (!renderer || !renderer.info) {
+      return { geometries: 0, textures: 0, calls: 0, triangles: 0 };
+    }
     return {
       geometries: renderer.info.memory.geometries,
       textures: renderer.info.memory.textures,
@@ -5456,7 +6051,7 @@ function bootStudioApp() {
     const dt = Math.min(0.06, Math.max(0.0005, (now - lastTime) / 1000));
     lastTime = now;
 
-    if (state.activeTab === 'studio') {
+    if (state.activeTab === 'studio' && webglReady && renderer) {
       if (state.cinemaMode === 'full' && !state.cinemaPaused) {
         if (state.cinemaShowcaseTimer > 0) {
           state.cinemaShowcaseTimer -= dt;
@@ -5527,7 +6122,6 @@ function bootStudioApp() {
         updateProgressReadout();
       }
 
-      const camMovedByGoal = camGoal.active;
       if (camGoal.active) {
         const speed = state.cinemaMode === 'full' ? 4.6 : 9.5;
         const stepOut = advanceSphericalCameraStep(
@@ -5554,12 +6148,18 @@ function bootStudioApp() {
         }
       }
 
-      controls.update();
-      update3DSceneFrame(now * 0.001);
-      renderer.render(scene, camera);
+      try {
+        controls.update();
+        update3DSceneFrame(now * 0.001);
+        renderer.render(scene, camera);
 
-      if (state.recording) {
-        drawRecordingCompositeFrame();
+        if (state.recording) {
+          drawRecordingCompositeFrame();
+        }
+      } catch (err) {
+        webglReady = false;
+        webglError = (err && err.message) ? String(err.message) : 'WebGL render loop error';
+        showWebGLStatus('error', webglError);
       }
     }
   }
@@ -5571,6 +6171,7 @@ function bootStudioApp() {
   // Fast <25ms flat unlit VBO registration pass across all unique static BufferGeometries
   // so renderer.info.memory.geometries is 100% steady-state from frame 0 without slow PBR boot passes.
   function prewarmWebGLResourcesOnce() {
+    if (!webglReady || !renderer) return;
     const warmStepParts = gundamParts.filter((p) => p.step === '1-1');
     buildStepSprueFrame(stepSprueRoot, warmStepParts, KIT, new Set(), {});
 
@@ -5602,21 +6203,7 @@ function bootStudioApp() {
     disposeTransientGroup(stepSprueRoot);
   }
 
-  // Initial Engine & UI Synchronization
-  prewarmWebGLResourcesOnce();
-  handleResize();
-  sync3DColorAndXrayEngine();
-  sync3DDecalEngine();
-  if (state.stageMode === 'decal_pass') {
-    state.playing = false;
-    focusCameraOnDecalZone(state.activeDecalZone, true);
-  } else if (state.stageMode === 'fullkit') {
-    state.playing = false;
-    focusCameraForCurrentStep(true);
-  } else {
-    focusCameraForCurrentStep(true);
-  }
-  prepare3DForActiveItem();
+  // Initial Static UI & Isolated WebGL Synchronization
   renderTimelineSidebar();
   renderActiveStepDetails();
   renderRunnerCardsGrid();
@@ -5627,12 +6214,41 @@ function bootStudioApp() {
   updatePlayButtonUI();
   syncWorkshopSwitchesUI();
   renderWorkshopExplainBar(state.explainTopic);
-  switchMainTab(state.activeTab);
-  // Perform one immediate WebGL frame render so diagnostics & pixels are live on frame 0
-  if (state.activeTab === 'studio') {
-    update3DSceneFrame(performance.now() * 0.001);
-    renderer.render(scene, camera);
+
+  if (webglReady && renderer) {
+    try {
+      prewarmWebGLResourcesOnce();
+      handleResize();
+      sync3DColorAndXrayEngine();
+      sync3DDecalEngine();
+      if (state.stageMode === 'decal_pass') {
+        state.playing = false;
+        focusCameraOnDecalZone(state.activeDecalZone, true);
+      } else if (state.stageMode === 'fullkit') {
+        state.playing = false;
+        focusCameraForCurrentStep(true);
+      } else {
+        focusCameraForCurrentStep(true);
+      }
+      prepare3DForActiveItem();
+      switchMainTab(state.activeTab);
+      if (state.activeTab === 'studio') {
+        update3DSceneFrame(performance.now() * 0.001);
+        renderer.render(scene, camera);
+      }
+      hideWebGLStatus();
+    } catch (err) {
+      webglReady = false;
+      webglError = (err && err.message) ? String(err.message) : 'WebGL initialization error';
+      showWebGLStatus('error', webglError);
+      switchMainTab(state.activeTab);
+    }
+  } else {
+    showWebGLStatus('error', webglError || 'Trình duyệt không hỗ trợ WebGL');
+    switchMainTab(state.activeTab);
   }
+
+  initFirstVisitTip();
   requestAnimationFrame(() => syncTabSlider());
   requestAnimationFrame(animate);
 }

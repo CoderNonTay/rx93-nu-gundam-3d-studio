@@ -44,7 +44,8 @@ import {
   isPartInIsolatedStep,
   advanceSphericalCameraStep,
   createTouchDoubleTapTracker,
-  resolveWorkshopExplanation
+  resolveWorkshopExplanation,
+  searchPartsAcrossSteps
 } from '../../src/client.js';
 
 const ROOT_DIR = path.resolve(import.meta.dir, '../..');
@@ -119,7 +120,7 @@ function installMockCanvasDocument() {
 }
 
 describe('M3 Workshop UI, OrbitControls, Cinema, 37 Runner & Persistence Suite (F9–F15)', () => {
-  test('HTML Shell Contract: zero duplicate IDs, chamfered <=6px workshop CSS, mobile camera dock visible, and zero cut-part checkboxes', () => {
+  test('HTML Shell Contract: zero duplicate IDs, streamlined 1-row top bar + Display popover, WebGL fallback, Quick-Peek drawer, and zero cut-part checkboxes', () => {
     const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
 
     // Preserve Vietnamese studio title and mobile-native accessible viewport (no user-scalable=no / maximum-scale=1)
@@ -150,30 +151,39 @@ describe('M3 Workshop UI, OrbitControls, Cinema, 37 Runner & Persistence Suite (
       expect(seenIds.get(panelId)).toBe(1);
     }
 
-    // Required M3 DOM hooks exist uniquely
+    // Required v2.1 streamlined DOM hooks exist uniquely
     const requiredIds = [
+      'btnToggleLeftSidebar',
+      'btnToggleRightSidebar',
       'btnModeAssemble',
       'btnCinemaMenu',
       'btnFullHeroView',
       'btnModeDecalPass',
-      'btnWorkshopColor',
-      'btnWorkshopXray',
+      'btnStudioOptions',
+      'studioOptionsPopover',
       'btnWorkshopScope',
       'btnWorkshopIsolate',
       'btnToggleLabels',
       'btnToggleFunnel',
       'btnCinemaRunnerCuts',
-      'workshopExplainBar',
       'fullKitReturnBanner',
       'btnReturnToActiveStep',
       'decalPassHudBar',
+      'stageWorkspaceSplit',
+      'studioQuickRefPane',
+      'btnQuickRefToggleSplit',
+      'webglStatusOverlay',
+      'btnRetryWebGL',
+      'workshopFirstVisitTip',
       'camPresetsDock',
       'btnDockOrbit',
       'btnDockResetCam',
       'cinemaHudBar',
-      'btnCinemaHudRunnerCuts',
       'cinemaMenuPopover',
-      'btnCinemaMenuRunnerCuts',
+      'btnVideoExportMenu',
+      'videoExportPopover',
+      'btnCompleteAndNext',
+      'runnerPartSearchResults',
       'runnerCardsGrid',
       'runnerPhaseFilter',
       'runnerSearchInput',
@@ -185,7 +195,15 @@ describe('M3 Workshop UI, OrbitControls, Cinema, 37 Runner & Persistence Suite (
       expect(seenIds.get(reqId)).toBe(1);
     }
 
-    // Zero per-part cut checkboxes, legacy 999px pill workshop bars, or hidden popover [data-cinema-runner-cuts]
+    // Streamlined UX invariants: no permanent 4-row toolbar clutter or duplicate controls
+    expect(html).not.toContain('id="workshopExplainBar"');
+    expect(html).not.toContain('<div class="mech-tools-strip"');
+    expect(html).not.toContain('id="btnToggleOrbit"');
+    expect(html).not.toContain('id="btnResetCam"');
+    expect(html).not.toContain('id="btnCinemaHudRunnerCuts"');
+    expect(html).not.toContain('id="btnCinemaMenuRunnerCuts"');
+
+    // Zero per-part cut checkboxes, legacy 999px pill workshop bars, or backdrop-filter
     expect(html).not.toContain('data-cut-part');
     expect(html).not.toContain('.step2d-cut-list');
     expect(html).not.toContain('.cam-presets-dock { display: none');
@@ -905,5 +923,38 @@ describe('M3 Workshop UI, OrbitControls, Cinema, 37 Runner & Persistence Suite (
     stallNow = 38100.5;
     stallTracker.handlePointerUp({ pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: 195, clientY: 555, timeStamp: 37680.4 });
     expect(stallFired.length).toBe(1);
+  });
+
+  test('v2.1 Part-Code Search: typing B12, B1-12, A1(7), or G1-26 resolves matching runners and exact build steps while pure runner codes stay clean', () => {
+    // Pure runner code "A1" should stay a clean runner filter (not spam part rows)
+    const pureRunner = searchPartsAcrossSteps('A1', KIT.stepWorkflow.steps, VERIFIED_RUNNERS);
+    expect(pureRunner.isPartQuery).toBe(false);
+    expect(pureRunner.matchedParts.length).toBe(0);
+
+    // Explicit separated part code "A1-7" and "A1(7)" resolve to Step 1-1
+    const a17 = searchPartsAcrossSteps('A1-7', KIT.stepWorkflow.steps, VERIFIED_RUNNERS);
+    expect(a17.isPartQuery).toBe(true);
+    expect(a17.matchedRunners.has('A1')).toBe(true);
+    expect(a17.matchedParts[0].key).toBe('A1-7');
+    expect(a17.matchedParts[0].steps.some((s) => s.step === '1-1')).toBe(true);
+
+    const a17Paren = searchPartsAcrossSteps('A1(7)', KIT.stepWorkflow.steps, VERIFIED_RUNNERS);
+    expect(a17Paren.isPartQuery).toBe(true);
+    expect(a17Paren.matchedParts[0].key).toBe('A1-7');
+
+    // Compact code "B12" resolves runner B* matches with exact steps
+    const b12 = searchPartsAcrossSteps('B12', KIT.stepWorkflow.steps, VERIFIED_RUNNERS);
+    expect(b12.isPartQuery).toBe(true);
+    expect(b12.matchedRunners.size).toBeGreaterThan(0);
+    for (const r of b12.matchedRunners) {
+      expect(r.startsWith('B')).toBe(true);
+    }
+    expect(b12.matchedParts.every((p) => p.steps.length > 0)).toBe(true);
+
+    // V-Fin horn "G1-26" resolves cleanly to Step 1-3
+    const g126 = searchPartsAcrossSteps('G1-26', KIT.stepWorkflow.steps, VERIFIED_RUNNERS);
+    expect(g126.isPartQuery).toBe(true);
+    expect(g126.matchedParts[0].key).toBe('G1-26');
+    expect(g126.matchedParts[0].steps.some((s) => s.step === '1-3')).toBe(true);
   });
 });
