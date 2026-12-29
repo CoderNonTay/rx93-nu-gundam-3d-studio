@@ -26,11 +26,13 @@ from helpers import (
     assert_valid_webp_bytes,
     call_studio_debug,
     camera_distance,
+    close_studio_options_if_open,
     close_zoom_modal,
     decal_internal_outer_visible,
     decal_total_count,
     decal_visible_count,
     decompress_body,
+    ensure_studio_options_open,
     exit_cinema_if_active,
     expect_any_zoom_modal_open_and_close,
     extract_firestore_session_payload,
@@ -1059,20 +1061,26 @@ def test_t1_f13_full_cinema_displays_3d_sprue_cutting_phase_on_part_step(page: P
 def test_t1_f13_toggling_cinema_runner_cuts_off_and_on_controls_sprue_visibility(page: Page) -> None:
     jump_to_step_3d(page, "1-1")
     start_full_cinema(page)
-    toggle = require_contract_selector(
-        page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
-    ).first
-    toggle.click()
-    wait_raf_frames(page, 2)
-    st_off = call_studio_debug(page, "getState")
-    sprue_off = call_studio_debug(page, "getSprueStats")
-    assert st_off.get("cinemaShowRunnerCuts") is False
-    assert bool(pick_first(sprue_off, "visible", "sprueVisible")) is False
+    opened = ensure_studio_options_open(page)
+    try:
+        toggle = require_contract_selector(
+            page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
+        ).first
+        toggle.scroll_into_view_if_needed()
+        toggle.click()
+        wait_raf_frames(page, 2)
+        st_off = call_studio_debug(page, "getState")
+        sprue_off = call_studio_debug(page, "getSprueStats")
+        assert st_off.get("cinemaShowRunnerCuts") is False
+        assert bool(pick_first(sprue_off, "visible", "sprueVisible")) is False
 
-    toggle.click()
-    wait_raf_frames(page, 2)
-    st_on = call_studio_debug(page, "getState")
-    assert st_on.get("cinemaShowRunnerCuts") is True
+        toggle.click()
+        wait_raf_frames(page, 2)
+        st_on = call_studio_debug(page, "getState")
+        assert st_on.get("cinemaShowRunnerCuts") is True
+    finally:
+        if opened:
+            close_studio_options_if_open(page)
     exit_cinema_if_active(page)
 
 

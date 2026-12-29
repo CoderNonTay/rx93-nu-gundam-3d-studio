@@ -1,0 +1,1987 @@
+/* =====================================================================
+   RX-93 ν GUNDAM — 3D STUDIO: SÁCH 2D, SÁCH GỐC, 37 RUNNER & PRINT
+   Round 5 Overhaul — Unified Dark Shell + Elevated Drafting Paper (#F8F7F4)
+                      + 4-Column Glare-Free Runner Gallery (#E6E9EF)
+   Owned by: Agent 3 (Blueprint & Runner Gallery Engineer — R5-M3)
+   Benchmarks: Figma / Adobe Acrobat Dark Mode + Linear / Raycast Precision
+   ===================================================================== */
+
+/* Unified Dark Mode thin scrollbars (replaces legacy light-desk override) */
+.pdf-scroll-viewport,
+.pdf-outline-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+/* =====================================================================
+   PAGES 2 & 3: UNIFIED DARK SHELL + ELEVATED DRAFTING PAPER (F9, F14, F21, F22)
+   ===================================================================== */
+.pdf-reader-shell {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--bg-app);
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+.pdf-outline-sidebar {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border-hairline);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pdf-outline-header {
+  padding: 13px 14px 11px;
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-panel);
+}
+.pdf-outline-header h2 {
+  margin: 0 0 3px;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.pdf-outline-header p {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.pdf-outline-list {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pdf-toc-group {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 10px 8px 5px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border-hairline);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.45;
+}
+.pdf-toc-group:first-child {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 6px;
+}
+
+/* Zero mid-word clipping & Vietnamese diacritic-safe sidebar items */
+.pdf-toc-item {
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 6px 8px;
+  border-radius: var(--radius-mech);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  transition: background-color var(--dur-fast) var(--ease-ui),
+              border-color var(--dur-fast) var(--ease-ui),
+              color var(--dur-fast) var(--ease-ui);
+}
+.pdf-toc-item.is-active {
+  background: var(--bg-surface);
+  border-color: var(--accent-border);
+  box-shadow: inset 2.5px 0 0 var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+.pdf-toc-item.is-done .pdf-toc-code {
+  color: var(--ok);
+}
+
+.pdf-toc-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Primary label truncation rule (+ defensive fallback for raw inner span) */
+.pdf-toc-label,
+.pdf-toc-left > span:not(.pdf-toc-code) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.48;
+  padding-block: 1px;
+}
+
+.pdf-toc-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-hover);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdf-toc-pg {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.pdf-toc-item.is-active .pdf-toc-pg {
+  color: var(--ink-secondary);
+}
+
+.pdf-main-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-app);
+}
+
+/* Dark Shell Top Toolbar */
+.pdf-top-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--ink);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+  z-index: 20;
+}
+.pdf-toolbar-left,
+.pdf-toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pdf-page-indicator {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  padding: 4px 9px;
+  border-radius: var(--radius-mech);
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.paper-select {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink);
+  color-scheme: dark;
+  padding: 4px 9px;
+  border-radius: var(--radius-mech);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color var(--dur-fast) var(--ease-ui), background-color var(--dur-fast) var(--ease-ui);
+}
+.paper-select:focus-visible {
+  border-color: var(--accent);
+}
+
+/* Synchronized 2D 3-Mode Decal Selector (Dark Shell) */
+.pdf-decal-bar {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.paper-decal-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 4px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  min-width: 0;
+  text-align: center;
+  transition: background-color var(--dur-fast) var(--ease-ui),
+              border-color var(--dur-fast) var(--ease-ui),
+              color var(--dur-fast) var(--ease-ui);
+}
+.paper-decal-btn.is-active,
+.paper-decal-btn[aria-pressed="true"] {
+  background: var(--bg-elev);
+  border-color: var(--accent-border);
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.pdf-zoom-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  padding: 3px 7px;
+  border-radius: var(--radius-mech);
+  flex-shrink: 0;
+}
+.pdf-zoom-control input[type="range"] {
+  width: 54px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.pdf-zoom-control strong {
+  font-family: var(--font-mono);
+  color: var(--ink);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+  text-align: right;
+}
+
+/* =====================================================================
+   SCOPED BUTTON CONTRAST: LIGHT PAPER SHEETS vs DARK SHELL TOOLBARS
+   ===================================================================== */
+/* Base light-paper button contrast (used inside .pdf-sheet, .orig-scan-sheet, #decalMasterPanel & Quick-Ref) */
+.paper-btn {
+  border: 1px solid var(--paper-ink);
+  background: var(--paper-ink);
+  color: #FFFFFF;
+  padding: 5px 10px;
+  border-radius: var(--radius-mech);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-ui),
+              border-color var(--dur-fast) var(--ease-ui),
+              color var(--dur-fast) var(--ease-ui),
+              transform 110ms var(--ease-ui);
+}
+.paper-btn:active { transform: scale(0.97); }
+
+.paper-btn-accent {
+  border-color: var(--paper-accent);
+  background: var(--paper-accent);
+  color: #FFFFFF;
+}
+
+.paper-btn-outline {
+  border: 1px solid #C8C3B8;
+  background: var(--paper);
+  color: var(--paper-ink);
+  padding: 5px 9px;
+  border-radius: var(--radius-mech);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-ui),
+              border-color var(--dur-fast) var(--ease-ui),
+              color var(--dur-fast) var(--ease-ui),
+              transform 110ms var(--ease-ui);
+}
+.paper-btn-outline:active { transform: scale(0.97); }
+
+/* Dark Shell overrides strictly scoped to Dark Toolbars & Dark Outline Headers */
+.pdf-top-toolbar .paper-btn {
+  background: var(--bg-elev);
+  border-color: var(--border-subtle);
+  color: var(--ink);
+  padding: 5px 9px;
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+.pdf-top-toolbar .paper-btn-outline,
+.pdf-outline-header .paper-btn-outline {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--ink-secondary);
+  padding: 5px 8px;
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+/* Explicit Light-Paper Button Scoping inside Drafting Paper Sheets & Master Decal Panel */
+.pdf-sheet .paper-btn,
+.orig-scan-sheet:not(.is-cover-sheet) .paper-btn,
+.decal-master-panel .paper-btn {
+  background: var(--paper-ink);
+  border-color: var(--paper-ink);
+  color: #FFFFFF;
+}
+.pdf-sheet .paper-btn-accent,
+.orig-scan-sheet .paper-btn-accent,
+.decal-master-panel .paper-btn-accent {
+  background: var(--paper-accent);
+  border-color: var(--paper-accent);
+  color: #FFFFFF;
+}
+.pdf-sheet .paper-btn-outline,
+.orig-scan-sheet:not(.is-cover-sheet) .paper-btn-outline,
+.decal-master-panel .paper-btn-outline {
+  background: var(--paper);
+  border-color: #C8C3B8;
+  color: var(--paper-ink);
+}
+.orig-scan-sheet.is-cover-sheet .paper-btn-outline {
+  background: var(--bg-elev);
+  border-color: var(--border-subtle);
+  color: var(--ink);
+}
+
+/* =====================================================================
+   DARK READING DESK & ELEVATED BRIGHT DRAFTING PAPER SHEETS (#F8F7F4)
+   ===================================================================== */
+.pdf-scroll-viewport {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 16px 48px;
+  background: var(--bg-app);
+  scroll-behavior: auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.pdf-pages-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.pdf-sheet {
+  width: min(calc(900px * var(--pdf2d-scale)), 96%);
+  max-width: 100%;
+  background: var(--paper-sheet);
+  color: var(--paper-ink);
+  color-scheme: light;
+  border: 1px solid var(--paper-sheet-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--paper-sheet-shadow);
+  padding: 20px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-margin-top: 12px;
+  min-width: 0;
+}
+
+.pdf-sheet-skeleton {
+  min-height: 520px;
+  justify-content: center;
+  align-items: center;
+  color: var(--paper-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Cover Sheet */
+.cover-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 24px;
+  align-items: center;
+}
+.cover-title {
+  margin: 0 0 8px;
+  font-size: 26px;
+  line-height: 1.16;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--paper-ink);
+}
+.cover-lead {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--paper-secondary);
+  line-height: 1.58;
+}
+.cover-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1.5px solid var(--paper-ink);
+  border-bottom: 1px solid var(--paper-border);
+}
+.cover-metric-cell {
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid var(--paper-border);
+}
+.cover-metric-cell:nth-child(n+3) { border-bottom: none; }
+.cover-metric-label {
+  display: block;
+  font-size: 11px;
+  color: var(--paper-muted);
+  font-weight: 600;
+}
+.cover-metric-val {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-ink);
+}
+.cover-metric-val.is-accent { color: var(--paper-accent); }
+.cover-metric-val.is-ok { color: var(--paper-ok); }
+.cover-photo {
+  background: #14161A;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--paper-ink);
+}
+.cover-photo img { width: 100%; height: auto; display: block; }
+
+/* Elevated Dark Surface Phase Divider Card on Dark Reading Desk */
+.pdf-phase-divider {
+  width: min(calc(900px * var(--pdf2d-scale)), 96%);
+  max-width: 100%;
+  background: var(--bg-surface);
+  color: var(--ink);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+  padding: 15px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  scroll-margin-top: 12px;
+}
+.pdf-phase-divider h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.pdf-phase-divider p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.48;
+}
+
+/* Decluttered 2D Step Sheet Header & Compact Read-Only Supply Strip (F9) */
+.station-step-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.station-step-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--paper-ink);
+  min-width: 0;
+}
+.station-step-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.step2d-seq-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--paper-ink);
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.step2d-code-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #FFF7ED;
+  border: 1px solid #FDBA74;
+  color: #9A3412;
+  flex-shrink: 1;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.station-step-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--paper-ink);
+  line-height: 1.3;
+  min-width: 0;
+}
+.station-step-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.paper-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--paper-secondary);
+  cursor: pointer;
+}
+.paper-check input {
+  accent-color: var(--paper-ok);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+/* Compact Single/Two-Line Read-Only Runner Supply Strip (Strictly <= 72px on 390x844!) */
+.step2d-supply-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #F1EFEA;
+  border: 1px solid var(--paper-border);
+  min-width: 0;
+  max-width: 100%;
+}
+.supply-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  height: 23px;
+  border-radius: 4px;
+  background: var(--paper);
+  border: 1px solid #D1CCC0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--paper-ink);
+  white-space: nowrap;
+}
+.supply-chip .supply-tag {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 800;
+}
+.supply-chip.is-keep { background: #F0FDF4; border-color: #86EFAC; color: #166534; }
+.supply-chip.is-desk { background: #EFF6FF; border-color: #93C5FD; color: #1E40AF; }
+.supply-chip.is-pick { background: #FFF7ED; border-color: #FDBA74; color: #9A3412; }
+.supply-chip.is-retire { background: #DCFCE7; border-color: #22C55E; color: #14532D; }
+.supply-chip.is-combine {
+  font-family: var(--font-sans);
+  background: #FFFBEB;
+  border-color: #FCD34D;
+  color: #92400E;
+  height: auto;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.step2d-decal-slot:empty { display: none; }
+.step2d-decal-banner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.step2d-decal-banner.is-step-decal {
+  background: #ECFDF5;
+  border: 1px solid #6EE7B7;
+  color: #065F46;
+}
+.step2d-decal-banner.is-internal-warning {
+  background: #FFFBEB;
+  border: 1.5px solid #F59E0B;
+  color: #92400E;
+}
+
+.paper-lr-alert {
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.25;
+}
+
+.step-visual-tabs {
+  display: inline-flex;
+  gap: 3px;
+  background: #F1EFEA;
+  border: 1px solid var(--paper-border);
+  padding: 2px;
+  border-radius: 5px;
+  width: fit-content;
+  max-width: 100%;
+}
+.step-vis-btn {
+  border: none;
+  background: transparent;
+  color: var(--paper-muted);
+  padding: 4px 9px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
+}
+.step-vis-btn.is-active {
+  background: var(--paper);
+  color: var(--paper-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.svg-paper-frame {
+  background: var(--paper);
+  border: 1px solid var(--paper-border);
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: zoom-in;
+  width: 100%;
+  max-width: 100%;
+}
+.svg-paper-frame > svg,
+.svg-paper-frame > img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.slot-part-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--paper);
+  border: 1px solid var(--paper-border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--paper-ink);
+}
+.paper-guide-list { display: flex; flex-direction: column; gap: 7px; }
+.paper-guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  background: #F1EFEA;
+  border: 1px solid var(--paper-border);
+  border-radius: 6px;
+}
+.paper-guide-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--paper-ink);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.paper-guide-content { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.paper-guide-title { font-size: 12.5px; font-weight: 800; color: var(--paper-ink); line-height: 1.35; }
+.paper-guide-desc { margin: 0; font-size: 12px; color: var(--paper-secondary); line-height: 1.5; }
+.paper-guide-parts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+
+.sheet-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--paper-border);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--paper-muted);
+}
+
+/* Chapter #97: 10-Zone Master Decal Blueprint Panel (#decalMasterPanel — F3 & F14) */
+.decal-master-panel {
+  border: 1.5px solid var(--paper-ink);
+  background: var(--paper-sheet);
+  color: var(--paper-ink);
+  color-scheme: light;
+}
+.decal-master-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #0F172A;
+}
+.decal-master-kpis {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.decal-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 4px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+.decal-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #059669 0%, #10B981 100%);
+  transition: width 220ms var(--ease-out);
+}
+.decal-zones-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.decal-zone-card {
+  border: 1.5px solid #CBD5E1;
+  border-radius: 6px;
+  background: var(--paper);
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.decal-zone-card.is-done {
+  border-color: var(--ok);
+  background: #F6FEF9;
+}
+.decal-zone-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.decal-zone-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+.decal-zone-code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #0F172A;
+  color: #FFFFFF;
+}
+.decal-zone-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: #334155;
+}
+.decal-zone-tip {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 5px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #78350F;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.decal-zone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Page 3: Original Manual Flatbed-Scan PDF Viewer (Elevated Paper on Dark Desk) */
+.orig-scan-sheet {
+  width: min(calc(760px * var(--pdforig-scale)), 96%);
+  max-width: 100%;
+  background: var(--paper-sheet);
+  color: var(--paper-ink);
+  color-scheme: light;
+  border: 1px solid var(--paper-sheet-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--paper-sheet-shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  scroll-margin-top: 14px;
+}
+.orig-scan-sheet.is-cover-sheet {
+  background: #14161A;
+  color: var(--ink);
+  color-scheme: dark;
+  border-color: var(--border-subtle);
+}
+.orig-scan-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #F1EFEA;
+  border-bottom: 1px solid var(--paper-border);
+  font-size: 12px;
+  color: var(--paper-ink);
+}
+.orig-scan-sheet.is-cover-sheet .orig-scan-bar {
+  background: var(--bg-surface);
+  border-bottom-color: var(--border-hairline);
+  color: var(--ink);
+}
+.orig-scan-pg {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-accent);
+  margin-right: 8px;
+}
+.orig-scan-sheet.is-cover-sheet .orig-scan-pg { color: var(--accent-hover); }
+.orig-scan-img-wrap {
+  background: var(--paper-sheet);
+  padding: 12px;
+  cursor: zoom-in;
+  display: flex;
+  justify-content: center;
+}
+.orig-scan-sheet.is-cover-sheet .orig-scan-img-wrap {
+  background: #14161A;
+  padding: 14px;
+}
+.orig-scan-img-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 3px;
+}
+
+/* =====================================================================
+   PAGE 4: VISUAL 37 RUNNER + 3 ACCESSORIES GALLERY (40 CARDS — F10, F23)
+   ===================================================================== */
+.page-container {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 18px 24px 48px;
+  width: 100%;
+  background: var(--bg-app);
+  color: var(--ink);
+}
+
+.page-h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.page-lead {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.48;
+  max-width: 100%;
+}
+
+/* Unified 1-Row Runner Station Toolbar (Progress + Phase Select + Search + Quick Pills) */
+.runner-toolbar-unified {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.runner-toolbar-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+
+.runner-progress-block {
+  flex: 1 1 360px;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.runner-progress-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.runner-inspect-summary {
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ECFDF5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+
+.runner-retired-summary {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.35;
+}
+
+.runner-toolbar-inputs {
+  flex: 1 1 500px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.runner-toolbar-inputs .field-select {
+  flex: 0 1 256px;
+  min-width: 170px;
+  height: 34px;
+  padding: 5px 10px;
+  font-size: 12px;
+  border-color: var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-surface);
+}
+.runner-toolbar-inputs .field-input {
+  flex: 1 1 260px;
+  min-width: 180px;
+  height: 34px;
+  padding: 5px 10px;
+  font-size: 12px;
+  border-color: var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-surface);
+}
+
+/* Compatible styling for pre-merge .unbox-station-panel + .filter-bar */
+.unbox-station-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.unbox-station-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.unbox-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+}
+.unbox-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--ok) 0%, #34D399 100%);
+  transition: width 220ms var(--ease-out);
+}
+
+.filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.filter-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.filter-controls select { flex: 1 1 220px; min-width: 0; }
+.filter-controls input { flex: 1 1 220px; min-width: 0; }
+
+.runner-quick-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 2px;
+}
+.runner-quick-filters .mech-switch {
+  border-radius: var(--radius-mech);
+  padding: 4px 9px;
+  min-height: 27px;
+  font-size: 11.5px;
+}
+
+/* Tab 4 Runner Part-Code Search Panel (#runnerPartSearchResults) */
+.runner-part-search-panel {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--accent-border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.runner-part-search-panel[hidden] { display: none; }
+.part-search-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #FDBA74;
+}
+.part-search-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.part-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+}
+.part-search-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.part-search-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.part-step-jump-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elev);
+  color: var(--ink-secondary);
+  padding: 4px 8px;
+  border-radius: var(--radius-mech);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: border-color var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), background-color var(--dur-fast) var(--ease-ui);
+}
+
+/* 4-Column Spacious Runner Cards Grid (Desktop >= 1120px: 1440x900 & 1280x720) */
+.runner-insp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 22px;
+}
+
+.runner-insp-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  transition: border-color var(--dur-fast) var(--ease-ui),
+              background-color var(--dur-fast) var(--ease-ui),
+              box-shadow var(--dur-fast) var(--ease-ui);
+}
+
+.runner-insp-card.is-inspected {
+  border-color: rgba(16, 185, 129, 0.68);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, var(--bg-panel) 58%);
+  box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.24);
+}
+
+.runner-insp-card.is-part-match {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(240, 130, 36, 0.35);
+}
+
+.runner-part-match-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #FDBA74;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.runner-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.runner-card-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.runner-card-code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.runner-piece-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: #FDBA74;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Glare-Free Studio Gray Visual Frame (#E6E9EF, padding: 12px) */
+.runner-card-visual {
+  position: relative;
+  width: 100%;
+  height: 162px;
+  padding: var(--runner-tray-pad);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--runner-tray);
+  cursor: zoom-in;
+  overflow: hidden;
+  display: block;
+  transition: border-color var(--dur-fast) var(--ease-ui), box-shadow var(--dur-fast) var(--ease-ui);
+}
+.runner-card-visual > svg,
+.runner-card-visual > img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Top-Right Magnifying Glass Icon Only (0px overlap on card A8 & all 40 cards; always measurable for E2E F10) */
+.runner-zoom-pill {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: rgba(14, 17, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #F4F5F7;
+  opacity: 0.48;
+  pointer-events: none;
+  transition: opacity 160ms var(--ease-ui),
+              background-color 160ms var(--ease-ui),
+              border-color 160ms var(--ease-ui),
+              transform 160ms var(--ease-ui);
+}
+.runner-zoom-pill svg.ic {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+/* Defensive guard: keep pill icon-only even if legacy text span is present */
+.runner-zoom-pill > span {
+  display: none;
+}
+.runner-card-visual:focus-visible .runner-zoom-pill {
+  opacity: 1;
+  background: rgba(14, 17, 24, 0.94);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.runner-card-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 33px;
+}
+
+.runner-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 22px;
+}
+.runner-schedule-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+.runner-retired-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: #FDBA74;
+  white-space: nowrap;
+}
+
+.runner-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-hairline);
+  margin-top: auto;
+}
+.runner-inspect-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  min-width: 0;
+}
+.runner-inspect-chk input {
+  accent-color: var(--ok);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.runner-inspect-chk.is-checked { color: #6EE7B7; }
+
+.runner-empty-state {
+  grid-column: 1 / -1;
+  padding: 28px 18px;
+  text-align: center;
+  background: var(--bg-panel);
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.workshop-accordion {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 12px 15px;
+  margin-top: 12px;
+}
+.workshop-accordion summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  user-select: none;
+}
+.strategy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.strategy-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.strategy-card.is-recommended { border-color: var(--accent-border); }
+.strategy-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.strategy-name { font-size: 12.5px; font-weight: 700; color: var(--ink-secondary); }
+.rec-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: #FDBA74;
+}
+.stat-big {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.stat-bad { color: #F87171; }
+.stat-ok { color: var(--ok); }
+.stat-warn { color: var(--accent-hover); }
+.strategy-desc { margin: 0; font-size: 12px; color: var(--ink-muted); line-height: 1.48; }
+.chart-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 14px;
+}
+.chart-panel h3 { margin: 0 0 10px; font-size: 13.5px; font-weight: 700; }
+.bar-row { margin: 10px 0; }
+.bar-row-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  margin-bottom: 4px;
+}
+.bar-row-head strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.bar-track { height: 8px; background: var(--bg-app); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; }
+
+/* Runner & Manual Zoom Modal Visual Frames (#E6E9EF Studio Gray Tray) */
+#runnerZoomModal .runner-zoom-stage,
+.runner-zoom-stage {
+  width: 100%;
+  height: min(52dvh, 420px);
+  background: var(--runner-tray);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: var(--runner-tray-pad);
+  overflow: hidden;
+}
+.runner-zoom-stage > svg,
+.runner-zoom-stage > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+#manualZoomImg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 4px;
+  background: var(--paper-sheet);
+}
+
+/* =====================================================================
+   HOVER INTERACTIONS (STRICTLY GATED TO FINE POINTER DEVICES)
+   ===================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  .pdf-toc-item:hover {
+    background: var(--bg-surface);
+    border-color: var(--border-hairline);
+    color: var(--ink);
+  }
+  .pdf-toc-item.is-active:hover {
+    background: var(--bg-elev);
+    border-color: var(--accent-border);
+  }
+  .paper-select:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-elev);
+  }
+  .paper-decal-btn:hover {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .paper-decal-btn.is-active:hover,
+  .paper-decal-btn[aria-pressed="true"]:hover {
+    background: var(--bg-elev);
+  }
+  .pdf-top-toolbar .paper-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+  .pdf-top-toolbar .paper-btn-outline:hover,
+  .pdf-outline-header .paper-btn-outline:hover,
+  .orig-scan-sheet.is-cover-sheet .paper-btn-outline:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+  .paper-btn:hover,
+  .pdf-sheet .paper-btn:hover,
+  .orig-scan-sheet:not(.is-cover-sheet) .paper-btn:hover,
+  .decal-master-panel .paper-btn:hover {
+    background: #1E2430;
+    border-color: #1E2430;
+    color: #FFFFFF;
+  }
+  .paper-btn-accent:hover,
+  .pdf-sheet .paper-btn-accent:hover,
+  .orig-scan-sheet .paper-btn-accent:hover,
+  .decal-master-panel .paper-btn-accent:hover {
+    background: #B54F0A;
+    border-color: #B54F0A;
+    color: #FFFFFF;
+  }
+  .paper-btn-outline:hover,
+  .pdf-sheet .paper-btn-outline:hover,
+  .orig-scan-sheet:not(.is-cover-sheet) .paper-btn-outline:hover,
+  .decal-master-panel .paper-btn-outline:hover {
+    background: #F1EFEA;
+    border-color: var(--paper-ink);
+    color: var(--paper-ink);
+  }
+  .part-step-jump-btn:hover {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: #FDBA74;
+  }
+  .runner-insp-card:hover {
+    border-color: var(--border-strong);
+  }
+  .runner-insp-card.is-inspected:hover {
+    border-color: rgba(16, 185, 129, 0.88);
+  }
+  .runner-insp-card:hover .runner-zoom-pill,
+  .runner-card-visual:focus-visible .runner-zoom-pill {
+    opacity: 1;
+    background: rgba(14, 17, 24, 0.94);
+    border-color: rgba(255, 255, 255, 0.28);
+    transform: scale(1.04);
+  }
+}
+
+/* =====================================================================
+   DESKTOP SINGLE-ROW TOOLBARS & GENEROUS DRAFTING DESK (>= 1025px)
+   Width budget @ 1280x720: sidebar 264px -> 988px usable; Sách 2D <= 918px!
+   ===================================================================== */
+@media (min-width: 1025px) {
+  .pdf-top-toolbar {
+    flex-wrap: nowrap;
+    height: 46px;
+    padding: 6px 14px;
+    gap: 8px;
+  }
+  .pdf-toolbar-left,
+  .pdf-toolbar-right {
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
+  }
+  .pdf-toolbar-left {
+    flex: 1 1 auto;
+  }
+  .pdf-toolbar-right {
+    flex: 0 0 auto;
+  }
+
+  #pdf2dPageIndicator {
+    flex: 0 1 168px;
+    min-width: 104px;
+    max-width: 168px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #pdf2dPhaseJump {
+    flex: 0 1 200px;
+    min-width: 124px;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #btnJumpMasterDecal2D {
+    padding: 5px 8px;
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+  #btnPrint2DPDF,
+  #btnPrintOrigPDF {
+    padding: 5px 9px;
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+  #pdfOrigPageIndicator {
+    flex: 0 1 165px;
+    min-width: 104px;
+    max-width: 165px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #pdfOrigFilterSelect {
+    flex: 0 1 245px;
+    min-width: 136px;
+    max-width: 245px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Generous dark drafting desk & sheet margins reserved strictly for desktop */
+  .pdf-scroll-viewport {
+    padding: 22px 24px 64px;
+  }
+  .pdf-sheet {
+    padding: 22px 26px;
+  }
+
+  /* Tab 4 single-line compact intro on desktop */
+  .page-lead {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Hide "Phóng" text label below 1360px so zoom slider + 100% never squeeze toolbar @ 1280x720 */
+@media (min-width: 1025px) and (max-width: 1360px) {
+  .pdf-zoom-control > span {
+    display: none;
+  }
+}
+
+/* Wider breathing room at 1440x900+ */
+@media (min-width: 1400px) {
+  #pdf2dPageIndicator {
+    flex-basis: 204px;
+    max-width: 204px;
+  }
+  #pdf2dPhaseJump {
+    flex-basis: 236px;
+    max-width: 236px;
+  }
+  #pdfOrigPageIndicator {
+    flex-basis: 210px;
+    max-width: 210px;
+  }
+  #pdfOrigFilterSelect {
+    flex-basis: 276px;
+    max-width: 276px;
+  }
+  .pdf-zoom-control input[type="range"] {
+    width: 64px;
+  }
+}
+
+/* =====================================================================
+   TABLET & MOBILE RESPONSIVE BREAKPOINTS (PROTECT E2E F9 & F10!)
+   ===================================================================== */
+/* Tablet 3-column Runner Gallery (760px – 1119px) */
+@media (max-width: 1119px) {
+  .runner-insp-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (max-width: 1024px) {
+  /* Slide-Over Dark Shell Drawer (Tabs 2 & 3 Outline Sidebar) */
+  .pdf-outline-sidebar {
+    position: fixed !important;
+    inset: 0 auto 0 0;
+    width: min(312px, 86vw);
+    height: 100vh;
+    height: 100dvh;
+    z-index: 95;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-105%);
+    transition: transform 260ms var(--ease-drawer), visibility 260ms;
+    box-shadow: 16px 0 40px rgba(0, 0, 0, 0.55);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pdf-outline-sidebar.is-drawer-open {
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  /* Tab 2 (Sách 2D): Ultra-Compact Above-the-Fold Mobile Blueprint (SVG Top Y < 430px!) */
+  .pdf-reader-shell {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .pdf-top-toolbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 4px 6px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .pdf-toolbar-left {
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .pdf-toolbar-right {
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .pdf-page-indicator {
+    font-size: 10.5px;
+    padding: 3px 6px;
+    max-width: none;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .pdf-zoom-control,
+  #pdf2dPhaseJump,
+  #pdfOrigFilterSelect {
+    display: none;
+  }
+  .pdf-decal-bar {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .paper-decal-btn { padding: 3px 4px; font-size: 10.5px; }
+  .paper-btn,
+  .paper-btn-outline,
+  .pdf-top-toolbar .paper-btn,
+  .pdf-top-toolbar .paper-btn-outline {
+    padding: 3px 7px;
+    font-size: 10.5px;
+  }
+
+  .pdf-scroll-viewport {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 5px 5px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+  .pdf-pages-stack { gap: 10px; }
+  .pdf-sheet,
+  .pdf-phase-divider,
+  .orig-scan-sheet {
+    width: 100% !important;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .pdf-sheet {
+    padding: 9px 9px 12px;
+    gap: 6px;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+    scroll-margin-top: 4px;
+  }
+  .decal-zone-card { padding: 10px; max-width: 100%; overflow: hidden; }
+  .station-step-block { gap: 5px; }
+  .station-step-hdr { padding-bottom: 5px; gap: 4px; }
+  .station-step-title-wrap { flex: 1 1 100%; gap: 4px; }
+  .step2d-seq-pill,
+  .step2d-code-pill { font-size: 10px; padding: 1px 5px; }
+  .station-step-title {
+    font-size: 12.5px;
+    line-height: 1.22;
+    flex: 1 1 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .station-step-actions { width: 100%; justify-content: flex-start; gap: 4px; }
+  .step2d-supply-strip {
+    padding: 3px 6px;
+    gap: 3px;
+    max-height: 68px;
+    overflow: hidden;
+  }
+  .supply-chip {
+    height: 20px;
+    padding: 1px 5px;
+    font-size: 10px;
+    gap: 3px;
+  }
+  .supply-chip .supply-tag { font-size: 9.5px; }
+  .swatch-paper { width: 8px; height: 8px; }
+  .step2d-decal-banner {
+    padding: 3px 7px;
+    font-size: 10.5px;
+    line-height: 1.2;
+  }
+  .paper-lr-alert {
+    padding: 3px 7px;
+    font-size: 10.5px;
+    line-height: 1.2;
+  }
+  .step-visual-tabs { padding: 2px; }
+  .step-vis-btn { padding: 2px 7px; font-size: 10.5px; }
+
+  .cover-grid { grid-template-columns: 1fr; gap: 14px; }
+  .cover-title { font-size: 20px; }
+  .orig-scan-bar { padding: 7px 9px; font-size: 11px; }
+  .orig-scan-img-wrap { padding: 6px; }
+
+  /* Tab 4 (37 Runner): Responsive Header & Unified Toolbar */
+  .page-container {
+    padding: 12px 10px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+  .page-h2 { font-size: 17px; }
+  .page-lead {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .runner-toolbar-unified { padding: 10px; gap: 8px; }
+  .runner-toolbar-top-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .runner-progress-block { flex: none; min-width: 0; }
+  .runner-toolbar-inputs {
+    flex: none;
+    flex-wrap: wrap;
+  }
+  .runner-toolbar-inputs .field-select,
+  .runner-toolbar-inputs .field-input {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+  .strategy-grid { grid-template-columns: 1fr; }
+}
+
+/* Mobile 2-Column Runner Gallery (<= 759px: 390x844 & 360x740 — SVG height >= 92px > 60px) */
+@media (max-width: 759px) {
+  .runner-insp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .runner-insp-card { padding: 9px; gap: 7px; }
+  .runner-card-visual {
+    height: 120px;
+    padding: var(--runner-tray-pad);
+  }
+  .runner-card-code { font-size: 13px; }
+  .runner-piece-badge { font-size: 9.5px; padding: 1px 5px; }
+  .runner-card-title { font-size: 11.5px; min-height: 30px; }
+  .runner-inspect-chk { font-size: 10.5px; gap: 4px; }
+}
+
+@media (max-width: 640px) {
+  .runner-insp-card { padding: 8px; gap: 6px; }
+  .runner-card-visual { height: 120px; }
+  .runner-card-code { font-size: 12.5px; }
+  .runner-card-title { font-size: 11px; min-height: 28px; }
+}
+
+/* =====================================================================
+   PRINT MEDIA (PRESERVED CLEAN WHITE PAPER OUTPUT)
+   ===================================================================== */
+@media print {
+  body { background: #FFFFFF !important; color: #111318 !important; color-scheme: light !important; }
+  .top-bar,
+  .pdf-outline-sidebar,
+  .pdf-top-toolbar,
+  .paper-btn,
+  .paper-btn-outline,
+  .step-visual-tabs,
+  .orig-scan-actions,
+  .app-toast {
+    display: none !important;
+  }
+  .pdf-reader-shell,
+  .pdf-main-column,
+  .pdf-scroll-viewport {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    color: #111318 !important;
+  }
+  .pdf-sheet,
+  .orig-scan-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    background: #FFFFFF !important;
+    color: #111318 !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    break-after: page;
+    page-break-after: always;
+    margin: 0 !important;
+  }
+  .pdf-phase-divider {
+    background: #F4F5F7 !important;
+    color: #111318 !important;
+    border: 1px solid #111318 !important;
+    box-shadow: none !important;
+    break-after: avoid;
+  }
+  .pdf-phase-divider h3,
+  .pdf-phase-divider p {
+    color: #111318 !important;
+  }
+}

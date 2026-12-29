@@ -27,11 +27,13 @@ from helpers import (
     assert_valid_firestore_build_session,
     assert_valid_webp_bytes,
     call_studio_debug,
+    close_studio_options_if_open,
     close_zoom_modal,
     decal_internal_outer_visible,
     decal_visible_count,
     decal_zone_totals,
     double_tap_or_dblclick_canvas,
+    ensure_studio_options_open,
     exit_cinema_if_active,
     extract_firestore_session_payload,
     extract_funnel_deployed_count,
@@ -536,10 +538,15 @@ def test_t2_f06_toggling_funnel_on_early_step_1_1_handles_gracefully_with_zero_e
     page: Page,
 ) -> None:
     jump_to_step_3d(page, "1-1")
-    btn = require_contract_selector(page, '[data-panel="studio"] #btnToggleFunnel', "F6 #btnToggleFunnel").first
-    btn.scroll_into_view_if_needed()
-    btn.click()
-    wait_raf_frames(page, 2)
+    opened = ensure_studio_options_open(page)
+    try:
+        btn = require_contract_selector(page, '[data-panel="studio"] #btnToggleFunnel', "F6 #btnToggleFunnel").first
+        btn.scroll_into_view_if_needed()
+        btn.click()
+        wait_raf_frames(page, 2)
+    finally:
+        if opened:
+            close_studio_options_if_open(page)
     bar = require_contract_selector(page, '[data-panel="studio"] #workshopExplainBar', "F11 #workshopExplainBar").first
     assert len((bar.text_content() or "").strip()) >= 15
     assert sample_webgl_canvas(page)["nonZeroAlpha"] > 300
@@ -971,16 +978,21 @@ def test_t2_f11_mobile_390x844_horizontal_workshop_toolbar_exposes_switches_dire
     mobile_page: Page,
 ) -> None:
     switch_main_tab(mobile_page, "3d")
-    for sel, name in (
-        ('[data-panel="studio"] #btnWorkshopColor, [data-panel="studio"] [data-color-mode]', "Color"),
-        ('[data-panel="studio"] #btnWorkshopXray, [data-panel="studio"] [data-xray-mode]', "X-Ray"),
-        ('[data-panel="studio"] [data-decal-mode="batch_end"]', "Decal batch_end"),
-        ('[data-panel="studio"] #btnWorkshopIsolate', "Isolate"),
-        ('[data-panel="studio"] #btnToggleFunnel', "Funnel"),
-    ):
-        loc = require_contract_selector(mobile_page, sel, f"F11 mobile toolbar {name}").first
-        loc.scroll_into_view_if_needed()
-        expect(loc).to_be_visible()
+    opened = ensure_studio_options_open(mobile_page)
+    try:
+        for sel, name in (
+            ('[data-panel="studio"] #btnWorkshopColor, [data-panel="studio"] [data-color-mode]', "Color"),
+            ('[data-panel="studio"] #btnWorkshopXray, [data-panel="studio"] [data-xray-mode]', "X-Ray"),
+            ('[data-panel="studio"] [data-decal-mode="batch_end"]', "Decal batch_end"),
+            ('[data-panel="studio"] #btnWorkshopIsolate', "Isolate"),
+            ('[data-panel="studio"] #btnToggleFunnel', "Funnel"),
+        ):
+            loc = require_contract_selector(mobile_page, sel, f"F11 mobile toolbar {name}").first
+            loc.scroll_into_view_if_needed()
+            expect(loc).to_be_visible()
+    finally:
+        if opened:
+            close_studio_options_if_open(mobile_page)
 
 
 def test_t2_f11_workshop_explain_bar_updates_distinctly_across_six_different_controls(

@@ -22,10 +22,12 @@ from helpers import (
     as_xyz,
     assert_valid_firestore_build_session,
     call_studio_debug,
+    close_studio_options_if_open,
     close_zoom_modal,
     decal_internal_outer_visible,
     decal_visible_count,
     double_tap_or_dblclick_canvas,
+    ensure_studio_options_open,
     exit_cinema_if_active,
     extract_firestore_session_payload,
     extract_funnel_deployed_count,
@@ -222,17 +224,23 @@ def test_t4_journey04_director_full_96_step_cinema_runner_cuts_and_zero_gpu_leak
     assert st0.get("cinemaShowRunnerCuts") is True
     assert bool(pick_first(call_studio_debug(page, "getSprueStats"), "visible", "sprueVisible")) is True
 
-    rc_btn = require_contract_selector(
-        page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
-    ).first
-    rc_btn.click()
-    wait_raf_frames(page, 2)
-    assert call_studio_debug(page, "getState").get("cinemaShowRunnerCuts") is False
-    assert bool(pick_first(call_studio_debug(page, "getSprueStats"), "visible", "sprueVisible")) is False
+    opened = ensure_studio_options_open(page)
+    try:
+        rc_btn = require_contract_selector(
+            page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
+        ).first
+        rc_btn.scroll_into_view_if_needed()
+        rc_btn.click()
+        wait_raf_frames(page, 2)
+        assert call_studio_debug(page, "getState").get("cinemaShowRunnerCuts") is False
+        assert bool(pick_first(call_studio_debug(page, "getSprueStats"), "visible", "sprueVisible")) is False
 
-    rc_btn.click()
-    wait_raf_frames(page, 2)
-    assert call_studio_debug(page, "getState").get("cinemaShowRunnerCuts") is True
+        rc_btn.click()
+        wait_raf_frames(page, 2)
+        assert call_studio_debug(page, "getState").get("cinemaShowRunnerCuts") is True
+    finally:
+        if opened:
+            close_studio_options_if_open(page)
     exit_cinema_if_active(page)
 
     # Rear section 6-1 Side-Rack framing check on step-targeted Cinema

@@ -99,7 +99,8 @@ export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, cus
       color: hex,
       metalness: 0.90,
       roughness: 0.16,
-      clearcoat: 0.45
+      clearcoat: 0.45,
+      envMapIntensity: 1.25
     });
   } else if (matType === 'gold') {
     // Satin-metallic Burnt Tangerine Orange-Gold
@@ -108,13 +109,15 @@ export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, cus
       metalness: 0.36,
       roughness: 0.28,
       clearcoat: 0.52,
-      clearcoatRoughness: 0.22
+      clearcoatRoughness: 0.22,
+      envMapIntensity: 1.0
     });
   } else if (matType === 'frame') {
     mat = new THREE.MeshStandardMaterial({
       color: hex,
       metalness: 0.66,
-      roughness: 0.34
+      roughness: 0.34,
+      envMapIntensity: 0.90
     });
   } else if (matType === 'navy') {
     // Matte-satin Stealth Charcoal-Obsidian
@@ -123,7 +126,8 @@ export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, cus
       metalness: 0.16,
       roughness: 0.38,
       clearcoat: 0.24,
-      clearcoatRoughness: 0.30
+      clearcoatRoughness: 0.30,
+      envMapIntensity: 0.70
     });
   } else if (matType === 'clear_green') {
     mat = new THREE.MeshPhysicalMaterial({
@@ -133,7 +137,8 @@ export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, cus
       roughness: 0.10,
       transparent: true,
       opacity: 0.92,
-      clearcoat: 1.0
+      clearcoat: 1.0,
+      envMapIntensity: 1.1
     });
   } else if (matType === 'clear_pink') {
     mat = new THREE.MeshPhysicalMaterial({
@@ -143,7 +148,8 @@ export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, cus
       roughness: 0.10,
       transparent: true,
       opacity: 0.86,
-      clearcoat: 1.0
+      clearcoat: 1.0,
+      envMapIntensity: 1.1
     });
   } else if (matType === 'clear_cyan') {
     mat = new THREE.MeshPhysicalMaterial({
@@ -151,7 +157,8 @@ export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, cus
       roughness: 0.08,
       transparent: true,
       opacity: 0.46,
-      clearcoat: 1.0
+      clearcoat: 1.0,
+      envMapIntensity: 1.1
     });
   } else {
     // Satin Pearl White / Cool Resin Light-Gray GK Armor
@@ -160,7 +167,8 @@ export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, cus
       metalness: 0.05,
       roughness: 0.30,
       clearcoat: 0.32,
-      clearcoatRoughness: 0.24
+      clearcoatRoughness: 0.24,
+      envMapIntensity: 0.65
     });
   }
   mat.userData = { matType, baseColor: hex, isShared: true };
@@ -194,6 +202,7 @@ function getGrayCadMaterial(matType, doubleSided = false) {
       transparent: true,
       opacity: 0.56,
       clearcoat: 0.85,
+      envMapIntensity: 0.65,
       side
     });
   } else if (bucket === 'frame') {
@@ -201,6 +210,7 @@ function getGrayCadMaterial(matType, doubleSided = false) {
       color: '#4c5564',
       metalness: 0.44,
       roughness: 0.36,
+      envMapIntensity: 0.50,
       side
     });
   } else if (bucket === 'mid') {
@@ -209,6 +219,7 @@ function getGrayCadMaterial(matType, doubleSided = false) {
       metalness: 0.08,
       roughness: 0.40,
       clearcoat: 0.14,
+      envMapIntensity: 0.45,
       side
     });
   } else {
@@ -217,6 +228,7 @@ function getGrayCadMaterial(matType, doubleSided = false) {
       metalness: 0.04,
       roughness: 0.36,
       clearcoat: 0.18,
+      envMapIntensity: 0.45,
       side
     });
   }

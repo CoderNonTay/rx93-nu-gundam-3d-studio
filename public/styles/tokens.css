@@ -1,0 +1,200 @@
+/* =====================================================================
+   RX-93 ν GUNDAM — 3D STUDIO: ROUND 5 DESIGN TOKENS FOUNDATION
+   Benchmarks: Spline / Shapr3D + Linear / Raycast / Vercel + Figma Dark
+   Owned by: Agent 1 (Shared Foundation for Agents 2, 3 & 4)
+   ===================================================================== */
+
+:root {
+  /* 1. 4-Tier Dark Technical SaaS Surface Hierarchy */
+  --bg-app: #090B10;
+  --bg-panel: #0E1118;
+  --bg-surface: #151923;
+  --bg-elev: #1D2331;
+  --bg-hover: #242B3B;
+
+  /* 2. Hairline Borders & Dividers */
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --border-faint: rgba(255, 255, 255, 0.06);
+  /* Backward-compatible alias */
+  --border: var(--border-hairline);
+
+  /* 3. Text & Ink Hierarchy (WCAG AA >= 4.5:1 on Dark Shell) */
+  --ink: #F4F5F7;
+  --ink-secondary: #C3CBD8;
+  --ink-muted: #8490A4;
+
+  /* 4. Brand Accent & Semantic States (STRICT: 1 Primary CTA / Screen) */
+  --accent: #F08224;
+  --accent-hover: #FF963D;
+  --accent-soft: rgba(240, 130, 36, 0.14);
+  --accent-border: rgba(240, 130, 36, 0.46);
+
+  --ok: #10B981;
+  --ok-soft: rgba(16, 185, 129, 0.14);
+  --ok-border: rgba(16, 185, 129, 0.45);
+
+  --warn: #F59E0B;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --warn-border: rgba(245, 158, 11, 0.45);
+
+  --danger: #EF4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(239, 68, 68, 0.45);
+
+  /* 5. Elevated Drafting Paper & Glare-Free Runner Tray Surfaces */
+  --paper-sheet: #F8F7F4;
+  --paper-sheet-shadow: 0 16px 44px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.30);
+  --paper-sheet-border: rgba(255, 255, 255, 0.12);
+  --runner-tray: #E6E9EF;
+  --runner-tray-pad: 12px;
+
+  /* Backward-compatible paper & legacy desk aliases (migrated by Agent 3) */
+  --desk-bg: #EAE7E0;
+  --desk-bar: #F7F6F2;
+  --desk-border: #D9D5CC;
+  --paper: #FFFFFF;
+  --paper-subtle: #F8F7F4;
+  --paper-ink: #111318;
+  --paper-secondary: #374151;
+  --paper-muted: #626A78;
+  --paper-border: #DDD9D0;
+  --paper-accent: #C95B0E;
+  --paper-ok: #15803D;
+
+  /* 6. Floating Glassmorphism Tokens (Spline / Shapr3D HUD) */
+  --glass-bg: rgba(14, 17, 24, 0.72);
+  --glass-bg-strong: rgba(14, 17, 24, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-blur: 14px;
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* 7. Typography Scale (Vietnamese Diacritic-Safe) */
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --lh-compact: 1.48;
+  --lh-body: 1.55;
+
+  /* 8. Spacing & Radii Scale (.mech-switch/.mech-deck <= 6px; no unbounded pill radius) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  --radius-mech: 5px;
+  --radius-xs: 4px;
+  --radius-sm: 4px;
+  --radius: 5px;
+  --radius-md: 8px;
+  --radius-lg: 6px;
+  --radius-xl: 12px;
+  --radius-pill: 20px;
+
+  /* Dynamic Viewer Scale Variables */
+  --pdf2d-scale: 1;
+  --pdforig-scale: 1;
+
+  /* 9. Motion Curves & Durations */
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 150ms;
+  --dur-base: 180ms;
+  --dur-slow: 220ms;
+
+  /* 10. Thin Dark Mode Scrollbar Tokens */
+  --scrollbar-size: 6px;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.15);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+}
+
+/* =====================================================================
+   BASE RESET, TYPOGRAPHY, SCROLLBARS & CORE SHELL PRIMITIVES
+   ===================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg-app);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 6px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+.lbl-short { display: none; }
+
+button, select, input, textarea { font: inherit; color: inherit; }
+button, a, [role="button"], [role="tab"], select {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.ic {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ic-sm { width: 13.5px; height: 13.5px; }
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.mobile-only { display: none !important; }
+.desktop-only { display: inline-flex; }
+
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
+}

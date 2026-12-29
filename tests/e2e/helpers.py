@@ -818,6 +818,54 @@ def jump_to_step_3d(page: Page, step_id: str) -> None:
     item.click()
     expect(page.locator("#stepCodeBadge")).to_contain_text(f"BƯỚC {step_id}")
     close_open_mobile_drawers(page)
+    page.evaluate(
+        """() => new Promise((resolve) => {
+            const dbg = window.__RX93_STUDIO_DEBUG__;
+            if (!dbg || typeof dbg.getCameraInfo !== 'function') {
+                resolve();
+                return;
+            }
+            const readPos = () => {
+                const info = dbg.getCameraInfo();
+                return info && Array.isArray(info.position) ? info.position : null;
+            };
+            let prev = readPos();
+            if (!prev) {
+                resolve();
+                return;
+            }
+            const startedAt = performance.now();
+            let lastSampleAt = startedAt;
+            let stableSamples = 0;
+            const step = (now) => {
+                if (now - startedAt >= 1200) {
+                    resolve();
+                    return;
+                }
+                if (now - lastSampleAt >= 50) {
+                    const cur = readPos();
+                    lastSampleAt = now;
+                    if (!cur) {
+                        resolve();
+                        return;
+                    }
+                    const delta = Math.hypot(
+                        cur[0] - prev[0],
+                        cur[1] - prev[1],
+                        cur[2] - prev[2]
+                    );
+                    prev = cur;
+                    stableSamples = delta < 0.05 ? stableSamples + 1 : 0;
+                    if (stableSamples >= 2) {
+                        requestAnimationFrame(() => resolve());
+                        return;
+                    }
+                }
+                requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        })"""
+    )
 
 
 def set_step_anim_progress(page: Page, pct: int) -> None:
@@ -907,6 +955,69 @@ def open_orig_scan_sheet(page: Page, scan_key: str) -> Locator:
 # 6. Active-Tab Scoped Mode / Color / X-Ray / Decal / Cinema / Camera Helpers
 # ---------------------------------------------------------------------------
 
+def ensure_studio_options_open(page: Page) -> bool:
+    """
+    Open the Xưởng 3D Display options popover (`#studioOptionsPopover`) via a genuine click on
+    `#btnStudioOptions` when it is closed. Returns True if this call opened the popover.
+    """
+    switch_main_tab(page, "3d")
+    pop = page.locator("#studioOptionsPopover")
+    trigger = page.locator("#btnStudioOptions")
+    if pop.count() == 0 or trigger.count() == 0:
+        return False
+    already_open = page.evaluate(
+        """() => {
+            const p = document.getElementById('studioOptionsPopover');
+            if (!p) return false;
+            const cs = window.getComputedStyle(p);
+            return p.classList.contains('is-open')
+                && cs.display !== 'none'
+                && cs.visibility === 'visible'
+                && parseFloat(cs.opacity || '0') > 0.85;
+        }"""
+    )
+    if already_open:
+        return False
+    trigger.first.scroll_into_view_if_needed()
+    trigger.first.click()
+    page.wait_for_function(
+        """() => {
+            const p = document.getElementById('studioOptionsPopover');
+            if (!p) return false;
+            const cs = window.getComputedStyle(p);
+            return p.classList.contains('is-open')
+                && cs.display !== 'none'
+                && cs.visibility === 'visible'
+                && parseFloat(cs.opacity || '0') > 0.9;
+        }""",
+        timeout=15000,
+    )
+    return True
+
+
+def close_studio_options_if_open(page: Page) -> None:
+    """Close `#studioOptionsPopover` via a genuine click on `#btnStudioOptions` if currently open."""
+    is_open = page.evaluate(
+        """() => {
+            const p = document.getElementById('studioOptionsPopover');
+            return Boolean(p && p.classList.contains('is-open'));
+        }"""
+    )
+    if not is_open:
+        return
+    trigger = page.locator("#btnStudioOptions")
+    if trigger.count() > 0:
+        trigger.first.scroll_into_view_if_needed()
+        trigger.first.click()
+        page.wait_for_function(
+            """() => {
+                const p = document.getElementById('studioOptionsPopover');
+                return !p || !p.classList.contains('is-open');
+            }""",
+            timeout=15000,
+        )
+
+
 def set_stage_mode_3d(page: Page, stage_mode: str) -> None:
     assert stage_mode in ("assemble", "cinema", "fullkit", "decal_pass")
     switch_main_tab(page, "3d")
@@ -923,10 +1034,15 @@ def set_decal_mode_3d(page: Page, mode: str) -> None:
     switch_main_tab(page, "3d")
     sel = f'[data-panel="studio"] [data-decal-mode="{mode}"]'
     require_contract_selector(page, sel, f"F8/F11/F14 3D Decal Mode [{mode}]")
-    btn = page.locator(sel).first
-    btn.scroll_into_view_if_needed()
-    btn.click()
-    wait_raf_frames(page, 2)
+    opened = ensure_studio_options_open(page)
+    try:
+        btn = page.locator(sel).first
+        btn.scroll_into_view_if_needed()
+        btn.click()
+        wait_raf_frames(page, 2)
+    finally:
+        if opened:
+            close_studio_options_if_open(page)
 
 
 def set_decal_mode_2d(page: Page, mode: str) -> None:
@@ -958,23 +1074,28 @@ def set_color_mode_3d(page: Page, target_mode: str, force_click: bool = False) -
     state = call_studio_debug(page, "getState")
     cur_mode = state.get("colorMode")
 
-    if multi_btns.count() >= 2 and direct_btn.count() > 0:
-        if cur_mode != target_mode or force_click:
-            direct_btn.first.scroll_into_view_if_needed()
-            direct_btn.first.click()
-            wait_raf_frames(page, 2)
-    else:
-        btn = toggle_btn.first if toggle_btn.count() > 0 else multi_btns.first
-        btn.scroll_into_view_if_needed()
-        if cur_mode == target_mode and force_click:
-            btn.click()
-            wait_raf_frames(page, 1)
-        for _ in range(3):
-            state = call_studio_debug(page, "getState")
-            if state.get("colorMode") == target_mode:
-                break
-            btn.click()
-            wait_raf_frames(page, 2)
+    if cur_mode != target_mode or force_click:
+        opened = ensure_studio_options_open(page)
+        try:
+            if multi_btns.count() >= 2 and direct_btn.count() > 0:
+                direct_btn.first.scroll_into_view_if_needed()
+                direct_btn.first.click()
+                wait_raf_frames(page, 2)
+            else:
+                btn = toggle_btn.first if toggle_btn.count() > 0 else multi_btns.first
+                btn.scroll_into_view_if_needed()
+                if cur_mode == target_mode and force_click:
+                    btn.click()
+                    wait_raf_frames(page, 1)
+                for _ in range(3):
+                    state = call_studio_debug(page, "getState")
+                    if state.get("colorMode") == target_mode:
+                        break
+                    btn.click()
+                    wait_raf_frames(page, 2)
+        finally:
+            if opened:
+                close_studio_options_if_open(page)
 
     final_state = call_studio_debug(page, "getState")
     assert final_state.get("colorMode") == target_mode, (
@@ -1002,23 +1123,28 @@ def set_xray_mode_3d(page: Page, target_mode: str, force_click: bool = False) ->
     state = call_studio_debug(page, "getState")
     cur_mode = state.get("xrayMode")
 
-    if multi_btns.count() >= 3 and direct_btn.count() > 0:
-        if cur_mode != target_mode or force_click:
-            direct_btn.first.scroll_into_view_if_needed()
-            direct_btn.first.click()
-            wait_raf_frames(page, 2)
-    else:
-        btn = toggle_btn.first if toggle_btn.count() > 0 else multi_btns.first
-        btn.scroll_into_view_if_needed()
-        if cur_mode == target_mode and force_click:
-            btn.click()
-            wait_raf_frames(page, 1)
-        for _ in range(4):
-            state = call_studio_debug(page, "getState")
-            if state.get("xrayMode") == target_mode:
-                break
-            btn.click()
-            wait_raf_frames(page, 2)
+    if cur_mode != target_mode or force_click:
+        opened = ensure_studio_options_open(page)
+        try:
+            if multi_btns.count() >= 3 and direct_btn.count() > 0:
+                direct_btn.first.scroll_into_view_if_needed()
+                direct_btn.first.click()
+                wait_raf_frames(page, 2)
+            else:
+                btn = toggle_btn.first if toggle_btn.count() > 0 else multi_btns.first
+                btn.scroll_into_view_if_needed()
+                if cur_mode == target_mode and force_click:
+                    btn.click()
+                    wait_raf_frames(page, 1)
+                for _ in range(4):
+                    state = call_studio_debug(page, "getState")
+                    if state.get("xrayMode") == target_mode:
+                        break
+                    btn.click()
+                    wait_raf_frames(page, 2)
+        finally:
+            if opened:
+                close_studio_options_if_open(page)
 
     final_state = call_studio_debug(page, "getState")
     assert final_state.get("xrayMode") == target_mode, (
@@ -1035,9 +1161,14 @@ def set_isolate_step_3d(page: Page, enabled: bool) -> Dict[str, Any]:
     state = call_studio_debug(page, "getState")
     cur = bool(pick_first(state, "isolateStep", "isolate", default=False))
     if cur != enabled:
-        btn.scroll_into_view_if_needed()
-        btn.click()
-        wait_raf_frames(page, 2)
+        opened = ensure_studio_options_open(page)
+        try:
+            btn.scroll_into_view_if_needed()
+            btn.click()
+            wait_raf_frames(page, 2)
+        finally:
+            if opened:
+                close_studio_options_if_open(page)
     final_state = call_studio_debug(page, "getState")
     assert bool(pick_first(final_state, "isolateStep", "isolate", default=False)) is enabled
     return final_state
@@ -1061,9 +1192,14 @@ def set_funnel_attack_3d(page: Page, enabled: bool) -> Dict[str, Any]:
         )
     )
     if cur != enabled:
-        btn.scroll_into_view_if_needed()
-        btn.click()
-        wait_raf_frames(page, 3)
+        opened = ensure_studio_options_open(page)
+        try:
+            btn.scroll_into_view_if_needed()
+            btn.click()
+            wait_raf_frames(page, 3)
+        finally:
+            if opened:
+                close_studio_options_if_open(page)
     fstats_after = call_studio_debug(page, "getFunnelStats")
     return fstats_after
 
@@ -1106,6 +1242,7 @@ def start_full_cinema(page: Page) -> None:
             """() => {
                 const btn = document.getElementById('btnStartFullMovie');
                 if (!btn || btn.hidden || btn.offsetWidth <= 0 || btn.offsetHeight <= 0) return false;
+                if (window.getComputedStyle(btn).pointerEvents === 'none') return false;
                 let cur = btn;
                 while (cur && cur.nodeType === 1) {
                     if (cur.hidden) return false;
@@ -1141,6 +1278,7 @@ def start_full_cinema(page: Page) -> None:
                     };
                     const isBtnVis = (el) => {
                         if (!el || el.hidden || el.offsetWidth <= 0 || el.offsetHeight <= 0) return false;
+                        if (window.getComputedStyle(el).pointerEvents === 'none') return false;
                         let cur = el;
                         while (cur && cur.nodeType === 1) {
                             if (cur.hidden) return false;
@@ -1204,6 +1342,7 @@ def start_cinema_on_current_step(page: Page, step_id: str) -> None:
                 };
                 const isBtnVis = (el) => {
                     if (!el || el.hidden || el.offsetWidth <= 0 || el.offsetHeight <= 0) return false;
+                    if (window.getComputedStyle(el).pointerEvents === 'none') return false;
                     let cur = el;
                     while (cur && cur.nodeType === 1) {
                         if (cur.hidden) return false;
@@ -1231,11 +1370,17 @@ def start_cinema_on_current_step(page: Page, step_id: str) -> None:
 
     st = call_studio_debug(page, "getState")
     if st.get("cinemaShowRunnerCuts") is False:
-        rc_btn = require_contract_selector(
-            page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
-        ).first
-        rc_btn.click()
-        wait_raf_frames(page, 2)
+        opened = ensure_studio_options_open(page)
+        try:
+            rc_btn = require_contract_selector(
+                page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
+            ).first
+            rc_btn.scroll_into_view_if_needed()
+            rc_btn.click()
+            wait_raf_frames(page, 2)
+        finally:
+            if opened:
+                close_studio_options_if_open(page)
         st = call_studio_debug(page, "getState")
 
     cur_step = pick_first(st, "currentStep", "stepId", "step")

@@ -30,6 +30,20 @@ import {
   ensureGoogleSignedIn,
   signOutUser
 } from './firebaseClient.js';
+import {
+  createStudioEnvironment,
+  applyStudioEnvironmentIntensity,
+  createContactAOFloorDisc,
+  attachViewportResizeObserver,
+  initHeaderProgressPopover,
+  syncFloatingPhaseBadge
+} from './ui/shell3dEnhancements.js';
+import {
+  renderPdf2DTocItemHTML,
+  renderOrigTocItemHTML,
+  renderRunnerZoomPillHTML,
+  buildRunnerVisualAccessibilityLabel
+} from './ui/docsRunnersEnhancements.js';
 
 // ============================================================================
 // CONSTANTS, ALLOWLISTS & PURE SANITIZATION / CONTRACT HELPERS
@@ -1625,11 +1639,13 @@ function bootStudioApp() {
   const elWebglOverlay = document.getElementById('webglStatusOverlay');
   const elWebglCard = document.getElementById('webglStatusCard');
   const elWebglSpinner = document.getElementById('webglStatusSpinner');
+  const elWebglErrorIcon = document.getElementById('webglStatusErrorIcon');
   const elWebglTitle = document.getElementById('webglStatusTitle');
   const elWebglDesc = document.getElementById('webglStatusDesc');
   const elWebglActions = document.getElementById('webglStatusActions');
 
   let renderer = null;
+  let studioEnvRT = null;
   let webglReady = false;
   let webglError = null;
 
@@ -1639,6 +1655,7 @@ function bootStudioApp() {
     const isErr = mode === 'error';
     elWebglCard?.classList.toggle('is-error', isErr);
     if (elWebglSpinner) elWebglSpinner.hidden = isErr;
+    if (elWebglErrorIcon) elWebglErrorIcon.hidden = !isErr;
     if (elWebglActions) elWebglActions.hidden = !isErr;
     if (elWebglTitle) {
       elWebglTitle.textContent = isErr
@@ -1656,17 +1673,37 @@ function bootStudioApp() {
     if (elWebglOverlay) elWebglOverlay.hidden = true;
   }
 
+  let isSoftwareGpu = false;
+
+  function detectSoftwareWebGLRenderer() {
+    try {
+      const probe = document.createElement('canvas');
+      const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+      if (!gl) return false;
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const rendererStr = String(
+        (ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) || ''
+      );
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return /swiftshader|llvmpipe|softpipe|software rasterizer|mesa offscreen/i.test(rendererStr);
+    } catch {
+      return false;
+    }
+  }
+
   function createWebGLRendererSafe() {
     if (!canvasEl) throw new Error('Không tìm thấy phần tử canvas WebGL');
+    isSoftwareGpu = detectSoftwareWebGLRenderer();
     const r = new THREE.WebGLRenderer({
       canvas: canvasEl,
-      antialias: false,
+      antialias: !isSoftwareGpu,
       alpha: true,
       powerPreference: 'high-performance'
     });
-    r.setPixelRatio(1);
+    r.setPixelRatio(isSoftwareGpu ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 0.96;
+    r.toneMappingExposure = 0.98;
     r.shadowMap.enabled = false;
     r.setClearColor(0x000000, 0);
     return r;
@@ -1689,6 +1726,27 @@ function bootStudioApp() {
   scene.background = null;
   scene.environment = null;
 
+  function installStudioEnvironment(targetRenderer) {
+    if (studioEnvRT) {
+      try { studioEnvRT.dispose(); } catch { /* ignore */ }
+      studioEnvRT = null;
+    }
+    scene.environment = null;
+    if (!targetRenderer) return;
+    // Software CPU rasterizers (SwiftShader/llvmpipe) choke for ~16s compiling CubeUV PMREM
+    // shaders across 741 physical meshes; fall back cleanly to our calibrated 4-light studio rig.
+    if (isSoftwareGpu) return;
+    studioEnvRT = createStudioEnvironment(targetRenderer);
+    if (studioEnvRT && studioEnvRT.texture) {
+      scene.environment = studioEnvRT.texture;
+      applyStudioEnvironmentIntensity(scene, state.colorMode);
+    }
+  }
+
+  if (webglReady && renderer) {
+    installStudioEnvironment(renderer);
+  }
+
   const camera = new THREE.PerspectiveCamera(38, 1, 0.08, 180);
   camera.position.set(1.42, 8.95, 2.58);
 
@@ -1708,7 +1766,7 @@ function bootStudioApp() {
   controls.rotateSpeed = window.innerWidth < 640 ? 0.78 : 0.88;
   controls.target.set(0, 8.32, 0.08);
 
-  const hemiLight = new THREE.HemisphereLight(0xe8eff8, 0x111622, 0.48);
+  const hemiLight = new THREE.HemisphereLight(0xe8eff8, 0x111622, 0.42);
   scene.add(hemiLight);
 
   const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.95);
@@ -1728,21 +1786,12 @@ function bootStudioApp() {
   const hangarGrid = new THREE.GridHelper(18, 36, 0x3b4458, 0x1b202c);
   hangarGrid.position.y = 0.01;
   hangarGrid.material.transparent = true;
-  hangarGrid.material.opacity = 0.28;
+  hangarGrid.material.opacity = 0.20;
+  hangarGrid.matrixAutoUpdate = false;
+  hangarGrid.updateMatrix();
   matGroup.add(hangarGrid);
 
-  const floorDisc = new THREE.Mesh(
-    new THREE.CircleGeometry(6.8, 64),
-    new THREE.MeshStandardMaterial({
-      color: 0x10141e,
-      roughness: 0.78,
-      metalness: 0.16,
-      transparent: true,
-      opacity: 0.86
-    })
-  );
-  floorDisc.rotation.x = -Math.PI / 2;
-  floorDisc.receiveShadow = true;
+  const floorDisc = createContactAOFloorDisc(6.8, 64);
   matGroup.add(floorDisc);
   scene.add(matGroup);
 
@@ -1805,18 +1854,21 @@ function bootStudioApp() {
   SHARED_GUIDE_CONE_MAT.userData = { isShared: true };
 
   const SECTION_FLOOR_Y = {};
-  for (let secId = 1; secId <= 12; secId++) {
-    const secParts = gundamParts.filter(
-      (p) => p.secId === secId && !FLOOR_BASE_STEP_SET.has(p.step)
-    );
-    if (secParts.length) {
-      let minY = Infinity;
-      for (const p of secParts) minY = Math.min(minY, p.homeBox.min.y - 0.18);
-      SECTION_FLOOR_Y[secId] = (secId === 5 || secId === 12) ? 0 : Math.max(0, minY);
-    } else {
-      SECTION_FLOOR_Y[secId] = 0;
+  function recomputeSectionFloorY() {
+    for (let secId = 1; secId <= 12; secId++) {
+      const secParts = gundamParts.filter(
+        (p) => p.secId === secId && !FLOOR_BASE_STEP_SET.has(p.step)
+      );
+      if (secParts.length) {
+        let minY = Infinity;
+        for (const p of secParts) minY = Math.min(minY, p.homeBox.min.y - 0.18);
+        SECTION_FLOOR_Y[secId] = (secId === 5 || secId === 12) ? 0 : Math.max(0, minY);
+      } else {
+        SECTION_FLOOR_Y[secId] = 0;
+      }
     }
   }
+  recomputeSectionFloorY();
 
   const camGoal = {
     active: false,
@@ -1861,6 +1913,8 @@ function bootStudioApp() {
     webglReady = Boolean(renderer);
     webglError = null;
     if (webglReady) {
+      installStudioEnvironment(renderer);
+      sync3DColorAndXrayEngine();
       hideWebGLStatus();
       handleResize();
       renderStudioImmediate();
@@ -2352,27 +2406,30 @@ function bootStudioApp() {
   }
 
   function applyStudioLightingForColorMode(mode) {
+    const hasEnvIbl = Boolean(scene.environment);
+    applyStudioEnvironmentIntensity(scene, mode);
     if (mode === 'gray_cad') {
-      // Calibrated neutral studio primer inspection booth lighting (balances cool slate primer to true neutral gray)
-      hemiLight.color.setRGB(1.0, 0.87, 0.73, THREE.LinearSRGBColorSpace);
-      hemiLight.groundColor.setRGB(0.24, 0.21, 0.18, THREE.LinearSRGBColorSpace);
-      hemiLight.intensity = 1.05;
-      keyLight.color.setRGB(1.0, 0.86, 0.71, THREE.LinearSRGBColorSpace);
-      keyLight.intensity = 2.02;
-      rimLight.color.setRGB(1.0, 0.86, 0.71, THREE.LinearSRGBColorSpace);
-      rimLight.intensity = 1.24;
-      warmRim.color.setRGB(1.0, 0.86, 0.71, THREE.LinearSRGBColorSpace);
-      warmRim.intensity = 0.38;
+      // Calibrated neutral 5500K studio primer inspection booth lighting (balances cool slate primer to true neutral gray)
+      hemiLight.color.setRGB(1.0, 0.895, 0.778, THREE.LinearSRGBColorSpace);
+      hemiLight.groundColor.setRGB(0.24, 0.215, 0.19, THREE.LinearSRGBColorSpace);
+      hemiLight.intensity = hasEnvIbl ? 0.90 : 0.96;
+      keyLight.color.setRGB(1.0, 0.885, 0.758, THREE.LinearSRGBColorSpace);
+      keyLight.intensity = 1.96;
+      rimLight.color.setRGB(1.0, 0.885, 0.758, THREE.LinearSRGBColorSpace);
+      rimLight.intensity = 1.18;
+      warmRim.color.setRGB(1.0, 0.885, 0.758, THREE.LinearSRGBColorSpace);
+      warmRim.intensity = 0.34;
     } else {
+      // Slightly reduced hemisphere fill (~15%) when Studio IBL RoomEnvironment is active so reflections stay crisp
       hemiLight.color.setHex(0xeaf0fa);
       hemiLight.groundColor.setHex(0x1e2638);
-      hemiLight.intensity = 0.96;
+      hemiLight.intensity = hasEnvIbl ? 0.82 : 0.96;
       keyLight.color.setHex(0xfffaf0);
-      keyLight.intensity = 2.08;
+      keyLight.intensity = 2.02;
       rimLight.color.setHex(0xc7dcff);
-      rimLight.intensity = 1.36;
+      rimLight.intensity = 1.30;
       warmRim.color.setHex(0xf6a964);
-      warmRim.intensity = 0.52;
+      warmRim.intensity = 0.48;
     }
   }
 
@@ -2391,6 +2448,11 @@ function bootStudioApp() {
       pulsePhase
     });
   }
+
+  // Hoisted zero-GC scratch vectors reused across update3DSceneFrame() & updateFloatingLabels()
+  const _tmpVecOffset = new THREE.Vector3();
+  const _tmpVecExploded = new THREE.Vector3();
+  const _tmpVecProj = new THREE.Vector3();
 
   function update3DSceneFrame(timeSec) {
     const isFullModelStage = state.stageMode === 'fullkit' || state.stageMode === 'decal_pass';
@@ -2510,8 +2572,8 @@ function bootStudioApp() {
           if (grp) {
             const localT = getSeqWindowProgress(t, grp.seqOrder || 1, maxSeqOrder);
             const ease = 1 - Math.pow(1 - localT, 3);
-            const off = new THREE.Vector3(...grp.offset);
-            p.group.position.copy(p.homePos).addScaledVector(off, 1 - ease);
+            _tmpVecOffset.set(grp.offset[0], grp.offset[1], grp.offset[2]);
+            p.group.position.copy(p.homePos).addScaledVector(_tmpVecOffset, 1 - ease);
             continue;
           }
         }
@@ -2530,21 +2592,22 @@ function bootStudioApp() {
         p.group.scale.setScalar(1);
       }
 
-      const explodedPos = p.homePos.clone().add(
-        p.explodeVec.clone().multiplyScalar(state.isolateStep ? 0.65 : 0.90)
+      _tmpVecExploded.copy(p.homePos).addScaledVector(
+        p.explodeVec,
+        state.isolateStep ? 0.65 : 0.90
       );
 
       if (t < NIP_PHASE_END && p.sprueSlotPos && showRunnerCutPhase) {
         const rawNip = THREE.MathUtils.clamp((t - 0.04) / (NIP_PHASE_END - 0.04), 0, 1);
         const nipT = THREE.MathUtils.smoothstep(rawNip, 0, 1);
-        p.group.position.lerpVectors(p.sprueSlotPos, explodedPos, nipT);
+        p.group.position.lerpVectors(p.sprueSlotPos, _tmpVecExploded, nipT);
         p.group.rotation.y = (1 - nipT) * 0.35;
       } else {
         const seqT = (!showRunnerCutPhase && state.cinemaMode === 'full')
           ? THREE.MathUtils.clamp(t / 0.90, 0, 1)
           : getSeqWindowProgress(t, p.seqOrder || 1, maxSeqOrder);
         const ease = 1 - Math.pow(1 - seqT, 3);
-        p.group.position.lerpVectors(explodedPos, p.homePos, ease);
+        p.group.position.lerpVectors(_tmpVecExploded, p.homePos, ease);
         p.group.rotation.set(0, 0, 0);
       }
 
@@ -2641,11 +2704,10 @@ function bootStudioApp() {
 
     const projected = [];
     for (const p of activeParts) {
-      const wp = p.group.position.clone();
-      wp.project(camera);
-      if (wp.z > 1 || wp.z < -1) continue;
-      const ax = (wp.x * 0.5 + 0.5) * w;
-      const ay = (-wp.y * 0.5 + 0.5) * h;
+      _tmpVecProj.copy(p.group.position).project(camera);
+      if (_tmpVecProj.z > 1 || _tmpVecProj.z < -1) continue;
+      const ax = (_tmpVecProj.x * 0.5 + 0.5) * w;
+      const ay = (-_tmpVecProj.y * 0.5 + 0.5) * h;
       if (ax < 10 || ax > w - 10 || ay < 10 || ay > h - 10) continue;
       projected.push({ part: p, ax, ay, ly: ay });
     }
@@ -2802,6 +2864,10 @@ function bootStudioApp() {
     syncTabSlider();
   }
   window.addEventListener('resize', () => {
+    handleResize();
+    renderStudioImmediate();
+  });
+  attachViewportResizeObserver(viewportEl, () => {
     handleResize();
     renderStudioImmediate();
   });
@@ -3392,7 +3458,8 @@ function bootStudioApp() {
         lastSecId = item.secId;
         const hdr = document.createElement('div');
         hdr.className = 'timeline-station-hdr';
-        hdr.innerHTML = `<span class="st-code">MỤC ${escapeHtml(item.secId)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(item.secName)}</span>`;
+        hdr.title = `Mục ${item.secId}: ${item.secName}`;
+        hdr.innerHTML = `<span class="st-code">MỤC ${escapeHtml(item.secId)}</span><span>${escapeHtml(item.secName)}</span>`;
         elTimelineList.appendChild(hdr);
       }
 
@@ -3402,6 +3469,7 @@ function bootStudioApp() {
       const isDone = state.completedSteps.has(item.id);
       const seqTag = `#${String(idx + 1).padStart(2, '0')}`;
       btn.className = `timeline-item ${item.isCombineStep ? 'is-combine' : ''} ${isActive ? 'is-active' : ''} ${isDone ? 'is-done' : ''}`;
+      btn.title = `${seqTag} • Bước ${item.step}: ${item.title}`;
       btn.dataset.step = item.step;
       btn.dataset.stepId = item.step;
       btn.dataset.stepSelect = item.step;
@@ -3500,8 +3568,8 @@ function bootStudioApp() {
       const isDone = state.completedSteps.has(item.id);
       btnCompNext.classList.toggle('is-completed-last', isLast && isDone);
       lblCompNext.textContent = isLast
-        ? (isDone ? `✓ Đã hoàn tất bước cuối ${item.step}` : `Hoàn tất bước cuối ${item.step}`)
-        : (isDone ? `Đã lắp ${item.step} • Sang bước tiếp theo` : 'Đã lắp + Bước tiếp theo');
+        ? (isDone ? `Đã hoàn tất bước cuối ${item.step}` : `Hoàn tất bước cuối ${item.step}`)
+        : (isDone ? `Đã lắp ${item.step} • Tiếp tục` : 'Đã lắp & Tiếp tục');
     }
 
     updateProgressReadout();
@@ -3513,31 +3581,47 @@ function bootStudioApp() {
 
   function updateProgressReadout() {
     const pct = Math.round(state.progress * 100);
-    elProgressSlider.value = String(pct);
-    elProgressPct.textContent = `${pct}%`;
+    if (elProgressSlider) elProgressSlider.value = String(pct);
+    if (elProgressPct) elProgressPct.textContent = `${pct}%`;
     const item = state.timeline[state.currentIndex];
     if (!item) return;
 
-    const mSteps = item.microSteps || [];
-    const runnersList = item.parts ? Array.from(new Set(item.parts.map((x) => x[0]))).join(', ') : '';
-    if (pct < 28 && item.parts && item.parts.length > 0) {
-      elPhaseHint.textContent = `✂ Tách part từ vỉ Runner 3D [${runnersList}] tại các vòng kìm cắt...`;
-    } else if (pct >= 98) {
-      elPhaseHint.textContent = `✓ Hoàn tất Bước ${item.step}. Kéo xoay 360° soi chi tiết hoặc bấm Tiếp.`;
-    } else if (mSteps.length > 0) {
-      const rel = Math.max(0, (state.progress - NIP_PHASE_END) / (1.0 - NIP_PHASE_END));
-      const activeIdx = Math.min(mSteps.length - 1, Math.floor(rel * mSteps.length));
-      const ms = mSteps[activeIdx];
-      elPhaseHint.textContent = `⚙ Đang lắp ${CIRCLED_NUM[activeIdx + 1] || ''} ${ms.label || ms.desc || ms.title || ''}`;
-    } else {
-      elPhaseHint.textContent = '⚙ Đang trượt các cụm bộ phận vào khớp 3D...';
+    if (elPhaseHint) {
+      const mSteps = item.microSteps || [];
+      const runnersList = item.parts ? Array.from(new Set(item.parts.map((x) => x[0]))).join(', ') : '';
+      if (pct < 28 && item.parts && item.parts.length > 0) {
+        elPhaseHint.textContent = `✂ Tách part từ vỉ Runner 3D [${runnersList}] tại các vòng kìm cắt...`;
+      } else if (pct >= 98) {
+        elPhaseHint.textContent = `✓ Hoàn tất Bước ${item.step}. Kéo xoay 360° soi chi tiết hoặc bấm Tiếp.`;
+      } else if (mSteps.length > 0) {
+        const rel = Math.max(0, (state.progress - NIP_PHASE_END) / (1.0 - NIP_PHASE_END));
+        const activeIdx = Math.min(mSteps.length - 1, Math.floor(rel * mSteps.length));
+        const ms = mSteps[activeIdx];
+        elPhaseHint.textContent = `⚙ Đang lắp ${CIRCLED_NUM[activeIdx + 1] || ''} ${ms.label || ms.desc || ms.title || ''}`;
+      } else {
+        elPhaseHint.textContent = '⚙ Đang trượt các cụm bộ phận vào khớp 3D...';
+      }
+      syncFloatingPhaseBadge(elPhaseHint, {
+        playing: state.playing,
+        stageMode: state.stageMode,
+        cinemaMode: state.cinemaMode,
+        pct
+      });
     }
   }
 
   function updatePlayButtonUI() {
-    elPlayPauseBtn.innerHTML = state.playing
-      ? `${ic('pause')}<span>Dừng</span>`
-      : `${ic('play')}<span>Phát</span>`;
+    if (elPlayPauseBtn) {
+      elPlayPauseBtn.innerHTML = state.playing
+        ? `${ic('pause')}<span>Dừng</span>`
+        : `${ic('play')}<span>Phát</span>`;
+    }
+    syncFloatingPhaseBadge(elPhaseHint, {
+      playing: state.playing,
+      stageMode: state.stageMode,
+      cinemaMode: state.cinemaMode,
+      pct: Math.round(state.progress * 100)
+    });
   }
 
   function selectStepIndex(newIdx, resetAnim = true, opts = {}) {
@@ -3748,36 +3832,43 @@ function bootStudioApp() {
       reductionVsNaivePct: 63.5
     };
 
-    let outlineHTML = `<button type="button" class="pdf-toc-item" data-toc2d-target="pdf2d-cover">
-      <span class="pdf-toc-left"><span class="pdf-toc-code">BÌA</span><span>Hướng Dẫn 96 Bước 1-1</span></span>
-      <span class="pdf-toc-pg">96 bước</span>
-    </button>`;
+    let outlineHTML = renderPdf2DTocItemHTML({
+      targetId: 'pdf2d-cover',
+      codeText: 'BÌA',
+      labelText: 'Hướng Dẫn 96 Bước 1-1',
+      badgeText: '96 bước',
+      fullTitle: 'BÌA — Hướng Dẫn 96 Bước 1-1 (96 bước)'
+    });
 
     let lastSecId = null;
     for (const ws of wfSteps) {
       if (ws.secId !== lastSecId) {
         lastSecId = ws.secId;
-        outlineHTML += `<div class="pdf-toc-group">Mục ${escapeHtml(ws.secId)} • ${escapeHtml(ws.secTitle)}</div>`;
+        outlineHTML += `<div class="pdf-toc-group" title="Mục ${escapeHtml(ws.secId)} • ${escapeHtml(ws.secTitle)}">Mục ${escapeHtml(ws.secId)} • ${escapeHtml(ws.secTitle)}</div>`;
       }
       const done = state.completedSteps.has(ws.step);
       const seqStr = `#${String(ws.seq).padStart(2, '0')}`;
-      outlineHTML += `<button type="button" class="pdf-toc-item" data-toc2d-target="pdf2d-step-${escapeHtml(ws.step)}">
-        <span class="pdf-toc-left">
-          <span class="pdf-toc-code">${done ? '✓' : seqStr}</span>
-          <span>${escapeHtml(ws.step)} • ${escapeHtml(ws.title)}</span>
-        </span>
-        <span class="pdf-toc-pg">${escapeHtml(ws.totalPcs || 'Ghép')}</span>
-      </button>`;
+      const labelText = `${ws.step} • ${ws.title}`;
+      outlineHTML += renderPdf2DTocItemHTML({
+        targetId: `pdf2d-step-${ws.step}`,
+        codeText: done ? '✓' : seqStr,
+        labelText,
+        badgeText: ws.totalPcs || 'Ghép',
+        fullTitle: `${seqStr} • Bước ${ws.step} — ${ws.title}`,
+        isDone: done
+      });
     }
 
-    outlineHTML += `<div class="pdf-toc-group">Phụ Lục Sau Lắp Thô</div>
-      <button type="button" class="pdf-toc-item" data-toc2d-target="decalMasterPanel" data-toc-chapter="97">
-        <span class="pdf-toc-left">
-          <span class="pdf-toc-code">#97</span>
-          <span>Phụ Lục Dán Decal 1 Lượt (DZ-01 → DZ-10)</span>
-        </span>
-        <span class="pdf-toc-pg" data-decal-done-count>${state.decalZonesDone.size}/10</span>
-      </button>`;
+    outlineHTML += `<div class="pdf-toc-group" title="Phụ Lục Sau Lắp Thô">Phụ Lục Sau Lắp Thô</div>` +
+      renderPdf2DTocItemHTML({
+        targetId: 'decalMasterPanel',
+        codeText: '#97',
+        labelText: 'Phụ Lục Dán Decal 1 Lượt (DZ-01 → DZ-10)',
+        badgeText: `${state.decalZonesDone.size}/10`,
+        fullTitle: '#97 • Phụ Lục Dán Decal 1 Lượt (DZ-01 → DZ-10)',
+        chapter: '97',
+        isDecalDoneCounter: true
+      });
     elPdf2dOutline.innerHTML = outlineHTML;
 
     const frag = document.createDocumentFragment();
@@ -4000,9 +4091,11 @@ function bootStudioApp() {
       elPdf2dOutline.querySelectorAll('[data-toc2d-target^="pdf2d-step-"]').forEach((btn) => {
         const sid = btn.dataset.toc2dTarget.replace('pdf2d-step-', '');
         const ws = STEP_WF_BY_ID.get(sid);
+        const isDone = state.completedSteps.has(sid);
+        btn.classList.toggle('is-done', isDone);
         const codeEl = btn.querySelector('.pdf-toc-code');
         if (codeEl && ws) {
-          codeEl.textContent = state.completedSteps.has(sid) ? '✓' : `#${String(ws.seq).padStart(2, '0')}`;
+          codeEl.textContent = isDone ? '✓' : `#${String(ws.seq).padStart(2, '0')}`;
         }
       });
     }
@@ -4078,16 +4171,16 @@ function bootStudioApp() {
     let lastGroup = '';
     for (const pg of pages) {
       if (pg.groupLabel !== lastGroup) {
-        outlineHTML += `<div class="pdf-toc-group">${escapeHtml(pg.groupLabel)}</div>`;
+        outlineHTML += `<div class="pdf-toc-group" title="${escapeHtml(pg.groupLabel)}">${escapeHtml(pg.groupLabel)}</div>`;
         lastGroup = pg.groupLabel;
       }
-      outlineHTML += `<button type="button" class="pdf-toc-item ${pg.num === pages[0].num ? 'is-active' : ''}" data-orig-target="orig-scan-${escapeHtml(pg.key)}">
-        <span class="pdf-toc-left">
-          <span class="pdf-toc-code">${String(pg.num).padStart(2, '0')}</span>
-          <span>${escapeHtml(pg.title)}</span>
-        </span>
-        <span class="pdf-toc-pg">${escapeHtml(pg.firstStep || '')}</span>
-      </button>`;
+      outlineHTML += renderOrigTocItemHTML({
+        targetId: `orig-scan-${pg.key}`,
+        pageNum: pg.num,
+        titleText: pg.title,
+        firstStepText: pg.firstStep || '',
+        isActive: pg.num === pages[0].num
+      });
     }
     elPdfOrigOutline.innerHTML = outlineHTML;
 
@@ -4348,9 +4441,9 @@ function bootStudioApp() {
             <span class="runner-piece-badge" data-runner-pieces="${escapeHtml(item.pieceCount)}">${escapeHtml(item.pieceLabel)}</span>
           </div>
 
-          <button type="button" class="runner-card-visual" data-runner-zoom="${escapeHtml(item.code)}" aria-label="Phóng to hình ${escapeHtml(item.code)}">
+          <button type="button" class="runner-card-visual" data-runner-zoom="${escapeHtml(item.code)}" aria-label="${escapeHtml(buildRunnerVisualAccessibilityLabel(item.code, item.name))}" title="${escapeHtml(buildRunnerVisualAccessibilityLabel(item.code, item.name))}">
             ${svgVisual}
-            <span class="runner-zoom-pill">${ic('zoom')}<span>Soi kỹ</span></span>
+            ${renderRunnerZoomPillHTML(ic('zoom'))}
           </button>
 
           <div class="runner-card-title">${escapeHtml(item.name)}</div>
@@ -4526,8 +4619,12 @@ function bootStudioApp() {
     const totalRealSteps = STEP_ORDER.length;
     const doneStepsOnly = Array.from(state.completedSteps).filter((s) => STEP_BY_ID.has(s)).length;
     const retiredSet = computeRetiredRunnersFromSteps(state.completedSteps);
-    document.getElementById('kpiDoneSteps').textContent = `${doneStepsOnly}/${totalRealSteps}`;
-    document.getElementById('kpiRetiredRunners').textContent = `${retiredSet.size}/37`;
+    const doneEl = document.getElementById('kpiDoneSteps');
+    if (doneEl) doneEl.textContent = `${doneStepsOnly}/${totalRealSteps}`;
+    const retiredEl = document.getElementById('kpiRetiredRunners');
+    if (retiredEl) retiredEl.textContent = `${retiredSet.size}/37`;
+    const dotEl = document.getElementById('headerProgressDot');
+    if (dotEl) dotEl.classList.toggle('has-progress', doneStepsOnly > 0);
     const fillEl = document.getElementById('topProgressFill');
     if (fillEl) {
       fillEl.style.width = `${Math.round((doneStepsOnly / Math.max(1, totalRealSteps)) * 100)}%`;
@@ -4592,7 +4689,7 @@ function bootStudioApp() {
     (user, docData) => {
       state.user = user;
       if (user) {
-        elAuthBtn.textContent = `Đăng xuất (${user.displayName || user.email || 'Builder'})`;
+        if (elAuthBtn) elAuthBtn.textContent = `Đăng xuất (${user.displayName || user.email || 'Builder'})`;
         if (docData) {
           state.sessionDocId = docData.id;
           if (docData.routeMode === 'smart' || docData.routeMode === 'orig') {
@@ -4629,7 +4726,7 @@ function bootStudioApp() {
               }
             }
           }
-          elSaveStatus.textContent = 'Đã đồng bộ tiến độ lắp từ Cloud.';
+          if (elSaveStatus) elSaveStatus.textContent = 'Đã đồng bộ tiến độ lắp từ Cloud.';
           sync3DColorAndXrayEngine();
           sync3DDecalEngine();
           focusCameraForCurrentStep(true);
@@ -4642,36 +4739,38 @@ function bootStudioApp() {
           updateHeaderProgressKPIs();
           syncWorkshopSwitchesUI();
           persistLocalState();
-        } else {
+        } else if (elSaveStatus) {
           elSaveStatus.textContent = 'Đã đăng nhập — bấm "Lưu tiến độ" để đồng bộ lên Cloud.';
         }
       } else {
         state.sessionDocId = null;
-        elAuthBtn.textContent = 'Đăng nhập Google';
-        elSaveStatus.textContent = 'Đã tự lưu trên thiết bị này • Đăng nhập Google để đồng bộ đa thiết bị.';
+        if (elAuthBtn) elAuthBtn.textContent = 'Đăng nhập Google';
+        if (elSaveStatus) elSaveStatus.textContent = 'Đã tự lưu trên thiết bị này • Đăng nhập Google để đồng bộ đa thiết bị.';
       }
     },
     (err) => {
-      elSaveStatus.textContent = `Không thể tải phiên lưu: ${err.message}`;
+      if (elSaveStatus) elSaveStatus.textContent = `Không thể tải phiên lưu: ${err.message}`;
     }
   );
 
   async function triggerCloudSave() {
-    elSaveStatus.textContent = 'Đang lưu tiến độ...';
+    if (elSaveStatus) elSaveStatus.textContent = 'Đang lưu tiến độ...';
     persistLocalState();
     try {
       const payload = buildFirestoreSessionPayload(auth.currentUser?.uid);
       const savedId = await saveBuildSessionProgress(payload, state.sessionDocId);
       state.sessionDocId = savedId;
-      elSaveStatus.textContent = 'Đã lưu tiến độ lắp lên Cloud thành công.';
+      if (elSaveStatus) elSaveStatus.textContent = 'Đã lưu tiến độ lắp lên Cloud thành công.';
       showToast('Đã đồng bộ tiến độ lắp vào tài khoản Google');
     } catch (err) {
       const msg = err && err.message ? err.message : String(err);
       if (msg.includes('popup') || window.self !== window.top) {
-        elIframeOpenLink.href = window.location.href;
-        elIframeOpenLink.hidden = false;
-        elSaveStatus.textContent = 'Đã lưu cục bộ vào máy • Mở tab mới để đăng nhập Google Cloud.';
-      } else {
+        if (elIframeOpenLink) {
+          elIframeOpenLink.href = window.location.href;
+          elIframeOpenLink.hidden = false;
+        }
+        if (elSaveStatus) elSaveStatus.textContent = 'Đã lưu cục bộ vào máy • Mở tab mới để đăng nhập Google Cloud.';
+      } else if (elSaveStatus) {
         elSaveStatus.textContent = `Đã lưu cục bộ vào máy (Cloud: ${msg})`;
       }
     }
@@ -4682,9 +4781,11 @@ function bootStudioApp() {
       if (auth.currentUser) await signOutUser();
       else await ensureGoogleSignedIn();
     } catch {
-      elIframeOpenLink.href = window.location.href;
-      elIframeOpenLink.hidden = false;
-      elSaveStatus.textContent = 'Hãy mở ứng dụng trong tab trình duyệt đầy đủ để đăng nhập Google.';
+      if (elIframeOpenLink) {
+        elIframeOpenLink.href = window.location.href;
+        elIframeOpenLink.hidden = false;
+      }
+      if (elSaveStatus) elSaveStatus.textContent = 'Hãy mở ứng dụng trong tab trình duyệt đầy đủ để đăng nhập Google.';
     }
   });
   elSaveCloudBtn?.addEventListener('click', triggerCloudSave);
@@ -4724,6 +4825,12 @@ function bootStudioApp() {
       elCamDock.hidden = false;
       elCamDock.classList.toggle('is-cinema-lifted', active);
     }
+    syncFloatingPhaseBadge(elPhaseHint, {
+      playing: state.playing,
+      stageMode: state.stageMode,
+      cinemaMode: state.cinemaMode,
+      pct: Math.round(state.progress * 100)
+    });
     syncWorkshopSwitchesUI();
     if (!active) return;
 
@@ -5028,6 +5135,8 @@ function bootStudioApp() {
   const elStudioPopover = document.getElementById('studioOptionsPopover');
   const elVideoExportBtn = document.getElementById('btnVideoExportMenu');
   const elVideoExportPopover = document.getElementById('videoExportPopover');
+  const elHeaderProgressBtn = document.getElementById('btnHeaderProgress');
+  const elHeaderProgressPopover = document.getElementById('headerProgressPopover');
   const elMobileBackdrop = document.getElementById('mobileDrawerBackdrop');
   const elStudioGrid = document.getElementById('tab-3d');
   const elToggleLeftBtn = document.getElementById('btnToggleLeftSidebar');
@@ -5051,6 +5160,20 @@ function bootStudioApp() {
     elVideoExportBtn?.setAttribute('aria-expanded', 'false');
   }
 
+  const headerProgressPopoverCtrl = initHeaderProgressPopover({
+    triggerBtn: elHeaderProgressBtn,
+    popoverEl: elHeaderProgressPopover,
+    onBeforeOpen: () => {
+      closeStudioPopover();
+      closeCinemaPopover();
+      closeVideoExportPopover();
+    }
+  });
+
+  function closeHeaderProgressPopover() {
+    headerProgressPopoverCtrl.close();
+  }
+
   function closeMobileDrawers() {
     document.querySelectorAll('.is-drawer-open').forEach((el) => el.classList.remove('is-drawer-open'));
     if (elMobileBackdrop) elMobileBackdrop.classList.remove('is-open');
@@ -5061,6 +5184,7 @@ function bootStudioApp() {
     closeStudioPopover();
     closeCinemaPopover();
     closeVideoExportPopover();
+    closeHeaderProgressPopover();
     const el = document.getElementById(drawerId);
     if (!el) return;
     el.classList.add('is-drawer-open');
@@ -5116,7 +5240,7 @@ function bootStudioApp() {
     });
 
     if (elQuickRefToggleSplit) {
-      elQuickRefToggleSplit.classList.toggle('btn-primary', Boolean(state.quickRefSplit));
+      elQuickRefToggleSplit.classList.toggle('is-on', Boolean(state.quickRefSplit));
       elQuickRefToggleSplit.setAttribute('aria-pressed', String(Boolean(state.quickRefSplit)));
     }
     if (elWorkspaceSplit) {
@@ -5164,6 +5288,7 @@ function bootStudioApp() {
     closeStudioPopover();
     closeCinemaPopover();
     closeVideoExportPopover();
+    closeHeaderProgressPopover();
     state.quickRefMode = mode === 'scan' ? 'scan' : '2d';
     state.quickRefOpen = true;
     elQuickRefPane.hidden = false;
@@ -5255,7 +5380,17 @@ function bootStudioApp() {
   document.getElementById('btnRetryWebGL')?.addEventListener('click', () => {
     showWebGLStatus('loading');
     try {
+      if (studioEnvRT) {
+        try { studioEnvRT.dispose(); } catch { /* ignore */ }
+        studioEnvRT = null;
+      }
+      scene.environment = null;
+      if (renderer) {
+        try { renderer.dispose(); } catch { /* ignore */ }
+        renderer = null;
+      }
       renderer = createWebGLRendererSafe();
+      installStudioEnvironment(renderer);
       if (gundamParts.length === 0) {
         const built = buildSculptedNuGundam(gundamRoot, KIT);
         gundamParts = built.parts || [];
@@ -5267,6 +5402,7 @@ function bootStudioApp() {
           p.homeBoxCenter = p.homeBox.getCenter(new THREE.Vector3());
           GUNDAM_PART_BY_GROUP.set(p.group, p);
         }
+        recomputeSectionFloorY();
       }
       webglReady = true;
       webglError = null;
@@ -5280,6 +5416,14 @@ function bootStudioApp() {
       hideWebGLStatus();
       showToast('Đã khởi tạo lại Xưởng 3D thành công!');
     } catch (err) {
+      if (studioEnvRT) {
+        try { studioEnvRT.dispose(); } catch { /* ignore */ }
+        studioEnvRT = null;
+      }
+      scene.environment = null;
+      if (renderer) {
+        try { renderer.dispose(); } catch { /* ignore */ }
+      }
       renderer = null;
       webglReady = false;
       webglError = (err && err.message) ? String(err.message) : 'WebGL context unavailable';
@@ -5305,6 +5449,7 @@ function bootStudioApp() {
     e.stopPropagation();
     closeCinemaPopover();
     closeVideoExportPopover();
+    closeHeaderProgressPopover();
     const next = !elStudioPopover.classList.contains('is-open');
     elStudioPopover.classList.toggle('is-open', next);
     elStudioOptBtn.setAttribute('aria-expanded', String(next));
@@ -5314,6 +5459,7 @@ function bootStudioApp() {
     e.stopPropagation();
     closeStudioPopover();
     closeVideoExportPopover();
+    closeHeaderProgressPopover();
     const next = !elCinemaPopover.classList.contains('is-open');
     elCinemaPopover.classList.toggle('is-open', next);
     elCinemaMenuBtn.setAttribute('aria-expanded', String(next));
@@ -5324,6 +5470,7 @@ function bootStudioApp() {
     e.stopPropagation();
     closeStudioPopover();
     closeCinemaPopover();
+    closeHeaderProgressPopover();
     const next = !elVideoExportPopover.classList.contains('is-open');
     elVideoExportPopover.classList.toggle('is-open', next);
     elVideoExportBtn.setAttribute('aria-expanded', String(next));
@@ -5565,6 +5712,7 @@ function bootStudioApp() {
       closeStudioPopover();
       closeCinemaPopover();
       closeVideoExportPopover();
+      closeHeaderProgressPopover();
       if (state.cinemaMode) stopCinemaMode();
       return;
     }
@@ -5616,6 +5764,7 @@ function bootStudioApp() {
     closeStudioPopover();
     closeCinemaPopover();
     closeVideoExportPopover();
+    closeHeaderProgressPopover();
     if (target !== 'studio' && state.cinemaMode) stopCinemaMode();
 
     state.activeTab = target;
@@ -6051,7 +6200,7 @@ function bootStudioApp() {
     const dt = Math.min(0.06, Math.max(0.0005, (now - lastTime) / 1000));
     lastTime = now;
 
-    if (state.activeTab === 'studio' && webglReady && renderer) {
+    if (state.activeTab === 'studio' && webglReady && renderer && !document.hidden) {
       if (state.cinemaMode === 'full' && !state.cinemaPaused) {
         if (state.cinemaShowcaseTimer > 0) {
           state.cinemaShowcaseTimer -= dt;

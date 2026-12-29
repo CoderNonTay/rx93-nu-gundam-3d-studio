@@ -33,25 +33,29 @@
 ```text
 .
 ├── public/
-│   ├── index.html          # Giao diện chính (HTML + CSS)
+│   ├── index.html          # Khung giao diện chính (v3.0 Dark Shell)
+│   ├── styles/             # CSS tách module (tokens, shell-3d, docs-runners, motion)
 │   ├── bundle.js           # Bundle frontend (esbuild từ src/client.js)
 │   └── manuals/*.webp      # 37 trang sách scan gốc dạng WebP
 ├── src/
 │   ├── client.js           # Entrypoint frontend, UI state, WebGL isolation, tabs, search
 │   ├── sculptParts.js      # Engine 3D Three.js (329 part, 12 Fin Funnel, sprue, decal)
 │   ├── manual2d.js         # Engine vẽ SVG 2D, 40 ảnh cắt vỉ Runner, 10 vùng Decal
+│   ├── ui/                 # Module UI mở rộng (Studio IBL/3D HUD & Blueprint/Runner gallery)
 │   ├── firebaseClient.js   # Kết nối Firebase Auth + Firestore
 │   ├── kit_complete.json   # Dữ liệu chuẩn 96 bước & 37 vỉ
 │   └── manualPack.json     # Dữ liệu nhúng ảnh sách scan
 ├── scripts/                # Script Python xử lý dữ liệu kit & cắt trang sách
 ├── tests/
-│   ├── unit/               # Unit tests (Bun test)
-│   └── e2e/                # Playwright WebGL 2.0 E2E tests (Desktop & Mobile)
+│   ├── unit/               # Unit tests (Bun test — 47/47 PASS)
+│   └── e2e/                # Playwright WebGL 2.0 E2E tests (190 bài, Desktop & Mobile)
 ├── server.js               # Express static server + anti-cache headers + /api/health
 ├── firestore.rules         # Quy tắc bảo mật Firestore (9 khóa hợp lệ)
 ├── package.json
 ├── .gcloudignore           # Danh sách loại trừ khi deploy Cloud Run
-└── UX_OVERHAUL_PLAN.md     # Tài liệu đặc tả tối ưu UX
+├── DESIGN_SPEC.md          # Đặc tả hệ thống thiết kế v3.0 (tokens, wireframe, 3D playbook)
+├── PLATFORM_ROADMAP.md     # Kiến trúc mở rộng Open-Core Web SaaS đa kit & AI pipeline
+└── UX_OVERHAUL_PLAN.md     # Tài liệu đặc tả tối ưu UX v2.1
 ```
 
 ---

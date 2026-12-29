@@ -19,10 +19,12 @@ from helpers import (
     assert_valid_firestore_build_session,
     call_studio_debug,
     camera_distance,
+    close_studio_options_if_open,
     close_zoom_modal,
     decal_internal_outer_visible,
     decal_visible_count,
     double_tap_or_dblclick_canvas,
+    ensure_studio_options_open,
     exit_cinema_if_active,
     expect_any_zoom_modal_open_and_close,
     extract_firestore_session_payload,
@@ -222,11 +224,17 @@ def test_t3_p08_full_cinema_runner_cuts_toggle_plus_decal_mode_none_zero_leak(pa
     assert bool(pick_first(call_studio_debug(page, "getSprueStats"), "visible", "sprueVisible")) is True
 
     g0 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
-    rc_btn = require_contract_selector(
-        page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
-    ).first
-    rc_btn.click()
-    wait_raf_frames(page, 2)
+    opened = ensure_studio_options_open(page)
+    try:
+        rc_btn = require_contract_selector(
+            page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
+        ).first
+        rc_btn.scroll_into_view_if_needed()
+        rc_btn.click()
+        wait_raf_frames(page, 2)
+    finally:
+        if opened:
+            close_studio_options_if_open(page)
     assert bool(pick_first(call_studio_debug(page, "getSprueStats"), "visible", "sprueVisible")) is False
     g1 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
     assert (g1 - g0) <= 10
@@ -390,11 +398,17 @@ def test_t3_p17_cinema_runner_cuts_false_persists_across_reload_and_packs_into_f
     page: Page,
 ) -> None:
     start_full_cinema(page)
-    rc_btn = require_contract_selector(
-        page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
-    ).first
-    rc_btn.click()
-    wait_raf_frames(page, 2)
+    opened = ensure_studio_options_open(page)
+    try:
+        rc_btn = require_contract_selector(
+            page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
+        ).first
+        rc_btn.scroll_into_view_if_needed()
+        rc_btn.click()
+        wait_raf_frames(page, 2)
+    finally:
+        if opened:
+            close_studio_options_if_open(page)
     assert call_studio_debug(page, "getState").get("cinemaShowRunnerCuts") is False
     exit_cinema_if_active(page)
 

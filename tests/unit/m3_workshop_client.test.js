@@ -120,8 +120,21 @@ function installMockCanvasDocument() {
 }
 
 describe('M3 Workshop UI, OrbitControls, Cinema, 37 Runner & Persistence Suite (F9–F15)', () => {
-  test('HTML Shell Contract: zero duplicate IDs, streamlined 1-row top bar + Display popover, WebGL fallback, Quick-Peek drawer, and zero cut-part checkboxes', () => {
+  test('HTML Shell & Modular Stylesheet Contract: zero duplicate IDs, 4 external CSS files, Round 5 glass HUD + Header popover, WebGL fallback, Quick-Peek drawer, and zero cut-part checkboxes', () => {
     const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+    const styleFiles = ['tokens.css', 'shell-3d.css', 'docs-runners.css', 'motion.css'];
+    const cssByName = {};
+    for (const sf of styleFiles) {
+      expect(html).toContain(`<link rel="stylesheet" href="/styles/${sf}`);
+      const cssPath = path.join(ROOT_DIR, 'public/styles', sf);
+      expect(fs.existsSync(cssPath)).toBe(true);
+      const content = fs.readFileSync(cssPath, 'utf8');
+      expect(content.trim().length).toBeGreaterThan(100);
+      cssByName[sf] = content;
+    }
+    const allCss = Object.values(cssByName).join('\n');
+    const allCssNoComments = allCss.replace(/\/\*[\s\S]*?\*\//g, '');
+    const htmlAndCss = `${html}\n${allCss}`;
 
     // Preserve Vietnamese studio title and mobile-native accessible viewport (no user-scalable=no / maximum-scale=1)
     expect(html).toContain('<title>RX-93 ν Gundam — Xưởng 3D, Phim Lắp Ráp & Sách 96 Bước</title>');
@@ -151,8 +164,13 @@ describe('M3 Workshop UI, OrbitControls, Cinema, 37 Runner & Persistence Suite (
       expect(seenIds.get(panelId)).toBe(1);
     }
 
-    // Required v2.1 streamlined DOM hooks exist uniquely
+    // Required Round 5 + streamlined DOM hooks exist uniquely
     const requiredIds = [
+      'btnHeaderProgress',
+      'headerProgressPopover',
+      'kpiDoneSteps',
+      'kpiBoxFetch',
+      'kpiRetiredRunners',
       'btnToggleLeftSidebar',
       'btnToggleRightSidebar',
       'btnModeAssemble',
@@ -161,11 +179,13 @@ describe('M3 Workshop UI, OrbitControls, Cinema, 37 Runner & Persistence Suite (
       'btnModeDecalPass',
       'btnStudioOptions',
       'studioOptionsPopover',
+      'workshopExplainBar',
       'btnWorkshopScope',
       'btnWorkshopIsolate',
       'btnToggleLabels',
       'btnToggleFunnel',
       'btnCinemaRunnerCuts',
+      'btnCinemaRecord',
       'fullKitReturnBanner',
       'btnReturnToActiveStep',
       'decalPassHudBar',
@@ -195,22 +215,25 @@ describe('M3 Workshop UI, OrbitControls, Cinema, 37 Runner & Persistence Suite (
       expect(seenIds.get(reqId)).toBe(1);
     }
 
-    // Streamlined UX invariants: no permanent 4-row toolbar clutter or duplicate controls
-    expect(html).not.toContain('id="workshopExplainBar"');
+    // Streamlined UX invariants: no legacy 4-row toolbar clutter or duplicate controls
     expect(html).not.toContain('<div class="mech-tools-strip"');
     expect(html).not.toContain('id="btnToggleOrbit"');
     expect(html).not.toContain('id="btnResetCam"');
     expect(html).not.toContain('id="btnCinemaHudRunnerCuts"');
     expect(html).not.toContain('id="btnCinemaMenuRunnerCuts"');
-
-    // Zero per-part cut checkboxes, legacy 999px pill workshop bars, or backdrop-filter
-    expect(html).not.toContain('data-cut-part');
-    expect(html).not.toContain('.step2d-cut-list');
-    expect(html).not.toContain('.cam-presets-dock { display: none');
-    expect(html).not.toContain('.desktop-only-pill');
-    expect(html).not.toContain('border-radius: 999px');
     expect(html).not.toContain('data-cinema-runner-cuts="menu"');
-    expect(html).not.toContain('backdrop-filter:');
+
+    // Round 5 floating glass HUD requires backdrop-filter: blur(14px) in shell-3d.css
+    expect(cssByName['shell-3d.css']).toContain('backdrop-filter: blur(14px)');
+
+    // Zero per-part cut checkboxes, legacy 999px pill bars, transition: all, or scale(0) across HTML + ALL 4 CSS files
+    expect(htmlAndCss).not.toContain('data-cut-part');
+    expect(htmlAndCss).not.toContain('.step2d-cut-list');
+    expect(htmlAndCss).not.toContain('.cam-presets-dock { display: none');
+    expect(htmlAndCss).not.toContain('.desktop-only-pill');
+    expect(htmlAndCss).not.toContain('border-radius: 999px');
+    expect(allCssNoComments).not.toMatch(/transition\s*:\s*all\b/i);
+    expect(allCssNoComments).not.toMatch(/scale\(\s*0\s*\)/i);
 
     const clientSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/client.js'), 'utf8');
     expect(clientSrc).not.toContain('dataset.jump3dZone');
