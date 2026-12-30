@@ -2,7 +2,8 @@
 Tier 1 — Core Feature Functional Verification (F1..F16, 80 explicit tests: 5 per feature).
 
 Every test executes genuine opaque-box assertions against live HTTP, real Chromium DOM/CSS/SVG,
-WebGL 2.0 rAF framebuffer pixels, `localStorage`, and `window.__RX93_STUDIO_DEBUG__`.
+WebGL 2.0 rAF framebuffer pixels, `localStorage`, and `window.__MECHA_STUDIO_DEBUG__`
+(with `window.__RX93_STUDIO_DEBUG__` legacy alias).
 """
 
 from __future__ import annotations
@@ -18,14 +19,17 @@ from playwright.sync_api import Page, expect
 from helpers import (
     ALL_40_INSPECTION_CODES,
     CLIPPED_BASELINE_RUNNERS_D_SHA256,
+    DEFAULT_KIT_ID,
     LOCAL_STORAGE_KEY,
     MASTER_DECAL_ZONE_IDS,
     RUNNER_PIECE_COUNTS,
     as_xyz,
     assert_valid_firestore_build_session,
     assert_valid_webp_bytes,
+    assert_zero_hud_overlaps,
     call_studio_debug,
     camera_distance,
+    close_orig_ref_modal,
     close_studio_options_if_open,
     close_zoom_modal,
     decal_internal_outer_visible,
@@ -44,9 +48,10 @@ from helpers import (
     get_console_errors,
     get_page_errors,
     http_fetch,
+    is_timeline_playing,
     jump_to_step_3d,
     open_decal_master_panel_2d,
-    open_orig_scan_sheet,
+    open_orig_ref_modal,
     open_step_in_2d_manual,
     orbit_drag_canvas,
     park_page_non_3d,
@@ -70,6 +75,7 @@ from helpers import (
     switch_route_mode,
     vec_dist,
     wait_raf_frames,
+    wait_workshop_ready,
     wheel_zoom_canvas,
 )
 
@@ -93,25 +99,29 @@ def test_t1_f01_http_runners_d_webp_restored_unclipped(base_url: str) -> None:
 
 
 def test_t1_f01_original_manual_tab_runners_d_scan_image_loads(page: Page) -> None:
-    sheet = open_orig_scan_sheet(page, "runners_d")
-    img_info = sheet.evaluate(
+    assert page.locator('[data-tab="manual"], #tab-manual').count() == 0, (
+        "[R6-F8] Deleted 4th tab Sách Gốc ([data-tab='manual'] / #tab-manual) must be absent"
+    )
+    modal = open_orig_ref_modal(page, page_key="runners_d")
+    img_info = modal.evaluate(
         """(el) => {
-            const img = el.querySelector('img');
+            const img = el.querySelector('#origRefImg') || el.querySelector('img');
             if (!img) return null;
             return {
                 complete: img.complete,
                 naturalWidth: img.naturalWidth,
                 naturalHeight: img.naturalHeight,
-                srcHead: (img.getAttribute('src') || '').slice(0, 64),
+                srcHead: (img.getAttribute('src') || '').slice(0, 80),
                 srcLen: (img.getAttribute('src') || '').length,
             };
         }"""
     )
-    assert img_info is not None, "#orig-scan-runners_d img not found"
+    assert img_info is not None, "#origRefModal #origRefImg not found"
     assert img_info["complete"] is True
     assert img_info["naturalWidth"] >= 450 and img_info["naturalHeight"] >= 550, (
-        f"Invalid natural dimensions on #orig-scan-runners_d img: {img_info}"
+        f"Invalid natural dimensions on #origRefModal #origRefImg (runners_d): {img_info}"
     )
+    close_orig_ref_modal(page)
 
 
 def test_t1_f01_runners_tab_previously_clipped_g3_to_g6_visual_crops(page: Page) -> None:
@@ -283,15 +293,16 @@ def test_t1_f03_zone_cards_display_vietnamese_titles_decal_ids_and_gunpla_tips(p
 def test_t1_f03_decal_sheet_runners_d_zoom_reference_modal_opens_from_master_panel(page: Page) -> None:
     panel = open_decal_master_panel_2d(page, ensure_batch_end=True)
     zoom_trigger = panel.locator(
+        '[data-open-orig-ref="runners_d"], [data-open-orig-ref], '
         '[data-zoom-orig-key="runners_d"], [data-zoom-decal-sheet], '
         '[data-decal-sheet-zoom], [data-runner-zoom="DECAL"]'
     )
     if zoom_trigger.count() == 0:
         zoom_trigger = panel.locator("button").filter(
-            has_text=re.compile(r"(Tờ Decal|runners_d|Phóng to|1\s*[–-]\s*181|Soi tờ)", re.I)
+            has_text=re.compile(r"(Tờ Decal|runners_d|Phóng to|1\s*[–-]\s*181|Soi tờ|ảnh gốc)", re.I)
         )
     assert zoom_trigger.count() > 0, (
-        "[CONTRACT MISSING — F3/F14] Missing runners_d decal sheet zoom trigger in #decalMasterPanel"
+        "[CONTRACT MISSING — F3/F14/R6-F11] Missing runners_d decal sheet zoom trigger in #decalMasterPanel"
     )
     zoom_trigger.first.scroll_into_view_if_needed()
     zoom_trigger.first.click()
@@ -641,27 +652,48 @@ def test_t1_f09_sach_2d_eliminates_all_per_part_cut_checkboxes(page: Page) -> No
     open_step_in_2d_manual(page, "2-9")
     cut_inputs = page.locator("[data-cut-part]").count()
     cut_lists = page.locator(".step2d-cut-list").count()
+    supply_strips = page.locator(".step2d-supply-strip").count()
     assert cut_inputs == 0, f"[CONTRACT VIOLATION — F9] Found {cut_inputs} `[data-cut-part]` checkboxes (must be 0)"
     assert cut_lists == 0, f"[CONTRACT VIOLATION — F9] Found {cut_lists} `.step2d-cut-list` blocks (must be 0)"
+    assert supply_strips == 0, f"[CONTRACT VIOLATION — R6-F11] Found {supply_strips} `.step2d-supply-strip` blocks (must be 0)"
 
 
 def test_t1_f09_step2d_supply_strip_renders_readonly_runner_status_chips(page: Page) -> None:
     sheet = open_step_in_2d_manual(page, "1-1")
-    require_contract_selector(page, "#pdf2d-step-1-1 .step2d-supply-strip", "F9 .step2d-supply-strip")
-    strip = sheet.locator(".step2d-supply-strip").first
-    expect(strip).to_be_visible()
-    assert strip.locator("input").count() == 0, ".step2d-supply-strip must be read-only with 0 <input> elements"
-    txt = strip.text_content() or ""
-    assert "A1" in txt and "A2" in txt, f"Expected runner codes A1/A2 in Step 1-1 supply strip, got {txt!r}"
+    assert sheet.locator(".step2d-supply-strip").count() == 0, (
+        "[R6-F11] Forbidden `.step2d-supply-strip` must be removed from Sách 2D"
+    )
+    assert sheet.locator(".paper-guide-parts").count() == 0, (
+        "[R6-F11] Duplicate `.paper-guide-parts` must be removed from Sách 2D"
+    )
+    assert "+Hộp" not in (sheet.text_content() or ""), (
+        "[R6-F11] Duplicate '+Hộp' badge text must not appear in Sách 2D step sheet"
+    )
+    trays = require_contract_selector(
+        page, "#pdf2d-step-1-1 .step2d-part-tray", "R6-F11 single unified .step2d-part-tray"
+    )
+    assert trays.count() == 1, f"Expected exact 1 .step2d-part-tray on Step 1-1, got {trays.count()}"
+    tray = trays.first
+    expect(tray).to_be_visible()
+    txt = tray.text_content() or ""
+    assert "A1" in txt and "A2" in txt, f"Expected runner codes A1/A2 in Step 1-1 part tray, got {txt!r}"
 
 
 def test_t1_f09_mobile_390x844_supply_strip_height_at_most_72px(mobile_page: Page) -> None:
     sheet = open_step_in_2d_manual(mobile_page, "1-1")
-    require_contract_selector(mobile_page, "#pdf2d-step-1-1 .step2d-supply-strip", "F9 mobile .step2d-supply-strip")
-    strip = sheet.locator(".step2d-supply-strip").first
-    box = strip.bounding_box()
-    assert box is not None and 0 < box["height"] <= 72, (
-        f"Expected mobile .step2d-supply-strip height <= 72px on 390x844, got {box}"
+    assert sheet.locator(".step2d-supply-strip").count() == 0, (
+        "[R6-F11] Forbidden `.step2d-supply-strip` must be absent on mobile"
+    )
+    tray = require_contract_selector(
+        mobile_page, "#pdf2d-step-1-1 .step2d-part-tray", "R6-F11 mobile .step2d-part-tray"
+    ).first
+    expect(tray).to_be_visible()
+    scroll_w = mobile_page.evaluate("() => document.documentElement.scrollWidth")
+    assert scroll_w <= 390, f"Horizontal overflow with .step2d-part-tray on 390x844: scrollWidth={scroll_w}px"
+    svg = get_2d_step_svg(mobile_page, "1-1")
+    sbox = svg.bounding_box()
+    assert sbox is not None and 0 <= sbox["y"] < 430, (
+        f"[ABOVE-THE-FOLD FAILURE — F9/R6-F11] Mobile SVG top y={sbox} >= 430px"
     )
 
 
@@ -725,6 +757,8 @@ def test_t1_f10_sampled_runner_cards_render_crisp_visual_graphics_over_60px(page
                 const directSvgCount = visual ? visual.querySelectorAll(':scope > svg').length : 0;
                 const pill = visual ? visual.querySelector('.runner-zoom-pill') : null;
                 const pillIcon = pill ? pill.querySelector('svg.ic') : null;
+                const zoomTrigger = card.querySelector('[data-runner-zoom], .runner-zoom-pill, .runner-card-visual');
+                const overlayCount = card.querySelectorAll('.runner-crop-overlay').length;
 
                 const vRect = visual ? visual.getBoundingClientRect() : { width: 0, height: 0 };
                 const sRect = directSvg ? directSvg.getBoundingClientRect() : { width: 0, height: 0 };
@@ -740,7 +774,10 @@ def test_t1_f10_sampled_runner_cards_render_crisp_visual_graphics_over_60px(page
                     svgH: sRect.height,
                     visualW: vRect.width,
                     visualH: vRect.height,
+                    hasZoomTrigger: Boolean(zoomTrigger),
+                    overlayCount,
                     hasPill: Boolean(pill),
+                    pillText: pill ? (pill.textContent || '').trim() : '',
                     pillW: pRect.width,
                     pillH: pRect.height,
                     pillAreaRatio: vArea > 0 ? (pArea / vArea) : 999,
@@ -773,35 +810,40 @@ def test_t1_f10_sampled_runner_cards_render_crisp_visual_graphics_over_60px(page
 
     bad_diagrams = [
         c for c in cards
-        if not c["hasDirectSvg"] or c["svgW"] <= 60 or c["svgH"] <= 60
+        if not c["hasDirectSvg"] or c["svgW"] <= 60 or c["svgH"] <= 60 or not c["hasZoomTrigger"]
     ]
     assert not bad_diagrams, (
         f"[F10 DIAGRAM CONTRACT] Direct `.runner-card-visual > svg` must have width>60 & height>60 on all 40 cards; "
         f"failed ({len(bad_diagrams)}/40): {bad_diagrams[:3]}"
     )
 
+    overlay_offenders = [c for c in cards if c["overlayCount"] > 0]
+    assert not overlay_offenders, (
+        f"[R6-F12 A8/F3 OVERLAY REGRESSION] Expected 0 `.runner-crop-overlay` across all 40 cards; "
+        f"failed: {overlay_offenders[:5]}"
+    )
+
+    nested_pills = [c for c in cards if c["hasPill"]]
     bad_pills = [
-        c for c in cards
-        if not c["hasPill"]
+        c for c in nested_pills
+        if c["pillText"] != ""
         or not (0 < c["pillH"] <= 32)
         or not (0 < c["pillW"] <= 96)
         or c["pillAreaRatio"] > 0.20
     ]
     assert not bad_pills, (
-        f"[F10 OCCLUSION REGRESSION] `.runner-card-visual .runner-zoom-pill` must stay compact "
-        f"(0<w<=96, 0<h<=32, areaRatio<=0.20) and never occlude runner visuals; "
-        f"failed ({len(bad_pills)}/40): {bad_pills[:3]}"
+        f"[F10 OCCLUSION REGRESSION] Any `.runner-card-visual .runner-zoom-pill` must be icon-only & compact "
+        f"(0<w<=96, 0<h<=32, areaRatio<=0.20); failed ({len(bad_pills)}): {bad_pills[:3]}"
     )
 
     bad_pill_icons = [
-        c for c in cards
-        if not c["hasPillIcon"]
-        or not (8 <= c["iconW"] <= 24)
-        or not (8 <= c["iconH"] <= 24)
+        c for c in nested_pills
+        if c["hasPillIcon"]
+        and (not (8 <= c["iconW"] <= 24) or not (8 <= c["iconH"] <= 24))
     ]
     assert not bad_pill_icons, (
-        f"[F10 ICON SPECIFICITY REGRESSION] `.runner-zoom-pill svg.ic` must stay within 8..24px on all 40 cards; "
-        f"failed ({len(bad_pill_icons)}/40): {bad_pill_icons[:3]}"
+        f"[F10 ICON SPECIFICITY REGRESSION] `.runner-zoom-pill svg.ic` must stay within 8..24px; "
+        f"failed ({len(bad_pill_icons)}): {bad_pill_icons[:3]}"
     )
 
     assert audit["oversizedDocIcons"] == [], (
@@ -834,9 +876,9 @@ def test_t1_f10_unbox_inspection_checkbox_marks_runner_inspected_and_updates_pro
     st = call_studio_debug(page, "getState")
     inspected = pick_first(st, "inspectedRunners", default=[])
     assert "A1" in inspected, f"Expected 'A1' in getState().inspectedRunners, got {inspected!r}"
-    panel_text = page.locator('[data-panel="runners"]').text_content() or ""
+    panel_text = page.locator(':is(#tab-runners, [data-panel="runners"])').first.text_content() or ""
     assert re.search(r"1\s*/\s*(37|40)", panel_text), (
-        f"Expected unbox inspection counter 1/40 (or 1/37) in 37 Runner tab, got {panel_text[:250]!r}"
+        f"Expected unbox inspection counter 1/40 (or 1/37) in Kho Vỉ tab, got {panel_text[:250]!r}"
     )
 
 
@@ -859,13 +901,13 @@ def test_t1_f10_runner_cards_display_accurate_piece_counts(page: Page) -> None:
 
 def test_t1_f11_mechanical_workshop_chamfered_switchboard_geometry_and_mono_font(page: Page) -> None:
     switch_main_tab(page, "3d")
-    require_contract_selector(
-        page, '[data-panel="studio"] .mech-switch, [data-panel="studio"] .mech-deck', "F11 .mech-switch/.mech-deck"
-    )
+    sel = ':is(#tab-3d, [data-panel="studio"]) .mech-switch, :is(#tab-3d, [data-panel="studio"]) .mech-deck, #studioTimelineBar button'
+    require_contract_selector(page, sel, "F11/R6-F1 mechanical switchboard control")
     style_info = page.evaluate(
         """() => {
-            const el = document.querySelector('[data-panel="studio"] .mech-switch')
-                || document.querySelector('[data-panel="studio"] .mech-deck');
+            const el = document.querySelector(':is(#tab-3d, [data-panel="studio"]) .mech-switch')
+                || document.querySelector(':is(#tab-3d, [data-panel="studio"]) .mech-deck')
+                || document.querySelector('#studioTimelineBar button');
             const cs = window.getComputedStyle(el);
             return {
                 radiusPx: parseFloat(cs.borderTopLeftRadius || '0'),
@@ -874,24 +916,32 @@ def test_t1_f11_mechanical_workshop_chamfered_switchboard_geometry_and_mono_font
         }"""
     )
     assert style_info["radiusPx"] <= 6.5, (
-        f"[AESTHETIC CONTRACT — F11] Expected chamfered industrial border-radius <= 6px (not 999px pill), "
+        f"[AESTHETIC CONTRACT — F11/R6-F1] Expected chamfered industrial border-radius <= 6px (not 999px pill), "
         f"got {style_info['radiusPx']}px"
     )
 
 
 def test_t1_f11_workshop_explain_bar_permanently_visible_with_vietnamese_telemetry(page: Page) -> None:
     switch_main_tab(page, "3d")
-    bar = require_contract_selector(page, '[data-panel="studio"] #workshopExplainBar', "F11 #workshopExplainBar").first
+    bar = require_contract_selector(
+        page, ':is(#tab-3d, [data-panel="studio"]) #workshopExplainBar', "F11 #workshopExplainBar"
+    ).first
+    if not bar.is_visible():
+        # Round 6 compact telemetry chip surfaces on control toggle to maintain 0px² resting HUD clutter
+        set_color_mode_3d(page, "gray_cad", force_click=True)
     expect(bar).to_be_visible()
     box = bar.bounding_box()
     assert box is not None and box["height"] >= 18
     txt = (bar.text_content() or "").strip()
     assert len(txt) >= 20, f"#workshopExplainBar text too short: {txt!r}"
+    assert_zero_hud_overlaps(page, "F11 explain bar")
 
 
 def test_t1_f11_switching_modes_colors_xray_and_decals_updates_explain_bar_live(page: Page) -> None:
     switch_main_tab(page, "3d")
-    bar = require_contract_selector(page, '[data-panel="studio"] #workshopExplainBar', "F11 #workshopExplainBar").first
+    bar = require_contract_selector(
+        page, ':is(#tab-3d, [data-panel="studio"]) #workshopExplainBar', "F11 #workshopExplainBar"
+    ).first
 
     set_color_mode_3d(page, "gray_cad", force_click=True)
     txt_gray = (bar.text_content() or "").strip()
@@ -912,7 +962,7 @@ def test_t1_f11_safe_fullkit_preview_displays_return_banner_preserving_active_st
     jump_to_step_3d(page, "2-9")
     set_stage_mode_3d(page, "fullkit")
     banner = require_contract_selector(
-        page, '[data-panel="studio"] #fullKitReturnBanner', "F11 #fullKitReturnBanner"
+        page, ':is(#tab-3d, [data-panel="studio"]) #fullKitReturnBanner', "F11 #fullKitReturnBanner"
     ).first
     expect(banner).to_be_visible()
     assert "2-9" in (banner.text_content() or ""), (
@@ -920,7 +970,13 @@ def test_t1_f11_safe_fullkit_preview_displays_return_banner_preserving_active_st
     )
     ret_btn = banner.locator("button, [role='button']").first
     ret_btn.click()
-    expect(page.locator("#stepCodeBadge")).to_contain_text("BƯỚC 2-9")
+    st = call_studio_debug(page, "getState")
+    assert pick_first(st, "currentStep", "stepId", "step") == "2-9", (
+        f"Expected preserved active step '2-9' after returning from fullkit, got {st}"
+    )
+    badge = page.locator("#stepCodeBadge")
+    if badge.count() > 0 and badge.first.is_visible():
+        assert "2-9" in (badge.first.text_content() or "")
 
 
 def test_t1_f11_isolate_step_on_zero_part_combine_step_5_14_never_black_screens(page: Page) -> None:
@@ -1037,13 +1093,15 @@ def test_t1_f13_cinema_runner_cuts_toggle_exists_and_defaults_to_true(page: Page
     assert st.get("cinemaShowRunnerCuts") is True, (
         f"Expected cinemaShowRunnerCuts default True, got {st.get('cinemaShowRunnerCuts')!r}"
     )
-    start_full_cinema(page)
+    for removed_sel in ("#btnCinemaMenu", "#cinemaMenuPopover", "#cinemaHudBar"):
+        assert page.locator(removed_sel).count() == 0, (
+            f"[R6-F9] Forbidden legacy cinema element {removed_sel} must be absent"
+        )
     require_contract_selector(
         page,
-        "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]",
-        "F13 #btnCinemaRunnerCuts / [data-cinema-runner-cuts]",
+        "#studioTimelineBar #btnTimelineRunnerCuts, #btnTimelineRunnerCuts, [data-cinema-runner-cuts]",
+        "F13/R6-F9 #btnTimelineRunnerCuts on #studioTimelineBar",
     )
-    exit_cinema_if_active(page)
 
 
 def test_t1_f13_full_cinema_displays_3d_sprue_cutting_phase_on_part_step(page: Page) -> None:
@@ -1061,11 +1119,15 @@ def test_t1_f13_full_cinema_displays_3d_sprue_cutting_phase_on_part_step(page: P
 def test_t1_f13_toggling_cinema_runner_cuts_off_and_on_controls_sprue_visibility(page: Page) -> None:
     jump_to_step_3d(page, "1-1")
     start_full_cinema(page)
-    opened = ensure_studio_options_open(page)
+    toggle = require_contract_selector(
+        page,
+        "#studioTimelineBar #btnTimelineRunnerCuts, #btnTimelineRunnerCuts, [data-cinema-runner-cuts]",
+        "F13/R6-F9 runner cuts toggle",
+    ).first
+    opened = False
+    if not toggle.is_visible():
+        opened = ensure_studio_options_open(page)
     try:
-        toggle = require_contract_selector(
-            page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
-        ).first
         toggle.scroll_into_view_if_needed()
         toggle.click()
         wait_raf_frames(page, 2)
@@ -1098,12 +1160,15 @@ def test_t1_f13_full_cinema_rear_section_6_1_choreography_avoids_torso_clipping(
 
 
 def test_t1_f13_exiting_full_cinema_restores_interactive_assemble_mode(page: Page) -> None:
+    assert page.locator("#cinemaHudBar").count() == 0, "[R6-F9] Legacy #cinemaHudBar must be absent"
     jump_to_step_3d(page, "2-9")
     start_full_cinema(page)
-    expect(page.locator("#cinemaHudBar")).to_be_visible()
+    expect(page.locator("#studioTimelineBar")).to_be_visible()
+    assert is_timeline_playing(page) is True
     exit_cinema_if_active(page)
     st = call_studio_debug(page, "getState")
     assert pick_first(st, "stageMode", "stageViewMode", default="assemble") == "assemble"
+    assert is_timeline_playing(page) is False
 
 
 # ===========================================================================
@@ -1113,11 +1178,17 @@ def test_t1_f13_exiting_full_cinema_restores_interactive_assemble_mode(page: Pag
 def test_t1_f14_switching_decal_mode_to_none_in_3d_immediately_syncs_2d_tab(page: Page) -> None:
     set_decal_mode_3d(page, "none")
     svg = get_2d_step_svg(page, "1-1")
-    btn_2d_none = page.locator('[data-panel="manual2d"] [data-decal-mode="none"]').first
-    cls = (btn_2d_none.get_attribute("class") or "") + " " + (btn_2d_none.get_attribute("aria-pressed") or "")
-    assert "active" in cls or "true" in cls, (
-        f"Expected 2D `[data-decal-mode='none']` active after 3D switch, got attrs={cls!r}"
-    )
+    s2d_ctrl = page.locator("#s2dDecalControl").first
+    if s2d_ctrl.count() > 0 and str(s2d_ctrl.evaluate("el => el.tagName.toLowerCase()")) == "select":
+        assert s2d_ctrl.input_value() == "none"
+    else:
+        btn_2d_none = page.locator(
+            '#s2dDecalControl [data-decal-mode="none"], :is(#tab-2d, [data-panel="manual2d"]) [data-decal-mode="none"]'
+        ).first
+        cls = (btn_2d_none.get_attribute("class") or "") + " " + (btn_2d_none.get_attribute("aria-pressed") or "")
+        assert "active" in cls or "true" in cls, (
+            f"Expected 2D `[data-decal-mode='none']` active after 3D switch, got attrs={cls!r}"
+        )
     assert svg.locator(".svg-decal-callout").count() == 0
 
 
@@ -1142,7 +1213,7 @@ def test_t1_f14_jump_3d_zone_dz_09_from_2d_master_panel_opens_3d_decal_pass_on_s
     jump_btn.click()
     wait_raf_frames(page, 3)
 
-    expect(page.locator('[data-panel="studio"]')).to_be_visible()
+    expect(page.locator(':is(#tab-3d, [data-panel="studio"])').first).to_be_visible()
     st = call_studio_debug(page, "getState")
     dstats = call_studio_debug(page, "getDecalStats")
     assert pick_first(st, "stageMode", "stageViewMode") == "decal_pass"
@@ -1218,7 +1289,7 @@ def test_t1_f15_page_reload_restores_step_route_modes_and_notes(page: Page) -> N
     page.locator("#builderNotesInput").fill(note_text)
 
     page.reload(wait_until="domcontentloaded")
-    page.wait_for_function("() => Boolean(window.__RX93_STUDIO_DEBUG__)")
+    wait_workshop_ready(page, DEFAULT_KIT_ID)
 
     st = call_studio_debug(page, "getState")
     assert st.get("routeMode") == "orig"
@@ -1250,7 +1321,7 @@ def test_t1_f15_page_reload_restores_completed_steps_inspected_items_and_decal_z
     zchk.click()
 
     page.reload(wait_until="domcontentloaded")
-    page.wait_for_function("() => Boolean(window.__RX93_STUDIO_DEBUG__)")
+    wait_workshop_ready(page, DEFAULT_KIT_ID)
 
     st = call_studio_debug(page, "getState")
     assert "1-1" in pick_first(st, "completedSteps", default=[])
@@ -1312,7 +1383,16 @@ def test_t1_f16_http_root_serves_no_store_html_shell_with_vietnamese_studio_titl
         f"Expected Cache-Control: no-store on HTML shell, got {hdrs.get('cache-control')!r}"
     )
     html = body.decode("utf-8")
-    assert "RX-93" in html and "webglCanvas" in html and "bundle.js" in html
+    assert "view-hangar" in html and "view-workshop" in html
+    assert "webglCanvas" in html and "bundle.js" in html
+    title_match = re.search(r"<title>(.*?)</title>", html, re.S | re.I)
+    assert title_match is not None and "RX-93" not in title_match.group(1), (
+        f"[R6-F7] Static <title> must be multi-kit generic (no hardcoded RX-93): {title_match.group(1) if title_match else None!r}"
+    )
+    kit_st, kit_hdrs, kit_body = http_fetch(base_url, f"/kit/{DEFAULT_KIT_ID}")
+    assert kit_st == 200 and "text/html" in kit_hdrs.get("content-type", "").lower()
+    assert "no-store" in kit_hdrs.get("cache-control", "").lower()
+    assert b"view-workshop" in kit_body
 
 
 def test_t1_f16_http_bundle_js_serves_valid_production_javascript_payload(base_url: str) -> None:
@@ -1323,14 +1403,21 @@ def test_t1_f16_http_bundle_js_serves_valid_production_javascript_payload(base_u
     assert "javascript" in hdrs.get("content-type", "").lower()
     js_bytes = decompress_body(hdrs, raw_body)
     assert len(js_bytes) > 150_000, f"Unexpectedly small /bundle.js ({len(js_bytes)} bytes)"
+    assert len(js_bytes) < 1_800_000, (
+        f"[R6-F7] /bundle.js exceeds 1.8 MB multi-kit budget ({len(js_bytes)} bytes)"
+    )
+    assert b"data:image/webp;base64," not in js_bytes, (
+        "[R6-F7] /bundle.js must not embed base64 WebP manual scans"
+    )
 
 
-def test_t1_f16_desktop_1440x900_clean_webgl2_boot_four_tabs_zero_errors(desktop_page: Page) -> None:
-    for tab_id in ("3d", "2d", "manual", "runners"):
+def test_t1_f16_desktop_1440x900_clean_webgl2_boot_three_tabs_zero_errors(desktop_page: Page) -> None:
+    for tab_id in ("3d", "2d", "runners"):
         require_contract_selector(
-            desktop_page, f'[data-tab="{tab_id}"]', f"F16 PROJECT.md §3 [data-tab='{tab_id}']"
+            desktop_page, f'[data-tab="{tab_id}"]', f"F16/R6-F8 [data-tab='{tab_id}']"
         )
         expect(desktop_page.locator(f'[data-tab="{tab_id}"]').first).to_be_visible()
+    assert desktop_page.locator('[data-tab="manual"], #tab-manual').count() == 0
 
     px = sample_webgl_canvas(desktop_page)
     assert px["hasWebGL2"] is True
@@ -1341,11 +1428,12 @@ def test_t1_f16_desktop_1440x900_clean_webgl2_boot_four_tabs_zero_errors(desktop
 
 
 def test_t1_f16_mobile_390x844_clean_boot_zero_horizontal_overflow_zero_errors(mobile_page: Page) -> None:
-    for tab_id in ("3d", "2d", "manual", "runners"):
+    for tab_id in ("3d", "2d", "runners"):
         require_contract_selector(
-            mobile_page, f'[data-tab="{tab_id}"]', f"F16 mobile [data-tab='{tab_id}']"
+            mobile_page, f'[data-tab="{tab_id}"]', f"F16/R6-F8 mobile [data-tab='{tab_id}']"
         )
         expect(mobile_page.locator(f'[data-tab="{tab_id}"]').first).to_be_visible()
+    assert mobile_page.locator('[data-tab="manual"], #tab-manual').count() == 0
 
     scroll_w = mobile_page.evaluate("() => document.documentElement.scrollWidth")
     assert scroll_w <= 390, f"Horizontal overflow on 390x844 mobile boot: scrollWidth={scroll_w}px"

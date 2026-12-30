@@ -1,9 +1,9 @@
 """
-Tier 4 — Real-World End-User Gunpla & GK Builder Application Workflows (8 explicit journeys).
+Tier 4 — Real-World End-User Multi-Kit Mecha Studio Workflows (10 explicit journeys: journey01..journey10).
 
 Each journey executes an authentic, multi-step end-user workflow across Desktop (1440×900)
 and/or Mobile (390×844), verifying complete user-facing requirements from ORIGINAL_REQUEST.md
-and PROJECT.md end-to-end.
+and PROJECT.md (F1..F16 + R6-F1..R6-F12) end-to-end.
 """
 
 from __future__ import annotations
@@ -16,33 +16,50 @@ from playwright.sync_api import Page, expect
 
 from helpers import (
     ALL_40_INSPECTION_CODES,
+    DEFAULT_KIT_ID,
+    FORBIDDEN_CLUTTER_SELECTORS,
+    KIT2_ID,
     LOCAL_STORAGE_KEY,
-    MASTER_DECAL_ZONE_IDS,
-    RUNNERS_D_CODES,
+    REQUIRED_CATALOG_KIT_IDS,
     as_xyz,
+    assert_no_glaring_white_in_dark_mode,
+    assert_svg_has_no_hardcoded_white_bg,
     assert_valid_firestore_build_session,
+    assert_zero_forbidden_clutter,
+    assert_zero_hud_overlaps,
+    assert_zero_text_over_image,
     call_studio_debug,
-    close_studio_options_if_open,
+    close_orig_ref_modal,
     close_zoom_modal,
+    cycle_timeline_speed,
     decal_internal_outer_visible,
     decal_visible_count,
     double_tap_or_dblclick_canvas,
-    ensure_studio_options_open,
+    ensure_steps_drawer_closed,
+    ensure_steps_drawer_open,
+    enter_kit_from_hangar,
     exit_cinema_if_active,
     extract_firestore_session_payload,
     extract_funnel_deployed_count,
     extract_funnel_total_count,
     get_2d_step_svg,
     get_console_errors,
+    get_kit_info,
     get_page_errors,
+    get_theme,
+    http_fetch,
     jump_to_step_3d,
     open_decal_master_panel_2d,
-    open_orig_scan_sheet,
+    open_hangar_catalog,
+    open_orig_ref_modal,
     open_step_in_2d_manual,
     orbit_drag_canvas,
     park_page_non_3d,
+    parse_css_color_rgb,
     pick_first,
+    read_kit_local_storage,
     read_local_storage_state,
+    relative_luminance,
     require_contract_selector,
     sample_webgl_canvas,
     select_3d_decal_zone,
@@ -54,13 +71,18 @@ from helpers import (
     set_isolate_step_3d,
     set_stage_mode_3d,
     set_step_anim_progress,
+    set_theme,
+    set_timeline_runner_cuts,
     set_xray_mode_3d,
     start_cinema_on_current_step,
     start_full_cinema,
+    switch_kit_via_switcher,
     switch_main_tab,
     switch_route_mode,
     vec_dist,
+    wait_hangar_ready,
     wait_raf_frames,
+    wait_workshop_ready,
     wheel_zoom_canvas,
 )
 
@@ -70,12 +92,15 @@ pytestmark = pytest.mark.tier4
 def test_t4_journey01_mobile_unbox_inspection_40_items_and_reload(mobile_page: Page) -> None:
     """
     Journey 1 (Mobile Unbox Inspection):
-    Builder unboxes Farmer's Creation RX-93 on a 390×844 phone -> opens `37 Runner` ->
-    verifies all 40 visual cards -> zooms restored `runners_d` items (`G3..G6`, `PE_A47`, `DECAL`)
-    in `#runnerZoomModal` -> ticks unbox inspection across plastic runners & special accessories ->
-    reloads page -> verifies 100% persistence with zero horizontal overflow.
+    Builder unboxes Farmer's Creation RX-93 on a 390×844 phone -> opens `Kho Vỉ` ->
+    verifies all 40 visual cards (zero `.runner-crop-overlay`, zero `#runnerPhaseFilter`) ->
+    zooms restored `runners_d` items (`G3..G6`, `PE_A47`, `DECAL`) in `#runnerZoomModal` ->
+    ticks unbox inspection across plastic runners & special accessories -> reloads ->
+    verifies 100% persistence with zero horizontal overflow.
     """
     switch_main_tab(mobile_page, "runners")
+    assert mobile_page.locator("#runnerPhaseFilter").count() == 0
+    assert mobile_page.locator(".runner-crop-overlay").count() == 0
     require_contract_selector(mobile_page, ".runner-insp-card[data-runner-card]", "40 runner cards")
     card_codes = mobile_page.evaluate(
         "() => Array.from(document.querySelectorAll('.runner-insp-card[data-runner-card]')).map(c => c.getAttribute('data-runner-card'))"
@@ -102,7 +127,7 @@ def test_t4_journey01_mobile_unbox_inspection_40_items_and_reload(mobile_page: P
     assert scroll_w <= 390
 
     mobile_page.reload(wait_until="domcontentloaded")
-    mobile_page.wait_for_function("() => Boolean(window.__RX93_STUDIO_DEBUG__)")
+    wait_workshop_ready(mobile_page, DEFAULT_KIT_ID)
     st = call_studio_debug(mobile_page, "getState")
     assert set(pick_first(st, "inspectedRunners", default=[])) == {"A1", "B2", "G3", "G4", "G5", "G6"}
     assert set(pick_first(st, "inspectedExtras", default=[])) == {"BASE", "PE_A47", "DECAL"}
@@ -115,21 +140,19 @@ def test_t4_journey02_clean_snap_build_batch_end_decal_master_pass_2d_3d(
     """
     Journey 2 (Pro Snap-Build + Post-Assembly Master Decal Pass):
     Builder chooses `'batch_end'` (`Lắp xong dán Decal 1 lượt`) -> checks Step `1-1` on mobile `Sách 2D`
-    (verifying above-the-fold SVG `y < 430`, zero `[data-cut-part]` checkboxes, and `#181` enclosed-optic
-    warning!) -> builds outer armor steps `1-3`, `2-9`, `3-12` distraction-free (`0` outer decals in 2D & 3D) ->
-    opens `#decalMasterPanel` (`DZ-01..DZ-10`) -> jumps `"Soi vị trí 3D"` into `Xưởng 3D` `decal_pass`,
-    tours zones, and ticks zones complete with live 2D <-> 3D sync.
+    (verifying above-the-fold SVG, single `.step2d-part-tray`, zero `[data-cut-part]`/`.step2d-supply-strip`/`[data-video-step]`,
+    and `#181` enclosed-optic warning!) -> builds outer armor steps `1-3`, `2-9`, `3-12` distraction-free ->
+    opens `#decalMasterPanel` (`DZ-01..DZ-10`) -> jumps `"Soi vị trí 3D"` into `Xưởng 3D` `decal_pass`.
     """
-    # Mobile above-the-fold + #181 warning check in batch_end
     park_page_non_3d(desktop_page)
     set_decal_mode_2d(mobile_page, "batch_end")
-    assert mobile_page.locator("[data-cut-part]").count() == 0
+    assert mobile_page.locator("[data-cut-part], .step2d-supply-strip, [data-video-step]").count() == 0
     svg_mob = get_2d_step_svg(mobile_page, "1-1")
+    assert mobile_page.locator("#pdf2d-step-1-1 .step2d-part-tray").count() == 1
     expect(mobile_page.locator('#pdf2d-step-1-1 [data-internal-decal-warning="181"]').first).to_be_visible()
     mbox = svg_mob.bounding_box()
     assert mbox is not None and mbox["y"] < 460
 
-    # Desktop full 2D <-> 3D snap-build -> Master Decal Pass journey
     park_page_non_3d(mobile_page)
     set_decal_mode_2d(desktop_page, "batch_end")
     for outer_step in ("1-3", "2-9", "3-12"):
@@ -152,7 +175,7 @@ def test_t4_journey02_clean_snap_build_batch_end_decal_master_pass_2d_3d(
     jump_btn.click()
     wait_raf_frames(desktop_page, 3)
 
-    expect(desktop_page.locator('[data-panel="studio"]')).to_be_visible()
+    expect(desktop_page.locator(':is(#tab-3d, [data-panel="studio"])').first).to_be_visible()
     d_pass = call_studio_debug(desktop_page, "getDecalStats")
     assert decal_visible_count(d_pass) == 44
     select_3d_decal_zone(desktop_page, "DZ-10")
@@ -164,15 +187,20 @@ def test_t4_journey02_clean_snap_build_batch_end_decal_master_pass_2d_3d(
 def test_t4_journey03_gk_painter_mechanical_workshop_cad_xray_orbit_ergonomics(page: Page) -> None:
     """
     Journey 3 (GK Painter Surface & Inner-Frame Inspection):
-    GK builder uses the Anaheim Mechanical Workshop console -> verifies chamfered switchboards
-    and `#workshopExplainBar` Vietnamese explanations -> inspects surface bevels in `'gray_cad'`
-    (`Xám Sơn Lót CAD`) -> switches to `'ghost'` & `'frame_only'` X-Ray -> uses CAD `OrbitControls`
-    (`zoomToCursor` off-center wheel zoom, orbit drag, double-click part focus) across Charging Base
-    Step `11-4` (verifying floor alignment) and Foot Step `5-10` (verifying active-part pivot).
+    GK builder uses the Industrial Mecha Precision workshop console -> inspects surface bevels in
+    `'gray_cad'` -> switches to `'ghost'` & `'frame_only'` X-Ray with live `#workshopExplainBar` ->
+    uses CAD `OrbitControls` (`zoomToCursor`, orbit drag, double-click part focus) across Charging Base
+    Step `11-4` (floor alignment) and Foot Step `5-10` (active-part pivot).
     """
     switch_main_tab(page, "3d")
-    require_contract_selector(page, '[data-panel="studio"] .mech-switch, [data-panel="studio"] .mech-deck', "F11 mech")
-    bar = require_contract_selector(page, '[data-panel="studio"] #workshopExplainBar', "F11 explain bar").first
+    require_contract_selector(
+        page,
+        "#studioTimelineBar, #btnStudioOptions, .mech-switch, .mech-deck",
+        "F11/R6-F9 mechanical workshop console",
+    )
+    bar = require_contract_selector(
+        page, ':is(#tab-3d, [data-panel="studio"]) #workshopExplainBar', "F11 explain bar"
+    ).first
 
     jump_to_step_3d(page, "5-14")
     px_gk = sample_webgl_canvas(page, patch_size=180)
@@ -189,7 +217,6 @@ def test_t4_journey03_gk_painter_mechanical_workshop_cad_xray_orbit_ergonomics(p
     assert sample_webgl_canvas(page, patch_size=180)["nonZeroAlpha"] > 200
     set_xray_mode_3d(page, "off")
 
-    # Orbit drag + off-center zoomToCursor + double-click focus across 11-4 and 5-10
     jump_to_step_3d(page, "11-4")
     set_step_anim_progress(page, 98)
     cam_base = call_studio_debug(page, "getCameraInfo")
@@ -212,38 +239,24 @@ def test_t4_journey04_director_full_96_step_cinema_runner_cuts_and_zero_gpu_leak
     page: Page,
 ) -> None:
     """
-    Journey 4 (3D Cinema Director & Runner-Cutting Choreography):
-    User launches Full 96-Step Cinema -> verifies `cinemaShowRunnerCuts` defaults to `True` ->
+    Journey 4 (3D Cinema Director & Runner-Cutting Choreography via Unified `#studioTimelineBar`):
+    User launches Full 96-Step playback -> confirms legacy `#btnCinemaMenu`/`#cinemaHudBar` are deleted ->
     observes 3D sprue cutting phase on Step `1-1` and rear Side-Rack anti-clipping on Step `6-1` ->
-    toggles `✂ Cắt Vỉ` OFF and back ON -> verifies bounded WebGL geometry memory (`0` leaks) across
-    multi-step playback -> exits cleanly back to interactive `assemble` mode.
+    toggles `#btnTimelineRunnerCuts` OFF and back ON -> cycles `#btnTimelineSpeed` -> verifies
+    bounded WebGL geometry memory (`<= 35` delta) across multi-step playback -> exits cleanly.
     """
+    assert page.locator("#btnCinemaMenu, #cinemaHudBar").count() == 0
     jump_to_step_3d(page, "1-1")
     start_full_cinema(page)
     st0 = call_studio_debug(page, "getState")
     assert st0.get("cinemaShowRunnerCuts") is True
     assert bool(pick_first(call_studio_debug(page, "getSprueStats"), "visible", "sprueVisible")) is True
 
-    opened = ensure_studio_options_open(page)
-    try:
-        rc_btn = require_contract_selector(
-            page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
-        ).first
-        rc_btn.scroll_into_view_if_needed()
-        rc_btn.click()
-        wait_raf_frames(page, 2)
-        assert call_studio_debug(page, "getState").get("cinemaShowRunnerCuts") is False
-        assert bool(pick_first(call_studio_debug(page, "getSprueStats"), "visible", "sprueVisible")) is False
-
-        rc_btn.click()
-        wait_raf_frames(page, 2)
-        assert call_studio_debug(page, "getState").get("cinemaShowRunnerCuts") is True
-    finally:
-        if opened:
-            close_studio_options_if_open(page)
+    set_timeline_runner_cuts(page, False)
+    assert bool(pick_first(call_studio_debug(page, "getSprueStats"), "visible", "sprueVisible")) is False
+    set_timeline_runner_cuts(page, True)
     exit_cinema_if_active(page)
 
-    # Rear section 6-1 Side-Rack framing check on step-targeted Cinema
     start_cinema_on_current_step(page, "6-1")
     sprue_rear = call_studio_debug(page, "getSprueStats")
     assert bool(pick_first(sprue_rear, "visible", "sprueVisible")) is True
@@ -253,12 +266,9 @@ def test_t4_journey04_director_full_96_step_cinema_runner_cuts_and_zero_gpu_leak
         assert abs(cx) > 0.45 or (cx * cx + cz * cz) ** 0.5 > 0.65
     exit_cinema_if_active(page)
 
-    # Multi-step Full 96-Step Movie (1 -> 96) geometry leak check
     start_full_cinema(page)
     g0 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
-    speed_btn = page.locator("#btnCinemaSpeed")
-    if speed_btn.count() > 0 and speed_btn.first.is_visible():
-        speed_btn.first.click()
+    cycle_timeline_speed(page)
     page.wait_for_timeout(1600)
     g1 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
     exit_cinema_if_active(page)
@@ -272,25 +282,26 @@ def test_t4_journey05_smart_vs_orig_route_switching_fullkit_preview_safe_return(
 ) -> None:
     """
     Journey 5 (Low-Swap Smart Route <-> Original Route + Safe Full-Kit Showcase Return):
-    Builder completes `1-1` and advances to `3-7` (`#14` in `smart`), switches to `orig` route
-    (preserving `3-7` while index shifts to `#19`), jumps to zero-part combine step `3-10` with
-    `isolateStep` ON (verifying non-blank 3D!), previews `Full Kit` with 12 Fin Funnels deployed,
-    and clicks `#fullKitReturnBanner` to return straight back to `3-10` in `orig` route.
+    Builder completes `1-1` and advances to `3-7` (`14/96` in `smart`), switches to `orig` route
+    (preserving `3-7` while index shifts to `19/96`), jumps to zero-part combine step `3-10` (`22/96`)
+    with `isolateStep` ON, previews `Full Kit` with 12 Fin Funnels deployed, and clicks
+    `#fullKitReturnBanner` to return straight back to `3-10` in `orig` route.
     """
     switch_route_mode(page, "smart")
     jump_to_step_3d(page, "1-1")
     page.locator("#btnNextStep").click()  # completes 1-1 -> 1-2
-    expect(page.locator("#kpiDoneSteps")).to_contain_text("1/96")
+    expect(page.locator("#kpiDoneSteps")).to_contain_text(re.compile(r"1\s*/\s*96"))
 
+    seq_loc = page.locator("#timelineSeqCounter, #stepCodeBadge").first
     jump_to_step_3d(page, "3-7")
-    expect(page.locator("#stepCodeBadge")).to_contain_text("#14 / 96")
+    expect(seq_loc).to_contain_text(re.compile(r"(?:#|SEQ\s*)0?14\s*/\s*96", re.I))
 
     switch_route_mode(page, "orig")
-    expect(page.locator("#stepCodeBadge")).to_contain_text("BƯỚC 3-7")
-    expect(page.locator("#stepCodeBadge")).to_contain_text("#19 / 96")
+    assert pick_first(call_studio_debug(page, "getState"), "currentStep", "stepId", "step") == "3-7"
+    expect(seq_loc).to_contain_text(re.compile(r"(?:#|SEQ\s*)0?19\s*/\s*96", re.I))
 
     jump_to_step_3d(page, "3-10")
-    expect(page.locator("#stepCodeBadge")).to_contain_text("#22 / 96")
+    expect(seq_loc).to_contain_text(re.compile(r"(?:#|SEQ\s*)0?22\s*/\s*96", re.I))
     set_isolate_step_3d(page, True)
     assert sample_webgl_canvas(page, patch_size=180)["nonZeroAlpha"] > 450
 
@@ -316,9 +327,8 @@ def test_t4_journey06_long_workshop_notes_offline_reload_and_firestore_rules_aud
     Journey 6 (Offline-First Persistence & Firestore Rules Cloud Sync Audit):
     Builder writes a rich 780-char Vietnamese GK painting & decal diary while configuring
     `batch_end`, `gray_cad`, `ghost`, inspected runners/extras, and completed decal zones ->
-    audits `localStorage` (`rx93_studio_state_v3`) and `firestore.rules` 9-field compliance
-    (`notes <= 1000` with intact `<!--rx93:{...}-->` trailer, zero extras in `completedRunners`) ->
-    reloads page -> confirms clean restoration of user-visible notes and full studio state.
+    audits both `mecha_studio_state_v4:rx93-nu-verka` AND `rx93_studio_state_v3` mirror plus
+    `firestore.rules` 9-field compliance -> reloads -> confirms clean restoration.
     """
     jump_to_step_3d(page, "10-2")
     set_decal_mode_3d(page, "batch_end")
@@ -344,9 +354,10 @@ def test_t4_journey06_long_workshop_notes_offline_reload_and_firestore_rules_aud
     assert len(diary_780) == 780
     page.locator("#builderNotesInput").fill(diary_780)
 
-    local_saved = read_local_storage_state(page, LOCAL_STORAGE_KEY)
-    assert local_saved["currentStep"] == "10-2"
-    assert local_saved["decalMode"] == "batch_end"
+    v4_saved = read_kit_local_storage(page, DEFAULT_KIT_ID)
+    assert v4_saved["currentStep"] == "10-2" and v4_saved["decalMode"] == "batch_end"
+    v3_saved = read_local_storage_state(page, LOCAL_STORAGE_KEY)
+    assert v3_saved["currentStep"] == "10-2" and v3_saved["decalMode"] == "batch_end"
 
     fs_payload = extract_firestore_session_payload(page, uid="uid_journey06")
     assert_valid_firestore_build_session(fs_payload, expected_uid="uid_journey06")
@@ -356,7 +367,7 @@ def test_t4_journey06_long_workshop_notes_offline_reload_and_firestore_rules_aud
     json.loads(m.group(1))
 
     page.reload(wait_until="domcontentloaded")
-    page.wait_for_function("() => Boolean(window.__RX93_STUDIO_DEBUG__)")
+    wait_workshop_ready(page, DEFAULT_KIT_ID)
     restored_notes = page.locator("#builderNotesInput").input_value()
     assert restored_notes == diary_780
     assert "<!--rx93:" not in restored_notes
@@ -366,10 +377,12 @@ def test_t4_journey07_multi_device_responsive_orientation_sweep(page: Page) -> N
     """
     Journey 7 (Multi-Device Responsive Orientation Sweep):
     Sweeps `390×844` portrait phone -> `844×390` landscape phone -> `1440×900` desktop monitor
-    across `Xưởng 3D`, `Sách 2D`, `Sách Gốc`, and `37 Runner`, verifying zero horizontal overflow,
-    accessible `#camPresetsDock` & workshop switches, above-the-fold 2D SVG on portrait mobile,
-    and live WebGL2 resize rendering.
+    across the exact 3 Round 6 tabs (`Xưởng 3D`, `Sách 2D` + `#origRefModal`, `Kho Vỉ`), verifying
+    zero horizontal overflow, accessible `#camPresetsDock`, above-the-fold 2D SVG on portrait mobile,
+    `0px²` HUD overlap on `1440×900`, and live WebGL2 resize rendering.
     """
+    assert page.locator('[data-tab="manual"], #tab-manual').count() == 0
+
     # 1. 390x844 Portrait Mobile
     page.set_viewport_size({"width": 390, "height": 844})
     wait_raf_frames(page, 3)
@@ -388,7 +401,8 @@ def test_t4_journey07_multi_device_responsive_orientation_sweep(page: Page) -> N
     wait_raf_frames(page, 3)
     switch_main_tab(page, "runners")
     assert page.evaluate("() => document.documentElement.scrollWidth") <= 844
-    switch_main_tab(page, "manual")
+    open_orig_ref_modal(page, step_id="1-1")
+    close_orig_ref_modal(page)
     assert page.evaluate("() => document.documentElement.scrollWidth") <= 844
 
     # 3. 1440x900 Desktop Workstation
@@ -396,6 +410,7 @@ def test_t4_journey07_multi_device_responsive_orientation_sweep(page: Page) -> N
     wait_raf_frames(page, 3)
     switch_main_tab(page, "3d")
     assert page.evaluate("() => document.documentElement.scrollWidth") <= 1440
+    assert_zero_hud_overlaps(page, "journey07 1440x900 desktop")
     px_desk = sample_webgl_canvas(page)
     assert px_desk["width"] >= 700 and px_desk["nonZeroAlpha"] > 500
     assert get_page_errors(page) == []
@@ -405,21 +420,23 @@ def test_t4_journey08_2d_blueprint_vs_original_manual_cross_check_and_12_fin_fun
     page: Page,
 ) -> None:
     """
-    Journey 8 (2D Blueprint vs Original Scan Cross-Check & 12 Double Fin Funnel Climax):
-    Builder cross-checks `Sách Gốc` (`cover`, `runners_d`, `sec1`) with `Sách 2D` -> jumps into
-    Mục 11/12 finale (`11-5` -> `11-6` -> `11-7` -> `12-3`) -> marks final steps completed -> verifies
-    `E1, E2, E6, F3` retirement badges in `37 Runner` without mutating `inspectedRunners` -> deploys
-    all 12 Double Fin Funnels in `Xưởng 3D` battle formation!
+    Journey 8 (2D Blueprint vs Original Scan Modal Cross-Check & 12 Double Fin Funnel Climax):
+    Builder cross-checks original scans (`cover`, `runners_d`, `sec1`) via `#origRefModal` inside
+    `Sách 2D` -> navigates cleanly to Mục 11/12 finale (`11-5` -> `11-6` -> `11-7` -> `12-3`) via
+    collapsible `#stepsDrawer` -> verifies `E1, E2, E6, F3` retirement badges in `Kho Vỉ` without
+    mutating `inspectedRunners` -> deploys all 12 Double Fin Funnels in `Xưởng 3D` battle formation!
     """
+    assert page.locator('[data-tab="manual"], #tab-manual').count() == 0
     for scan_key in ("cover", "runners_d", "sec1"):
-        sheet = open_orig_scan_sheet(page, scan_key)
-        nw = sheet.evaluate("(el) => el.querySelector('img')?.naturalWidth || 0")
-        assert nw > 400, f"Scan {scan_key} failed to load in Sách Gốc"
+        modal = open_orig_ref_modal(page, page_key=scan_key)
+        nw = modal.evaluate("(el) => (el.querySelector('#origRefImg') || el.querySelector('img'))?.naturalWidth || 0")
+        assert nw > 400, f"Scan {scan_key} failed to load in #origRefModal"
+        close_orig_ref_modal(page)
 
-    open_step_in_2d_manual(page, "11-5")
-    page.locator('#pdf2d-step-11-5 [data-jump-step="11-5"]').first.click()
-    wait_raf_frames(page, 2)
-    expect(page.locator("#stepCodeBadge")).to_contain_text("BƯỚC 11-5")
+    sheet_11_5 = open_step_in_2d_manual(page, "11-5")
+    assert sheet_11_5.locator("[data-jump-step]").count() == 0
+    jump_to_step_3d(page, "11-5")
+    assert pick_first(call_studio_debug(page, "getState"), "currentStep", "stepId", "step") == "11-5"
 
     for final_sid in ("11-5", "11-6", "11-7", "12-3"):
         jump_to_step_3d(page, final_sid)
@@ -446,4 +463,163 @@ def test_t4_journey08_2d_blueprint_vs_original_manual_cross_check_and_12_fin_fun
     assert extract_funnel_deployed_count(fstats) == 12
     px = sample_webgl_canvas(page, patch_size=220)
     assert px["nonZeroAlpha"] > 500
+    assert get_page_errors(page) == []
+
+
+# ===========================================================================
+# Round 6 End-to-End Multi-Kit & Dual-Theme Aesthetic Audit Journeys (9..10)
+# ===========================================================================
+
+def test_t4_journey09_multi_kit_hangar_rx93_switcher_rx78_motor_nuclear_progress_persistence(
+    page: Page, base_url: str
+) -> None:
+    """
+    Journey 9 (Multi-Kit Hangar -> RX-93 -> RX-78 Beyond Global -> Motor Nuclear Ao Bing -> Hangar Reload):
+    Builder starts at `/` Hangar (6 brand kits) -> enters `rx93-nu-verka` (completes `1-1`, `1-2`,
+    inspects `A1`, `G6`, checks WebGL2) -> uses Kit Switcher to `rx78-beyond-global` (verifies dynamic
+    `0 / 24` zero RX-93 leak, completes first step, searches & inspects `SB-13`, checks 2D & 3D) ->
+    switches to `mnq-xh05-aobing` (verifies dynamic `0 / 28`, searches & inspects `H1`, completes
+    first step, checks 3D) -> returns via `#btnBackHangar` -> verifies distinct progress bars on the
+    3 worked kits vs 0% on untouched kits -> reloads `/` -> confirms 100% isolated persistence!
+    """
+    _, _, raw_idx = http_fetch(base_url, "/kits/index.json")
+    catalog_by_id = {k["id"]: k for k in json.loads(raw_idx.decode("utf-8"))["kits"]}
+
+    open_hangar_catalog(page, base_url)
+    for kid in REQUIRED_CATALOG_KIT_IDS:
+        assert page.locator(f'.hangar-kit-card[data-kit-id="{kid}"]').count() >= 1
+
+    # 1. Farmer's Creation RX-93
+    enter_kit_from_hangar(page, DEFAULT_KIT_ID)
+    for sid in ("1-1", "1-2"):
+        jump_to_step_3d(page, sid)
+        chk = page.locator("#chkStepCompleted")
+        if not chk.is_checked():
+            chk.click()
+    switch_main_tab(page, "runners")
+    for rcode in ("A1", "G6"):
+        page.locator(f'[data-runner-inspect="{rcode}"]').first.click()
+    switch_main_tab(page, "3d")
+    assert sample_webgl_canvas(page)["nonZeroAlpha"] > 400
+
+    # 2. Bandai RX-78-2 Beyond Global
+    switch_kit_via_switcher(page, KIT2_ID)
+    rx78_steps = int(catalog_by_id[KIT2_ID]["totalSteps"])
+    expect(page.locator("#kpiDoneSteps")).to_contain_text(re.compile(rf"0\s*/\s*{rx78_steps}"))
+    assert "RX-93" not in (page.locator("#workshopTopBar").text_content() or "")
+    page.locator("#chkStepCompleted").click()
+    switch_main_tab(page, "2d")
+    assert page.locator('[id^="pdf2d-step-"]').count() == rx78_steps
+    switch_main_tab(page, "runners")
+    page.locator("#runnerSearchInput").first.fill("SB-13")
+    page.locator('[data-runner-inspect="SB-13"]').first.click()
+    page.locator("#runnerSearchInput").first.fill("")
+    switch_main_tab(page, "3d")
+    assert sample_webgl_canvas(page)["nonZeroAlpha"] > 300
+
+    # 3. Motor Nuclear MNQ-XH05 Ao Bing
+    switch_kit_via_switcher(page, "mnq-xh05-aobing")
+    mnq_steps = int(catalog_by_id["mnq-xh05-aobing"]["totalSteps"])
+    expect(page.locator("#kpiDoneSteps")).to_contain_text(re.compile(rf"0\s*/\s*{mnq_steps}"))
+    page.locator("#chkStepCompleted").click()
+    switch_main_tab(page, "runners")
+    page.locator("#runnerSearchInput").first.fill("H1")
+    page.locator('[data-runner-inspect="H1"]').first.click()
+    page.locator("#runnerSearchInput").first.fill("")
+    switch_main_tab(page, "3d")
+    assert sample_webgl_canvas(page)["nonZeroAlpha"] > 300
+
+    # 4. Return to Hangar `/` and verify distinct per-kit progress bars before & after reload
+    page.locator("#btnBackHangar").first.click()
+    wait_hangar_ready(page)
+    for _pass in ("before_reload", "after_reload"):
+        rx93_txt = page.locator(f'.hangar-kit-card[data-kit-id="{DEFAULT_KIT_ID}"]').first.text_content() or ""
+        rx78_txt = page.locator(f'.hangar-kit-card[data-kit-id="{KIT2_ID}"]').first.text_content() or ""
+        mnq_txt = page.locator('.hangar-kit-card[data-kit-id="mnq-xh05-aobing"]').first.text_content() or ""
+        snaa_txt = page.locator('.hangar-kit-card[data-kit-id="snaa-yr04-lancelot"]').first.text_content() or ""
+
+        assert re.search(r"(2\s*/\s*96|2\s*%)", rx93_txt), f"[{_pass}] RX-93 Hangar progress missing: {rx93_txt!r}"
+        assert re.search(rf"(1\s*/\s*{rx78_steps}|4\s*%)", rx78_txt), f"[{_pass}] RX-78 Hangar progress missing: {rx78_txt!r}"
+        assert re.search(rf"(1\s*/\s*{mnq_steps}|3\s*%|4\s*%)", mnq_txt), f"[{_pass}] MNQ Hangar progress missing: {mnq_txt!r}"
+        assert re.search(r"(0\s*/\s*20|0\s*%)", snaa_txt), f"[{_pass}] Untouched SNAA kit should show 0 progress: {snaa_txt!r}"
+
+        if _pass == "before_reload":
+            page.reload(wait_until="domcontentloaded")
+            wait_hangar_ready(page)
+
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
+
+
+def test_t4_journey10_dual_theme_light_dark_workshop_2d_orig_ref_kho_vi_zero_clutter_zero_overlap_audit(
+    page: Page, base_url: str
+) -> None:
+    """
+    Journey 10 (Full 1440×900 Titanium Matte Light -> Graphite Dark Aesthetic & Zero-Clutter Audit):
+    End-to-end visual & structural quality gate across Hangar `/`, `Xưởng 3D`, `Sách 2D` (+ `#origRefModal`),
+    and `Kho Vỉ` in BOTH Light and Dark themes: verifies 52px single-row top bar, exact 3 tabs,
+    zero of 22 forbidden clutter selectors, 0px² HUD overlap (collapsed & with `#stepsDrawer` open & during
+    Full Cinema), zero truncated drawer titles, zero text overlapping runner images (`A8`/`F3`), zero
+    glaring white slabs in Dark Mode, theme reload persistence, and zero console/page errors.
+    """
+    # --- Part A: Titanium Matte Light (`#F2F3F5`) ---
+    open_hangar_catalog(page, base_url)
+    assert get_theme(page) == "light"
+    assert_zero_forbidden_clutter(page, FORBIDDEN_CLUTTER_SELECTORS)
+
+    enter_kit_from_hangar(page, DEFAULT_KIT_ID)
+    assert get_kit_info(page).get("id") == DEFAULT_KIT_ID
+    assert page.locator("#workshopTopBar").first.bounding_box()["height"] <= 56.5
+    assert_zero_forbidden_clutter(page, FORBIDDEN_CLUTTER_SELECTORS)
+    assert_zero_hud_overlaps(page, "journey10 light collapsed")
+
+    ensure_steps_drawer_open(page)
+    assert_zero_hud_overlaps(page, "journey10 light drawer open")
+    ensure_steps_drawer_closed(page)
+
+    sheet = open_step_in_2d_manual(page, "1-1")
+    assert sheet.locator(".step2d-part-tray").count() == 1
+    require_contract_selector(page, "#s2dDecalControl", "R6-F11 #s2dDecalControl")
+    open_orig_ref_modal(page, step_id="1-1")
+    close_orig_ref_modal(page)
+    assert_zero_forbidden_clutter(page, FORBIDDEN_CLUTTER_SELECTORS)
+
+    switch_main_tab(page, "runners")
+    require_contract_selector(page, "#runnerQuickFilters", "R6-F12 #runnerQuickFilters")
+    assert_zero_text_over_image(page, ".runner-insp-card[data-runner-card]")
+    assert_zero_forbidden_clutter(page, FORBIDDEN_CLUTTER_SELECTORS)
+
+    # --- Part B: Graphite Dark (`#111317`, 100% Synchronized) ---
+    set_theme(page, "dark")
+    assert_no_glaring_white_in_dark_mode(
+        page, selectors=("#tab-runners", ".runner-insp-card", ".runner-card-visual"), max_luminance=0.28
+    )
+
+    open_step_in_2d_manual(page, "1-1")
+    assert_no_glaring_white_in_dark_mode(
+        page, selectors=("#tab-2d", ".pdf-sheet", ".diagram-2d-box"), max_luminance=0.25
+    )
+    assert_svg_has_no_hardcoded_white_bg(page, "#pdf2d-step-1-1 .diagram-2d-box svg", max_luminance=0.25)
+
+    switch_main_tab(page, "3d")
+    assert_zero_hud_overlaps(page, "journey10 dark 3d assemble")
+    assert sample_webgl_canvas(page)["nonZeroAlpha"] > 400
+    start_full_cinema(page)
+    assert_zero_hud_overlaps(page, "journey10 dark 3d full cinema")
+    exit_cinema_if_active(page)
+
+    # Back to Hangar `/` in Dark Mode + reload persistence + clean restore to Light
+    page.locator("#btnBackHangar").first.click()
+    wait_hangar_ready(page)
+    dark_bg = page.evaluate("() => window.getComputedStyle(document.body).backgroundColor")
+    assert relative_luminance(parse_css_color_rgb(dark_bg)) < 0.08
+    assert_zero_forbidden_clutter(page, FORBIDDEN_CLUTTER_SELECTORS)
+
+    page.reload(wait_until="domcontentloaded")
+    wait_hangar_ready(page)
+    assert get_theme(page) == "dark"
+    set_theme(page, "light")
+    assert get_theme(page) == "light"
+
+    assert get_console_errors(page) == []
     assert get_page_errors(page) == []

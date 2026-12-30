@@ -1,8 +1,9 @@
 """
-Tier 3 — Cross-Feature Pairwise Interaction Verification (22 explicit tests).
+Tier 3 — Cross-Feature Pairwise Interaction Verification (29 explicit tests: p01..p29).
 
 Verifies genuine multi-feature state synchronization, WebGL 2.0 rendering,
-responsive Desktop & Mobile ergonomics, and persistence invariants across F1..F16.
+responsive Desktop & Mobile ergonomics, dual-theme synchronization, multi-kit switching,
+zero-overlap HUD geometry, and persistence invariants across F1..F16 + R6-F1..R6-F12.
 """
 
 from __future__ import annotations
@@ -14,29 +15,49 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from helpers import (
+    DEFAULT_KIT_ID,
+    FORBIDDEN_CLUTTER_SELECTORS,
+    KIT2_ID,
     LOCAL_STORAGE_KEY,
+    THEME_STORAGE_KEY,
     as_xyz,
+    assert_no_glaring_white_in_dark_mode,
+    assert_svg_has_no_hardcoded_white_bg,
     assert_valid_firestore_build_session,
+    assert_zero_forbidden_clutter,
+    assert_zero_hud_overlaps,
+    assert_zero_text_over_image,
     call_studio_debug,
     camera_distance,
-    close_studio_options_if_open,
+    close_orig_ref_modal,
     close_zoom_modal,
+    cycle_timeline_speed,
     decal_internal_outer_visible,
     decal_visible_count,
     double_tap_or_dblclick_canvas,
-    ensure_studio_options_open,
+    ensure_steps_drawer_closed,
+    ensure_steps_drawer_open,
+    enter_kit_from_hangar,
     exit_cinema_if_active,
     expect_any_zoom_modal_open_and_close,
     extract_firestore_session_payload,
     extract_funnel_deployed_count,
     get_2d_step_svg,
     get_console_errors,
+    get_kit_info,
     get_page_errors,
+    get_runner_quick_filter_keys,
+    get_theme,
+    http_fetch,
+    is_steps_drawer_open,
     jump_to_step_3d,
     open_decal_master_panel_2d,
-    open_orig_scan_sheet,
+    open_hangar_catalog,
+    open_kit_workshop,
+    open_orig_ref_modal,
     open_step_in_2d_manual,
     pick_first,
+    read_kit_local_storage,
     read_local_storage_state,
     require_contract_selector,
     sample_webgl_canvas,
@@ -47,15 +68,21 @@ from helpers import (
     set_decal_mode_3d,
     set_funnel_attack_3d,
     set_isolate_step_3d,
+    set_runner_quick_filter,
     set_stage_mode_3d,
     set_step_anim_progress,
+    set_theme,
+    set_timeline_runner_cuts,
     set_xray_mode_3d,
     start_cinema_on_current_step,
     start_full_cinema,
+    switch_kit_via_switcher,
     switch_main_tab,
     switch_route_mode,
     vec_dist,
+    wait_hangar_ready,
     wait_raf_frames,
+    wait_workshop_ready,
     wheel_zoom_canvas,
 )
 
@@ -201,7 +228,7 @@ def test_t3_p07_page_reload_preserves_combined_cross_tab_state_orig_modes_extras
         set_control_checked(zchk, True)
 
     page.reload(wait_until="domcontentloaded")
-    page.wait_for_function("() => Boolean(window.__RX93_STUDIO_DEBUG__)")
+    wait_workshop_ready(page, DEFAULT_KIT_ID)
 
     st = call_studio_debug(page, "getState")
     assert st.get("routeMode") == "orig"
@@ -215,6 +242,7 @@ def test_t3_p07_page_reload_preserves_combined_cross_tab_state_orig_modes_extras
 
 
 def test_t3_p08_full_cinema_runner_cuts_toggle_plus_decal_mode_none_zero_leak(page: Page) -> None:
+    assert page.locator("#btnCinemaMenu, #cinemaHudBar").count() == 0
     set_decal_mode_3d(page, "none")
     jump_to_step_3d(page, "1-1")
     start_full_cinema(page)
@@ -224,17 +252,7 @@ def test_t3_p08_full_cinema_runner_cuts_toggle_plus_decal_mode_none_zero_leak(pa
     assert bool(pick_first(call_studio_debug(page, "getSprueStats"), "visible", "sprueVisible")) is True
 
     g0 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
-    opened = ensure_studio_options_open(page)
-    try:
-        rc_btn = require_contract_selector(
-            page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
-        ).first
-        rc_btn.scroll_into_view_if_needed()
-        rc_btn.click()
-        wait_raf_frames(page, 2)
-    finally:
-        if opened:
-            close_studio_options_if_open(page)
+    set_timeline_runner_cuts(page, False)
     assert bool(pick_first(call_studio_debug(page, "getSprueStats"), "visible", "sprueVisible")) is False
     g1 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
     assert (g1 - g0) <= 10
@@ -246,14 +264,15 @@ def test_t3_p09_smart_vs_orig_route_switch_at_zero_part_combine_3_10_with_isolat
 ) -> None:
     switch_route_mode(page, "smart")
     jump_to_step_3d(page, "3-10")
-    expect(page.locator("#stepCodeBadge")).to_contain_text("#27 / 96")
+    seq_loc = page.locator("#timelineSeqCounter, #stepCodeBadge").first
+    expect(seq_loc).to_contain_text(re.compile(r"(?:#|SEQ\s*)0?27\s*/\s*96", re.I))
     set_isolate_step_3d(page, True)
     px_smart = sample_webgl_canvas(page, patch_size=180)
     assert px_smart["nonZeroAlpha"] > 450
 
     switch_route_mode(page, "orig")
-    expect(page.locator("#stepCodeBadge")).to_contain_text("#22 / 96")
-    expect(page.locator("#stepCodeBadge")).to_contain_text("BƯỚC 3-10")
+    expect(seq_loc).to_contain_text(re.compile(r"(?:#|SEQ\s*)0?22\s*/\s*96", re.I))
+    assert pick_first(call_studio_debug(page, "getState"), "currentStep", "stepId", "step") == "3-10"
     px_orig = sample_webgl_canvas(page, patch_size=180)
     assert px_orig["nonZeroAlpha"] > 450
 
@@ -262,13 +281,18 @@ def test_t3_p10_sach_2d_step_10_2_jump_to_3d_smart_active_pivot_and_zoom_to_curs
     page: Page,
 ) -> None:
     sheet = open_step_in_2d_manual(page, "10-2")
-    jump_btn = sheet.locator('[data-jump-step="10-2"]').first
-    jump_btn.scroll_into_view_if_needed()
-    jump_btn.click()
-    wait_raf_frames(page, 3)
+    assert sheet.locator("[data-jump-step]").count() == 0, (
+        "[R6-F8] Deleted Sách 2D sub-header [data-jump-step] button must be absent"
+    )
+    assert sheet.locator("[data-video-step]").count() == 0, (
+        "[R6-F8] Deleted Sách 2D [data-video-step] button must be absent"
+    )
 
-    expect(page.locator('[data-panel="studio"]')).to_be_visible()
-    expect(page.locator("#stepCodeBadge")).to_contain_text("BƯỚC 10-2")
+    switch_main_tab(page, "3d")
+    jump_to_step_3d(page, "10-2")
+    expect(page.locator(':is(#tab-3d, [data-panel="studio"])').first).to_be_visible()
+    assert pick_first(call_studio_debug(page, "getState"), "currentStep", "stepId", "step") == "10-2"
+
     cam0 = call_studio_debug(page, "getCameraInfo")
     dist0 = camera_distance(cam0)
     tgt0 = as_xyz(pick_first(cam0, "target", "pivot"))
@@ -279,10 +303,11 @@ def test_t3_p10_sach_2d_step_10_2_jump_to_3d_smart_active_pivot_and_zoom_to_curs
     assert vec_dist(tgt0, as_xyz(pick_first(cam1, "target", "pivot"))) > 0.02
 
 
-def test_t3_p11_runners_d_consistency_across_37_runner_zoom_master_decal_zoom_and_sach_goc(
+def test_t3_p11_runners_d_consistency_across_37_runner_zoom_master_decal_zoom_and_orig_ref_modal(
     page: Page,
 ) -> None:
-    # 1. 37 Runner zoom on G5 (runners_d)
+    assert page.locator('[data-tab="manual"], #tab-manual').count() == 0
+    # 1. Kho Vỉ zoom on G5 (runners_d)
     switch_main_tab(page, "runners")
     g5_card = require_contract_selector(page, '.runner-insp-card[data-runner-card="G5"]', "G5 card").first
     g5_card.scroll_into_view_if_needed()
@@ -294,18 +319,21 @@ def test_t3_p11_runners_d_consistency_across_37_runner_zoom_master_decal_zoom_an
     # 2. Master Decal Panel sheet zoom
     panel = open_decal_master_panel_2d(page, ensure_batch_end=True)
     zbtn = panel.locator(
-        '[data-zoom-orig-key="runners_d"], [data-zoom-decal-sheet], [data-decal-sheet-zoom], [data-runner-zoom="DECAL"]'
+        '[data-open-orig-ref="runners_d"], [data-open-orig-ref], '
+        '[data-zoom-orig-key="runners_d"], [data-zoom-decal-sheet], '
+        '[data-decal-sheet-zoom], [data-runner-zoom="DECAL"]'
     )
     if zbtn.count() == 0:
-        zbtn = panel.locator("button").filter(has_text=re.compile(r"(Decal|runners_d|Phóng to|181)", re.I))
+        zbtn = panel.locator("button").filter(has_text=re.compile(r"(Decal|runners_d|Phóng to|181|ảnh gốc)", re.I))
     zbtn.first.scroll_into_view_if_needed()
     zbtn.first.click()
     expect_any_zoom_modal_open_and_close(page)
 
-    # 3. Sách Gốc #orig-scan-runners_d
-    orig_sheet = open_orig_scan_sheet(page, "runners_d")
-    nw = orig_sheet.evaluate("(el) => el.querySelector('img')?.naturalWidth || 0")
+    # 3. Round 6 #origRefModal -> runners_d scan image
+    orig_modal = open_orig_ref_modal(page, page_key="runners_d")
+    nw = orig_modal.evaluate("(el) => (el.querySelector('#origRefImg') || el.querySelector('img'))?.naturalWidth || 0")
     assert nw >= 450
+    close_orig_ref_modal(page)
 
 
 def test_t3_p12_sach_2d_step_12_1_done_tick_syncs_3d_kpi_f1_f2_retired_badges_and_firestore(
@@ -315,7 +343,7 @@ def test_t3_p12_sach_2d_step_12_1_done_tick_syncs_3d_kpi_f1_f2_retired_badges_an
         sheet = open_step_in_2d_manual(page, sid)
         chk2d = sheet.locator(f'[data-book-step-done="{sid}"]').first
         set_control_checked(chk2d, True)
-    expect(page.locator("#kpiDoneSteps")).to_contain_text("3/96")
+    expect(page.locator("#kpiDoneSteps")).to_contain_text(re.compile(r"3\s*/\s*96"))
 
     jump_to_step_3d(page, "12-1")
     expect(page.locator("#chkStepCompleted")).to_be_checked()
@@ -339,7 +367,10 @@ def test_t3_p13_mobile_390x844_sach_2d_step_1_1_batch_end_shows_181_warning_abov
 ) -> None:
     set_decal_mode_2d(mobile_page, "batch_end")
     svg = get_2d_step_svg(mobile_page, "1-1")
-    warn = mobile_page.locator('#pdf2d-step-1-1 [data-internal-decal-warning="181"]').first
+    sheet = mobile_page.locator("#pdf2d-step-1-1")
+    assert sheet.locator(".step2d-supply-strip").count() == 0
+    assert sheet.locator(".step2d-part-tray").count() >= 1
+    warn = sheet.locator('[data-internal-decal-warning="181"]').first
     expect(warn).to_be_visible()
     box = svg.bounding_box()
     assert box is not None and box["y"] < 460, (
@@ -398,22 +429,14 @@ def test_t3_p17_cinema_runner_cuts_false_persists_across_reload_and_packs_into_f
     page: Page,
 ) -> None:
     start_full_cinema(page)
-    opened = ensure_studio_options_open(page)
-    try:
-        rc_btn = require_contract_selector(
-            page, "#btnCinemaRunnerCuts, [data-cinema-runner-cuts]", "F13 runner cuts toggle"
-        ).first
-        rc_btn.scroll_into_view_if_needed()
-        rc_btn.click()
-        wait_raf_frames(page, 2)
-    finally:
-        if opened:
-            close_studio_options_if_open(page)
+    set_timeline_runner_cuts(page, False)
     assert call_studio_debug(page, "getState").get("cinemaShowRunnerCuts") is False
     exit_cinema_if_active(page)
 
-    saved = read_local_storage_state(page, LOCAL_STORAGE_KEY)
-    assert saved.get("cinemaShowRunnerCuts") is False
+    saved_v4 = read_kit_local_storage(page, DEFAULT_KIT_ID)
+    assert saved_v4.get("cinemaShowRunnerCuts") is False
+    saved_v3 = read_local_storage_state(page, LOCAL_STORAGE_KEY)
+    assert saved_v3.get("cinemaShowRunnerCuts") is False
 
     payload = extract_firestore_session_payload(page, uid="uid_cinema_rc_audit")
     assert_valid_firestore_build_session(payload, expected_uid="uid_cinema_rc_audit")
@@ -422,7 +445,7 @@ def test_t3_p17_cinema_runner_cuts_false_persists_across_reload_and_packs_into_f
     json.loads(m.group(1))
 
     page.reload(wait_until="domcontentloaded")
-    page.wait_for_function("() => Boolean(window.__RX93_STUDIO_DEBUG__)")
+    wait_workshop_ready(page, DEFAULT_KIT_ID)
     assert call_studio_debug(page, "getState").get("cinemaShowRunnerCuts") is False
 
 
@@ -464,23 +487,26 @@ def test_t3_p19_runner_search_filter_pe_and_decal_inspect_extras_and_firestore_e
     assert "DECAL" not in payload["completedRunners"]
 
 
-def test_t3_p20_sach_2d_inline_2d_vs_orig_scan_toggle_on_step_1_1_across_step_and_none_decal_modes(
+def test_t3_p20_sach_2d_orig_ref_modal_cross_check_on_step_1_1_across_step_and_none_decal_modes(
     page: Page,
 ) -> None:
     set_decal_mode_2d(page, "step")
     sheet = open_step_in_2d_manual(page, "1-1")
-    orig_btn = sheet.locator('[data-step-vis="orig"]').first
-    vis2d_btn = sheet.locator('[data-step-vis="2d"]').first
+    modal = open_orig_ref_modal(page, step_id="1-1")
+    assert page.locator("#origRefPageSelect").first.input_value() == "sec1"
+    nw = modal.evaluate("(el) => (el.querySelector('#origRefImg') || el.querySelector('img'))?.naturalWidth || 0")
+    assert nw > 400
+    close_orig_ref_modal(page)
 
-    orig_btn.click()
     set_decal_mode_2d(page, "none")
-    vis2d_btn.click()
     svg = sheet.locator(".diagram-2d-box svg").first
     expect(svg).to_be_visible()
     assert svg.locator(".svg-decal-callout").count() == 0
 
     set_decal_mode_2d(page, "step")
     assert sheet.locator(".diagram-2d-box svg .svg-decal-callout").count() >= 1
+    open_orig_ref_modal(page, step_id="1-1")
+    close_orig_ref_modal(page)
 
 
 def test_t3_p21_full_cinema_on_rear_step_6_1_with_runner_cuts_on_and_gray_cad_primer(
@@ -504,12 +530,14 @@ def test_t3_p22_btn_next_step_auto_completes_11_5_retiring_e1_e2_e5_while_keepin
 ) -> None:
     jump_to_step_3d(page, "11-5")
     page.locator("#btnNextStep").click()
-    expect(page.locator("#stepCodeBadge")).to_contain_text("BƯỚC 11-6")
-    expect(page.locator("#kpiDoneSteps")).to_contain_text("1/96")
+    assert pick_first(call_studio_debug(page, "getState"), "currentStep", "stepId", "step") == "11-6"
+    expect(page.locator("#kpiDoneSteps")).to_contain_text(re.compile(r"1\s*/\s*96"))
 
-    saved = read_local_storage_state(page, LOCAL_STORAGE_KEY)
-    assert "11-5" in saved.get("completedSteps", [])
-    assert saved.get("inspectedRunners", []) == []
+    saved_v4 = read_kit_local_storage(page, DEFAULT_KIT_ID)
+    assert "11-5" in saved_v4.get("completedSteps", [])
+    assert saved_v4.get("inspectedRunners", []) == []
+    saved_v3 = read_local_storage_state(page, LOCAL_STORAGE_KEY)
+    assert "11-5" in saved_v3.get("completedSteps", [])
 
     switch_main_tab(page, "runners")
     for rcode in ("E1", "E2"):
@@ -519,4 +547,199 @@ def test_t3_p22_btn_next_step_auto_completes_11_5_retiring_e1_e2_e5_while_keepin
             f"Retired badge {rcode}",
         ).first
         expect(badge).to_be_visible()
+    assert get_page_errors(page) == []
+
+
+# ===========================================================================
+# Round 6 Cross-Feature Pairwise Interactions (p23..p29)
+# ===========================================================================
+
+def test_t3_p23_theme_light_dark_sync_across_sach_2d_svg_and_kho_vi_zero_white_slabs(
+    page: Page,
+) -> None:
+    assert get_theme(page) == "light"
+    set_theme(page, "dark")
+    assert page.evaluate("(k) => localStorage.getItem(k)", THEME_STORAGE_KEY) == "dark"
+
+    open_step_in_2d_manual(page, "1-1")
+    assert_no_glaring_white_in_dark_mode(
+        page, selectors=("#tab-2d", ".pdf-sheet", ".diagram-2d-box"), max_luminance=0.25
+    )
+    assert_svg_has_no_hardcoded_white_bg(page, "#pdf2d-step-1-1 .diagram-2d-box svg", max_luminance=0.25)
+
+    switch_main_tab(page, "runners")
+    assert_no_glaring_white_in_dark_mode(
+        page, selectors=("#tab-runners", ".runner-insp-card", ".runner-card-visual"), max_luminance=0.28
+    )
+
+    page.reload(wait_until="domcontentloaded")
+    wait_workshop_ready(page, DEFAULT_KIT_ID)
+    assert get_theme(page) == "dark"
+    set_theme(page, "light")
+    assert get_theme(page) == "light"
+
+
+def test_t3_p24_kit_switcher_rx93_to_rx78_localstorage_isolation_and_3d_2d_runners_refresh(
+    page: Page, base_url: str
+) -> None:
+    _, _, raw_idx = http_fetch(base_url, "/kits/index.json")
+    kit_meta = {k["id"]: k for k in json.loads(raw_idx.decode("utf-8"))["kits"]}
+    exp_rx78_steps = int(kit_meta[KIT2_ID]["totalSteps"])
+    exp_rx78_cards = int(kit_meta[KIT2_ID]["totalRunners"]) + int(kit_meta[KIT2_ID].get("totalAccessories", 1))
+
+    jump_to_step_3d(page, "2-9")
+    page.locator("#chkStepCompleted").click()
+    g0 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
+
+    switch_kit_via_switcher(page, KIT2_ID)
+    assert get_kit_info(page).get("id") == KIT2_ID
+    assert re.search(rf"0\s*/\s*{exp_rx78_steps}", page.locator("#kpiDoneSteps").text_content() or "")
+    assert "RX-93" not in (page.locator("#workshopTopBar").text_content() or "")
+    assert sample_webgl_canvas(page)["nonZeroAlpha"] > 350
+
+    switch_main_tab(page, "2d")
+    assert page.locator('[id^="pdf2d-step-"]').count() == exp_rx78_steps
+    switch_main_tab(page, "runners")
+    assert page.locator(".runner-insp-card[data-runner-card]").count() == exp_rx78_cards
+    page.locator('[data-runner-inspect="SB-13"]').first.click()
+
+    switch_kit_via_switcher(page, DEFAULT_KIT_ID)
+    g1 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
+    assert (g1 - g0) <= 45
+    assert "2-9" in read_kit_local_storage(page, DEFAULT_KIT_ID).get("completedSteps", [])
+    assert "SB-13" in read_kit_local_storage(page, KIT2_ID).get("inspectedRunners", [])
+    assert "SB-13" not in read_kit_local_storage(page, DEFAULT_KIT_ID).get("inspectedRunners", [])
+
+
+def test_t3_p25_collapsible_steps_drawer_plus_xuong_3d_hud_zero_overlap_at_1440x900(
+    page: Page,
+) -> None:
+    assert is_steps_drawer_open(page) is False
+    assert_zero_hud_overlaps(page, "p25 collapsed drawer")
+
+    ensure_steps_drawer_open(page)
+    dbox = page.locator("#stepsDrawer").first.bounding_box()
+    assert dbox is not None and dbox["width"] >= 300
+    assert_zero_hud_overlaps(page, "p25 expanded drawer")
+
+    truncated = page.evaluate(
+        """() => {
+            const groups = Array.from(document.querySelectorAll('#stepsDrawer details.drawer-section-group'));
+            const prevStates = groups.map(d => d.open);
+            try {
+                groups.forEach(d => { d.open = true; });
+                return Array.from(document.querySelectorAll('#stepsDrawer .drawer-step-title'))
+                    .filter(el => el.offsetWidth > 0 && el.scrollWidth > el.clientWidth + 2)
+                    .map(el => el.textContent?.trim());
+            } finally {
+                groups.forEach((d, idx) => { d.open = prevStates[idx]; });
+            }
+        }"""
+    )
+    assert truncated == [], f"Truncated drawer step titles found: {truncated[:5]}"
+
+    ensure_steps_drawer_closed(page)
+    jump_to_step_3d(page, "6-1")
+    assert pick_first(call_studio_debug(page, "getState"), "currentStep", "stepId", "step") == "6-1"
+
+
+def test_t3_p26_studio_timeline_bar_full_cinema_plus_dark_theme_and_runner_cuts(page: Page) -> None:
+    set_theme(page, "dark")
+    assert_zero_forbidden_clutter(page, FORBIDDEN_CLUTTER_SELECTORS)
+    g0 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
+
+    start_full_cinema(page)
+    assert bool(pick_first(call_studio_debug(page, "getSprueStats"), "visible", "sprueVisible")) is True
+    assert_zero_hud_overlaps(page, "p26 dark mode full cinema")
+
+    cycle_timeline_speed(page)
+    set_timeline_runner_cuts(page, False)
+    assert bool(pick_first(call_studio_debug(page, "getSprueStats"), "visible", "sprueVisible")) is False
+    set_timeline_runner_cuts(page, True)
+
+    g1 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
+    assert (g1 - g0) <= 35
+    exit_cinema_if_active(page)
+    assert sample_webgl_canvas(page)["nonZeroAlpha"] > 350
+
+
+def test_t3_p27_sach_2d_single_decal_control_plus_orig_ref_modal_scan_cross_check(
+    page: Page,
+) -> None:
+    sheet = open_step_in_2d_manual(page, "1-1")
+    assert sheet.locator(".step2d-part-tray").count() == 1
+    assert sheet.locator(".step2d-supply-strip, [data-video-step]").count() == 0
+    assert "+Hộp" not in (sheet.text_content() or "")
+
+    for mode in ("step", "none", "batch_end"):
+        set_decal_mode_2d(page, mode)
+
+    open_orig_ref_modal(page, step_id="1-1")
+    assert page.locator("#origRefPageSelect").first.input_value() == "sec1"
+    page.locator("#btnOrigRefNext").first.click()
+    page.locator("#btnOrigRefPrev").first.click()
+    assert page.locator("#origRefPageSelect").first.input_value() == "sec1"
+    zoom = page.locator("#origRefZoomRange").first
+    zoom.fill(zoom.get_attribute("max") or "200")
+    zoom.dispatch_event("input")
+    close_orig_ref_modal(page)
+    assert get_page_errors(page) == []
+
+
+def test_t3_p28_kho_vi_multi_kit_search_sb13_facore_h1_plus_quick_filter_chips(
+    page: Page, base_url: str
+) -> None:
+    for kit_id, runner_code in (
+        (KIT2_ID, "SB-13"),
+        ("koto-fa001-stylet-xf3", "FA-CORE"),
+        ("mnq-xh05-aobing", "H1"),
+    ):
+        open_kit_workshop(page, base_url, kit_id)
+        switch_main_tab(page, "runners")
+        assert page.locator("#runnerPhaseFilter").count() == 0
+        assert page.locator(".runner-crop-overlay").count() == 0
+
+        keys = get_runner_quick_filter_keys(page)
+        non_all = [k for k in keys if k != "all"]
+        if non_all:
+            set_runner_quick_filter(page, non_all[0])
+            set_runner_quick_filter(page, "all")
+
+        search = page.locator("#runnerSearchInput").first
+        search.fill(runner_code)
+        wait_raf_frames(page, 2)
+        expect(page.locator(f'.runner-insp-card[data-runner-card="{runner_code}"]')).to_be_visible()
+        search.fill("")
+        assert_zero_text_over_image(page, ".runner-insp-card[data-runner-card]")
+
+
+def test_t3_p29_hangar_search_brand_filter_plus_vao_xuong_deep_link_and_back_hangar(
+    page: Page, base_url: str
+) -> None:
+    open_hangar_catalog(page, base_url)
+    page.locator("#hangarSearchInput").first.fill("RX-78")
+    bandai = page.locator(
+        '#hangarBrandFilters [data-brand-filter="Bandai"], #hangarBrandFilters [data-brand-filter="bandai"]'
+    ).first
+    if bandai.count() > 0:
+        bandai.click()
+
+    enter_kit_from_hangar(page, KIT2_ID)
+    assert f"/kit/{KIT2_ID}" in page.url
+    chk = page.locator("#chkStepCompleted")
+    chk.scroll_into_view_if_needed()
+    if not chk.is_checked():
+        chk.click()
+
+    page.locator("#btnBackHangar").first.click()
+    wait_hangar_ready(page)
+    page.locator("#hangarSearchInput").first.fill("")
+    all_brand = page.locator('#hangarBrandFilters [data-brand-filter="all"]').first
+    if all_brand.count() > 0:
+        all_brand.click()
+
+    card_txt = page.locator(f'.hangar-kit-card[data-kit-id="{KIT2_ID}"]').first.text_content() or ""
+    assert re.search(r"(1\s*/\s*24|4\s*%)", card_txt), (
+        f"Expected RX-78 Hangar progress bar to reflect 1 / 24 after returning, got {card_txt!r}"
+    )
     assert get_page_errors(page) == []

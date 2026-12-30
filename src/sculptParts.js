@@ -79,18 +79,67 @@ export const VERIFIED_RUNNER_HEX = Object.fromEntries(
 );
 
 const MAT_CACHE = new Map();
+const RX93_RUNNER_SIGNATURE_KEYS = Object.keys(VERIFIED_RUNNER_OVERRIDES);
 
-function resolveRunnerMeta(runnerCode, runnersMeta) {
-  const ov = VERIFIED_RUNNER_OVERRIDES[runnerCode];
-  if (ov) return ov;
-  return (runnersMeta && runnersMeta[runnerCode]) || { color: '#dce3ec', mat: 'armor' };
+function isLegacyRx93RunnersMap(runnersMeta) {
+  if (!runnersMeta || typeof runnersMeta !== 'object') return true;
+  const keys = Object.keys(runnersMeta);
+  if (keys.length !== RX93_RUNNER_SIGNATURE_KEYS.length) return false;
+  for (let i = 0; i < RX93_RUNNER_SIGNATURE_KEYS.length; i++) {
+    if (!(RX93_RUNNER_SIGNATURE_KEYS[i] in runnersMeta)) return false;
+  }
+  return true;
 }
 
-export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, customMatType = null) {
-  const meta = resolveRunnerMeta(runnerCode, runnersMeta);
-  const hex = customHex || meta.color;
-  const matType = customMatType || meta.mat;
-  const key = `${runnerCode}_${hex}_${matType}`;
+export function shouldUseLegacyRx93Overrides(kitOrRunners = null, opts = null) {
+  if (opts && typeof opts.useLegacyRx93Overrides === 'boolean') {
+    return opts.useLegacyRx93Overrides;
+  }
+  if (opts && typeof opts.useRx93Overrides === 'boolean') {
+    return opts.useRx93Overrides;
+  }
+  const kit = (opts && opts.kitData)
+    || (kitOrRunners && typeof kitOrRunners === 'object'
+        && ('runners' in kitOrRunners || 'id' in kitOrRunners || 'modelType' in kitOrRunners)
+      ? kitOrRunners
+      : null);
+  if (kit) {
+    if (typeof kit.id === 'string' && kit.id.length > 0) {
+      return kit.id === 'rx93-nu-verka';
+    }
+    if (typeof kit.modelType === 'string' && kit.modelType.length > 0) {
+      return kit.modelType === 'procedural-rx93';
+    }
+    return isLegacyRx93RunnersMap(kit.runners);
+  }
+  return isLegacyRx93RunnersMap(kitOrRunners);
+}
+
+export function resolveRunnerMeta(runnerCode, runnersMeta, opts = null) {
+  const useRx93 = shouldUseLegacyRx93Overrides(
+    opts && opts.kitData ? opts.kitData : runnersMeta,
+    opts
+  );
+  if (useRx93) {
+    const ov = VERIFIED_RUNNER_OVERRIDES[runnerCode];
+    if (ov) return ov;
+  }
+  if (runnersMeta && runnersMeta[runnerCode]) {
+    const entry = runnersMeta[runnerCode];
+    return {
+      color: entry.color || '#dce3ec',
+      mat: entry.mat || 'armor'
+    };
+  }
+  return { color: '#dce3ec', mat: 'armor' };
+}
+
+export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, customMatType = null, opts = null) {
+  const meta = resolveRunnerMeta(runnerCode, runnersMeta, opts);
+  const hex = customHex || meta.color || '#dce3ec';
+  const hexLower = String(hex).toLowerCase();
+  const matType = customMatType || meta.mat || 'armor';
+  const key = `${runnerCode}_${hexLower}_${matType}`;
   if (MAT_CACHE.has(key)) return MAT_CACHE.get(key);
 
   let mat;
@@ -103,7 +152,7 @@ export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, cus
       envMapIntensity: 1.25
     });
   } else if (matType === 'gold') {
-    // Satin-metallic Burnt Tangerine Orange-Gold
+    // Satin-metallic accent gold / tangerine-gold
     mat = new THREE.MeshPhysicalMaterial({
       color: hex,
       metalness: 0.36,
@@ -120,7 +169,7 @@ export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, cus
       envMapIntensity: 0.90
     });
   } else if (matType === 'navy') {
-    // Matte-satin Stealth Charcoal-Obsidian
+    // Matte-satin dark carapace / navy armor
     mat = new THREE.MeshPhysicalMaterial({
       color: hex,
       metalness: 0.16,
@@ -130,9 +179,11 @@ export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, cus
       envMapIntensity: 0.70
     });
   } else if (matType === 'clear_green') {
+    const cHex = hex || '#10b981';
+    const eHex = (!hex || hexLower === '#10b981') ? '#059669' : cHex;
     mat = new THREE.MeshPhysicalMaterial({
-      color: '#10b981',
-      emissive: '#059669',
+      color: cHex,
+      emissive: eHex,
       emissiveIntensity: 0.95,
       roughness: 0.10,
       transparent: true,
@@ -141,9 +192,11 @@ export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, cus
       envMapIntensity: 1.1
     });
   } else if (matType === 'clear_pink') {
+    const cHex = hex || '#fb7185';
+    const eHex = (!hex || hexLower === '#fb7185') ? '#f43f5e' : cHex;
     mat = new THREE.MeshPhysicalMaterial({
-      color: '#fb7185',
-      emissive: '#f43f5e',
+      color: cHex,
+      emissive: eHex,
       emissiveIntensity: 0.95,
       roughness: 0.10,
       transparent: true,
@@ -152,16 +205,20 @@ export function getRunnerMaterial(runnerCode, runnersMeta, customHex = null, cus
       envMapIntensity: 1.1
     });
   } else if (matType === 'clear_cyan') {
+    const cHex = hex || '#bae6fd';
+    const isDefaultRx93Clear = !hex || hexLower === '#bae6fd';
     mat = new THREE.MeshPhysicalMaterial({
-      color: '#bae6fd',
+      color: cHex,
+      emissive: isDefaultRx93Clear ? '#000000' : cHex,
+      emissiveIntensity: isDefaultRx93Clear ? 0 : 0.35,
       roughness: 0.08,
       transparent: true,
-      opacity: 0.46,
+      opacity: isDefaultRx93Clear ? 0.46 : 0.78,
       clearcoat: 1.0,
       envMapIntensity: 1.1
     });
   } else {
-    // Satin Pearl White / Cool Resin Light-Gray GK Armor
+    // Satin Pearl White / Multi-Tone Painted Armor
     mat = new THREE.MeshPhysicalMaterial({
       color: hex,
       metalness: 0.05,
@@ -248,6 +305,58 @@ LINE_GHOST_VERIFIED.userData = { isShared: true };
 const LINE_GHOST_CAD = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.08, depthWrite: false });
 LINE_GHOST_CAD.userData = { isShared: true };
 
+/**
+ * Harmonizes 48-degree hard-surface panel edge lines for Titanium Matte Light vs Graphite Dark.
+ * Keeps `LINE_CAD_CHARCOAL.opacity === 0.24` locked across both themes for M2 compatibility.
+ */
+export function setEdgeLineTheme(theme = 'light') {
+  const resolved = theme === 'dark' ? 'dark' : 'light';
+  if (resolved === 'light') {
+    LINE_DARK.color.setHex(0x14171c);
+    LINE_DARK.opacity = 0.22;
+    LINE_LIGHT.color.setHex(0x64748b);
+    LINE_LIGHT.opacity = 0.16;
+    LINE_CAD_CHARCOAL.color.setHex(0x1e2430);
+    LINE_CAD_CHARCOAL.opacity = 0.24;
+    LINE_GHOST_VERIFIED.color.setHex(0x475569);
+    LINE_GHOST_VERIFIED.opacity = 0.10;
+    LINE_GHOST_CAD.color.setHex(0x334155);
+    LINE_GHOST_CAD.opacity = 0.11;
+  } else {
+    LINE_DARK.color.setHex(0x1e2430);
+    LINE_DARK.opacity = 0.14;
+    LINE_LIGHT.color.setHex(0x94a3b8);
+    LINE_LIGHT.opacity = 0.12;
+    LINE_CAD_CHARCOAL.color.setHex(0x1e2430);
+    LINE_CAD_CHARCOAL.opacity = 0.24;
+    LINE_GHOST_VERIFIED.color.setHex(0x94a3b8);
+    LINE_GHOST_VERIFIED.opacity = 0.06;
+    LINE_GHOST_CAD.color.setHex(0x475569);
+    LINE_GHOST_CAD.opacity = 0.08;
+  }
+  LINE_DARK.needsUpdate = true;
+  LINE_LIGHT.needsUpdate = true;
+  LINE_CAD_CHARCOAL.needsUpdate = true;
+  LINE_GHOST_VERIFIED.needsUpdate = true;
+  LINE_GHOST_CAD.needsUpdate = true;
+  return resolved;
+}
+
+export function getEdgeLineThemeState() {
+  return {
+    darkColor: LINE_DARK.color.getHex(),
+    darkOpacity: LINE_DARK.opacity,
+    lightColor: LINE_LIGHT.color.getHex(),
+    lightOpacity: LINE_LIGHT.opacity,
+    cadColor: LINE_CAD_CHARCOAL.color.getHex(),
+    cadOpacity: LINE_CAD_CHARCOAL.opacity,
+    ghostVerifiedColor: LINE_GHOST_VERIFIED.color.getHex(),
+    ghostVerifiedOpacity: LINE_GHOST_VERIFIED.opacity,
+    ghostCadColor: LINE_GHOST_CAD.color.getHex(),
+    ghostCadOpacity: LINE_GHOST_CAD.opacity
+  };
+}
+
 function getGhostXrayMaterial(baseMat) {
   let ghostMat = GHOST_XRAY_MAT_CACHE.get(baseMat);
   if (!ghostMat) {
@@ -255,7 +364,8 @@ function getGhostXrayMaterial(baseMat) {
     ghostMat.transparent = true;
     ghostMat.opacity = 0.16;
     ghostMat.depthWrite = false;
-    ghostMat.userData = { ...(baseMat.userData || {}), isGhostXray: true, isShared: true };
+    const baseIsShared = Boolean(baseMat && baseMat.userData && baseMat.userData.isShared);
+    ghostMat.userData = { ...(baseMat.userData || {}), isGhostXray: true, isShared: baseIsShared };
     GHOST_XRAY_MAT_CACHE.set(baseMat, ghostMat);
   }
   return ghostMat;
@@ -380,7 +490,7 @@ function drawAmuroCrest(ctx, cx, cy, r, color = '#D93829') {
 }
 
 function makeDecalTexture(kind, label = '') {
-  if (typeof document === 'undefined') return null;
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
   const key = `${kind}_${label}`;
   if (DECAL_TEX_CACHE.has(key)) return DECAL_TEX_CACHE.get(key);
 
@@ -399,7 +509,7 @@ function makeDecalTexture(kind, label = '') {
     canvas.height = 320;
   }
 
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas && typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
   if (!ctx) return null;
   const w = canvas.width;
   const h = canvas.height;
@@ -1130,7 +1240,7 @@ export const COMBINE_ANIMATIONS = {
   }
 };
 
-function decorateMesh(mesh, matType) {
+export function decorateMesh(mesh, matType) {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   mesh.userData._verifiedMat = mesh.material;
@@ -1158,7 +1268,7 @@ function decorateMesh(mesh, matType) {
  * - Applies subtle 3D aerodynamic front-to-back taper & gentle convex doming so every armor plate
  *   catches silky studio light like injection-molded Bandai / Fortune Meow resin GK parts!
  */
-function extrudePoly(pts, depth, bevel = 0.018, opts = {}) {
+export function extrudePoly(pts, depth, bevel = 0.018, opts = {}) {
   const hasExplicitCurves = pts.some((p) => p.length === 4);
   const shape = new THREE.Shape();
 
@@ -1250,7 +1360,7 @@ function extrudePoly(pts, depth, bevel = 0.018, opts = {}) {
 }
 
 // Multi-station 3D lofted shell builder for organically curved Gundam head, cheeks & compound armor plates
-function loftClosedSections(sections) {
+export function loftClosedSections(sections) {
   const rings = sections.length;
   const segs = sections[0].length;
   const positions = [];
@@ -1320,7 +1430,7 @@ function loftClosedSections(sections) {
 }
 
 // Lathe revolved rocket vernier bell / nozzle / warhead / barrel / hilt
-function latheCurve(pts2d, segs = 32) {
+export function latheCurve(pts2d, segs = 32) {
   const v2 = pts2d.map(([r, y]) => new THREE.Vector2(Math.max(0.001, r), y));
   const geo = new THREE.LatheGeometry(v2, segs);
   geo.computeVertexNormals();
@@ -1328,7 +1438,7 @@ function latheCurve(pts2d, segs = 32) {
 }
 
 // Add realistic 3mm Gunpla male peg so exploded parts look like authentic snap-fit plastic pieces
-function addSnapPeg(parent, mat, dirVec, len = 0.13, rad = 0.036, offset = [0, 0, 0]) {
+export function addSnapPeg(parent, mat, dirVec, len = 0.13, rad = 0.036, offset = [0, 0, 0]) {
   const pegGeo = new THREE.CylinderGeometry(rad * 0.92, rad, len, 14);
   const peg = new THREE.Mesh(pegGeo, mat);
   peg.userData._verifiedMat = mat;
@@ -1340,7 +1450,7 @@ function addSnapPeg(parent, mat, dirVec, len = 0.13, rad = 0.036, offset = [0, 0
 }
 
 // Helper to wrap inner pose rotations cleanly (unaffected when client.js resets p.group.rotation!)
-function makePoseWrap(parent, rx = 0, ry = 0, rz = 0) {
+export function makePoseWrap(parent, rx = 0, ry = 0, rz = 0) {
   const wrap = new THREE.Group();
   wrap.rotation.set(rx, ry, rz);
   parent.add(wrap);
@@ -1348,11 +1458,11 @@ function makePoseWrap(parent, rx = 0, ry = 0, rz = 0) {
 }
 
 // Helper to register an articulated/sculpted part unit mapped to a manual step, section, and seqOrder (1..4)
-function makePartUnit(partsRegistry, secId, step, seqOrder, runner, labelTag, pos, explodeVec, runnersMeta, buildFn, customHex = null, customMatType = null) {
+export function makePartUnit(partsRegistry, secId, step, seqOrder, runner, labelTag, pos, explodeVec, runnersMeta, buildFn, customHex = null, customMatType = null, opts = null) {
   const group = new THREE.Group();
   group.position.set(pos[0], pos[1], pos[2]);
-  const mat = getRunnerMaterial(runner, runnersMeta, customHex, customMatType);
-  const meta = resolveRunnerMeta(runner, runnersMeta);
+  const mat = getRunnerMaterial(runner, runnersMeta, customHex, customMatType, opts);
+  const meta = resolveRunnerMeta(runner, runnersMeta, opts);
   const matType = customMatType || meta.mat || 'armor';
   buildFn(group, mat, (geo, subMat = mat, subType = matType) => {
     const m = new THREE.Mesh(geo, subMat);
@@ -1375,7 +1485,7 @@ function makePartUnit(partsRegistry, secId, step, seqOrder, runner, labelTag, po
 }
 
 // Reusable Vernier Rocket Nozzle Bell (LatheGeometry parabolic contour + inner cone)
-function buildVernierBellMesh(group, outerMat, innerMat, mk, scale = 1.0) {
+export function buildVernierBellMesh(group, outerMat, innerMat, mk, scale = 1.0) {
   const bellGeo = latheCurve([
     [0.06 * scale,  0.20 * scale],
     [0.10 * scale,  0.16 * scale],
@@ -3572,48 +3682,132 @@ export function disposeTransientGroup(group) {
   }
 }
 
+/**
+ * Leak-free kit-switching disposer for `gundamRoot`:
+ * - Collects all non-shared geometries, non-shared materials on `obj.material`, `obj.userData._verifiedMat`,
+ *   and `obj.userData._verifiedLineMat`, plus non-shared textures across all 11 standard texture slots.
+ * - Cleans up any per-model `GHOST_XRAY_MAT_CACHE` entry keyed by a non-shared `baseMat` (e.g., RX-93 `domeMat`).
+ * - NEVER disposes any `isShared: true` geometry, material, or texture!
+ */
+export function disposeModelRoot(gundamRoot) {
+  if (!gundamRoot || typeof gundamRoot.traverse !== 'function') {
+    return { geometries: 0, materials: 0, textures: 0 };
+  }
+
+  const geosToDispose = new Set();
+  const matsToDispose = new Set();
+  const texsToDispose = new Set();
+
+  const collectNonSharedMat = (mat) => {
+    if (!mat || mat.userData?.isShared) return;
+    if (typeof mat.dispose === 'function') matsToDispose.add(mat);
+    for (const slot of TRANSIENT_TEX_SLOTS) {
+      const tex = mat[slot];
+      if (tex && tex.isTexture && !tex.userData?.isShared && typeof tex.dispose === 'function') {
+        texsToDispose.add(tex);
+      }
+    }
+    const ghostClone = GHOST_XRAY_MAT_CACHE.get(mat);
+    if (ghostClone) {
+      GHOST_XRAY_MAT_CACHE.delete(mat);
+      if (typeof ghostClone.dispose === 'function') matsToDispose.add(ghostClone);
+    }
+  };
+
+  gundamRoot.traverse((obj) => {
+    if (obj === gundamRoot) return;
+    const geo = obj.geometry;
+    if (geo && !geo.userData?.isShared && typeof geo.dispose === 'function') {
+      geosToDispose.add(geo);
+    }
+    if (obj.material) {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) collectNonSharedMat(m);
+    }
+    if (obj.userData) {
+      const vm = obj.userData._verifiedMat;
+      if (vm) {
+        const vMats = Array.isArray(vm) ? vm : [vm];
+        for (const m of vMats) collectNonSharedMat(m);
+      }
+      if (obj.userData._verifiedLineMat) {
+        collectNonSharedMat(obj.userData._verifiedLineMat);
+      }
+    }
+  });
+
+  for (const tex of texsToDispose) tex.dispose();
+  for (const mat of matsToDispose) mat.dispose();
+  for (const geo of geosToDispose) geo.dispose();
+
+  while (gundamRoot.children && gundamRoot.children.length > 0) {
+    gundamRoot.remove(gundamRoot.children[0]);
+  }
+  if (gundamRoot.userData) {
+    delete gundamRoot.userData.colorMode;
+    delete gundamRoot.userData.xrayMode;
+    delete gundamRoot.userData.decalMode;
+    delete gundamRoot.userData.decalInMasterPass;
+    delete gundamRoot.userData.activeDecalZoneId;
+    delete gundamRoot.userData.kitId;
+  }
+
+  return {
+    geometries: geosToDispose.size,
+    materials: matsToDispose.size,
+    textures: texsToDispose.size
+  };
+}
+
 // ============================================================================
 // HIGH-CONTRAST 3D RUNNER CODE SIGN TEXTURE (SAFE IN BROWSER & NODE.JS!)
 // ============================================================================
 const SIGN_TEX_CACHE = new Map();
 const SIGN_MAT_CACHE = new Map();
 
-function makeRunnerSignTexture(runnerCode, hexColor, partTags = []) {
-  if (typeof document === 'undefined') return null;
+function makeRunnerSignTexture(runnerCode, hexColor, partTags = [], theme = 'light') {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+  const resolvedTheme = theme === 'dark' ? 'dark' : 'light';
+  const hexNorm = String(hexColor || '#cbd5e1').toLowerCase();
   const subText = partTags.length ? partTags.slice(0, 3).join(' ') : 'RUNNER';
-  const key = `${runnerCode}_${hexColor}_${subText}`;
+  const key = `${resolvedTheme}_${runnerCode}_${hexNorm}_${subText}`;
   if (SIGN_TEX_CACHE.has(key)) return SIGN_TEX_CACHE.get(key);
 
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 144;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas && typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
   if (!ctx) return null;
 
-  // Deep graphite CAD badge card matching Operate Studio surface
-  ctx.fillStyle = '#11141B';
+  const isDark = resolvedTheme === 'dark';
+
+  // Dual-theme industrial CAD badge card (Titanium Matte Light #FFFFFF vs Graphite Dark #161A22)
+  ctx.fillStyle = isDark ? '#161A22' : '#FFFFFF';
   ctx.fillRect(0, 0, 256, 144);
 
   // Colored runner swatch band along top edge
   ctx.fillStyle = hexColor || '#cbd5e1';
   ctx.fillRect(0, 0, 256, 18);
 
-  // Crisp subtle architectural border
-  ctx.strokeStyle = '#E8751A';
+  // Crisp Signal Vermilion (#E5482B) architectural border
+  ctx.strokeStyle = '#E5482B';
   ctx.lineWidth = 4;
   ctx.strokeRect(2, 2, 252, 140);
 
-  // Giant bold legible runner code (e.g. "A1", "G5", "C3")
-  ctx.fillStyle = '#F3F4F6';
-  ctx.font = '800 72px system-ui, -apple-system, Segoe UI, sans-serif';
+  // Dynamic font size so multi-kit codes (A, A1, SB-13, FA-CORE) never clip on 256px canvas
+  const codeStr = String(runnerCode || '');
+  const codeLen = codeStr.length;
+  const codeFontPx = codeLen <= 2 ? 72 : (codeLen <= 4 ? 56 : (codeLen <= 6 ? 44 : 36));
+  ctx.fillStyle = isDark ? '#EEF0F4' : '#14171C';
+  ctx.font = `800 ${codeFontPx}px system-ui, -apple-system, Segoe UI, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(runnerCode, 128, 72);
+  ctx.fillText(codeStr, 128, 72, 232);
 
-  // Clean amber subtitle showing part numbers
-  ctx.fillStyle = '#F28832';
+  // Signal Vermilion subtitle showing active part numbers
+  ctx.fillStyle = '#E5482B';
   ctx.font = '700 21px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(partTags.length ? `PART ${subText}` : `RUNNER ${runnerCode}`, 128, 122);
+  ctx.fillText(partTags.length ? `PART ${subText}` : `RUNNER ${codeStr}`, 128, 122, 236);
 
   const tex = new THREE.CanvasTexture(canvas);
   if ('colorSpace' in tex && THREE.SRGBColorSpace) {
@@ -3622,27 +3816,33 @@ function makeRunnerSignTexture(runnerCode, hexColor, partTags = []) {
   tex.anisotropy = 4;
   tex.needsUpdate = true;
   markShared(tex);
+  tex.userData.theme = resolvedTheme;
   SIGN_TEX_CACHE.set(key, tex);
   return tex;
 }
 
-function getRunnerSignMaterial(runnerCode, hexColor, partTags = []) {
+function getRunnerSignMaterial(runnerCode, hexColor, partTags = [], theme = 'light') {
+  const resolvedTheme = theme === 'dark' ? 'dark' : 'light';
+  const hexNorm = String(hexColor || '#cbd5e1').toLowerCase();
   const subText = partTags.length ? partTags.slice(0, 3).join(' ') : 'RUNNER';
-  const tex = makeRunnerSignTexture(runnerCode, hexColor, partTags);
-  const key = tex ? `tex_${runnerCode}_${hexColor}_${subText}` : `flat_${hexColor || '#e2e8f0'}`;
+  const tex = makeRunnerSignTexture(runnerCode, hexColor, partTags, resolvedTheme);
+  const key = tex
+    ? `tex_${resolvedTheme}_${runnerCode}_${hexNorm}_${subText}`
+    : `flat_${resolvedTheme}_${hexNorm || '#e2e8f0'}`;
   if (SIGN_MAT_CACHE.has(key)) return SIGN_MAT_CACHE.get(key);
   const mat = markShared(
     tex
       ? new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })
       : new THREE.MeshBasicMaterial({ color: hexColor || '#e2e8f0', side: THREE.DoubleSide })
   );
+  mat.userData.theme = resolvedTheme;
   SIGN_MAT_CACHE.set(key, mat);
   return mat;
 }
 
-function createRunnerSignMesh(runnerCode, hexColor, w, h, partTags = []) {
+function createRunnerSignMesh(runnerCode, hexColor, w, h, partTags = [], theme = 'light') {
   const geos = getSharedSprueGeos();
-  const signMat = getRunnerSignMaterial(runnerCode, hexColor, partTags);
+  const signMat = getRunnerSignMaterial(runnerCode, hexColor, partTags, theme);
   const sign = new THREE.Mesh(geos.plane, signMat);
   sign.scale.set(w, h, 1);
   sign.userData.skipColorMode = true;
@@ -3653,10 +3853,15 @@ function createRunnerSignMesh(runnerCode, hexColor, w, h, partTags = []) {
  * Builds realistic 3D Molded Cylindrical Plastic Runner Sprues + High-Contrast 3D Runner Sign Tags
  * + Beveled Sorting Trays for Wave Batch-Cut Steps
  */
-export function build3DRunnerWorkbench(workbenchRoot, waveInfo, KIT) {
+export function build3DRunnerWorkbench(workbenchRoot, waveInfo, KIT, opts = {}) {
   while (workbenchRoot.children.length) {
     workbenchRoot.remove(workbenchRoot.children[0]);
   }
+  const resolvedOpts = (opts && typeof opts === 'object') ? opts : {};
+  const theme = resolvedOpts.theme === 'dark' ? 'dark' : 'light';
+  const useLegacyRx93 = shouldUseLegacyRx93Overrides(KIT, resolvedOpts);
+  const runnerOpts = { ...resolvedOpts, kitData: KIT, useLegacyRx93Overrides: useLegacyRx93 };
+
   const R = KIT.runners;
   const runners = Object.keys(R).filter(r =>
     KIT.sections.some(sec => sec.wave === waveInfo.wave && sec.steps.some(st => st.parts.some(p => p[0] === r)))
@@ -3686,8 +3891,9 @@ export function build3DRunnerWorkbench(workbenchRoot, waveInfo, KIT) {
     const rx = (col - (cols - 1) * 0.5) * 1.68;
     const rz = -2.35 + row * 1.48;
     const isRetiring = waveInfo.retire.includes(r);
-    const mat = getRunnerMaterial(r, R);
-    const hex = VERIFIED_RUNNER_HEX[r] || (R[r] && R[r].color) || '#cbd5e1';
+    const rMeta = resolveRunnerMeta(r, R, runnerOpts);
+    const mat = getRunnerMaterial(r, R, null, null, runnerOpts);
+    const hex = rMeta.color || '#cbd5e1';
 
     const sprueGroup = new THREE.Group();
     sprueGroup.position.set(rx, 0.10, rz);
@@ -3714,7 +3920,7 @@ export function build3DRunnerWorkbench(workbenchRoot, waveInfo, KIT) {
     tagPlate.position.set(-fw + 0.24, 0.02, -fd + 0.14);
     sprueGroup.add(tagPlate);
 
-    const sign = createRunnerSignMesh(r, hex, 0.56, 0.32);
+    const sign = createRunnerSignMesh(r, hex, 0.56, 0.32, [], theme);
     sign.position.set(0, 0.26, -fd + 0.02);
     sign.rotation.x = -Math.PI / 4.2;
     sprueGroup.add(sign);
@@ -3731,7 +3937,7 @@ export function build3DRunnerWorkbench(workbenchRoot, waveInfo, KIT) {
     for (let p = 0; p < 4; p++) {
       const sx0 = rx + (p % 2 === 0 ? -0.28 : 0.28);
       const sz0 = rz + (p < 2 ? -0.24 : 0.24);
-      const pMesh = decorateMesh(new THREE.Mesh(shapes[p], mat), resolveRunnerMeta(r, R).mat);
+      const pMesh = decorateMesh(new THREE.Mesh(shapes[p], mat), rMeta.mat);
       pMesh.rotation.x = -Math.PI / 2;
       pMesh.position.set(sx0, 0.12, sz0);
       workbenchRoot.add(pMesh);
@@ -3756,40 +3962,47 @@ const BAY_NUM_TEX_CACHE = new Map();
 const BAY_TAG_MAT_CACHE = new Map();
 const SPRUE_PLASTIC_MAT_CACHE = new Map();
 let SILHOUETTE_GEOS = null;
-let SPRUE_STATIC_MATS = null;
+const SPRUE_STATIC_MATS_BY_THEME = {};
 
-function getSprueStaticMats() {
-  if (!SPRUE_STATIC_MATS) {
-    SPRUE_STATIC_MATS = {
+function getSprueStaticMats(theme = 'light') {
+  const resolvedTheme = theme === 'dark' ? 'dark' : 'light';
+  if (!SPRUE_STATIC_MATS_BY_THEME[resolvedTheme]) {
+    const isDark = resolvedTheme === 'dark';
+    SPRUE_STATIC_MATS_BY_THEME[resolvedTheme] = {
       cutRing: markShared(new THREE.MeshStandardMaterial({
-        color: 0xff7b29,
-        emissive: 0xff4500,
-        emissiveIntensity: 1.45,
+        color: 0xe5482b,
+        emissive: isDark ? 0xd9381e : 0xc22f18,
+        emissiveIntensity: isDark ? 1.35 : 1.15,
         roughness: 0.22,
         transparent: true,
         opacity: 0.96
       })),
       activeBayHighlight: markShared(new THREE.MeshBasicMaterial({
-        color: 0xf08224,
+        color: 0xe5482b,
         transparent: true,
-        opacity: 0.22,
+        opacity: isDark ? 0.22 : 0.16,
         side: THREE.DoubleSide
       })),
       activeBorder: markShared(new THREE.MeshBasicMaterial({
-        color: 0xff9436
+        color: 0xe5482b
       }))
     };
+    SPRUE_STATIC_MATS_BY_THEME[resolvedTheme].cutRing.userData.theme = resolvedTheme;
+    SPRUE_STATIC_MATS_BY_THEME[resolvedTheme].activeBayHighlight.userData.theme = resolvedTheme;
+    SPRUE_STATIC_MATS_BY_THEME[resolvedTheme].activeBorder.userData.theme = resolvedTheme;
   }
-  SPRUE_STATIC_MATS.cutRing.opacity = 0.96;
-  SPRUE_STATIC_MATS.activeBayHighlight.opacity = 0.22;
-  return SPRUE_STATIC_MATS;
+  const mats = SPRUE_STATIC_MATS_BY_THEME[resolvedTheme];
+  mats.cutRing.opacity = 0.96;
+  mats.activeBayHighlight.opacity = resolvedTheme === 'dark' ? 0.22 : 0.16;
+  return mats;
 }
 
-function getSpruePlasticMaterial(runnerCode, runnersMeta) {
-  const meta = resolveRunnerMeta(runnerCode, runnersMeta);
-  const key = `${runnerCode}_${meta.color}_${meta.mat}`;
+function getSpruePlasticMaterial(runnerCode, runnersMeta, opts = null) {
+  const meta = resolveRunnerMeta(runnerCode, runnersMeta, opts);
+  const hexNorm = String(meta.color || '#dce3ec').toLowerCase();
+  const key = `${runnerCode}_${hexNorm}_${meta.mat}`;
   if (SPRUE_PLASTIC_MAT_CACHE.has(key)) return SPRUE_PLASTIC_MAT_CACHE.get(key);
-  const baseMat = getRunnerMaterial(runnerCode, runnersMeta);
+  const baseMat = getRunnerMaterial(runnerCode, runnersMeta, null, null, opts);
   const sprueMat = markShared(baseMat.clone());
   SPRUE_PLASTIC_MAT_CACHE.set(key, sprueMat);
   return sprueMat;
@@ -3822,56 +4035,67 @@ function getRunnerPartCatalog(KIT) {
   return sorted;
 }
 
-function getGhostRunnerMaterial(runnerCode, hexColor) {
-  const key = `${runnerCode}_${hexColor}`;
+function getGhostRunnerMaterial(runnerCode, hexColor, theme = 'light') {
+  const resolvedTheme = theme === 'dark' ? 'dark' : 'light';
+  const hexNorm = String(hexColor || '#cbd5e1').toLowerCase();
+  const key = `${resolvedTheme}_${runnerCode}_${hexNorm}`;
   if (GHOST_MAT_CACHE.has(key)) return GHOST_MAT_CACHE.get(key);
   const c = new THREE.Color(hexColor || '#cbd5e1');
-  // Subtle muted plastic tone so full runner looks solid & authentic while active parts pop out!
-  c.lerp(new THREE.Color('#2a3242'), 0.34);
+  if (resolvedTheme === 'dark') {
+    c.lerp(new THREE.Color('#2a3242'), 0.34);
+  } else {
+    c.lerp(new THREE.Color('#64748b'), 0.22);
+  }
   const mat = markShared(new THREE.MeshStandardMaterial({
     color: c,
     roughness: 0.56,
     metalness: 0.14,
     transparent: true,
-    opacity: 0.52
+    opacity: resolvedTheme === 'dark' ? 0.52 : 0.56
   }));
+  mat.userData.theme = resolvedTheme;
   GHOST_MAT_CACHE.set(key, mat);
   return mat;
 }
 
-function getBayNumTexture(numStr) {
-  if (typeof document === 'undefined') return null;
-  const key = String(numStr);
+function getBayNumTexture(numStr, theme = 'light') {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+  const resolvedTheme = theme === 'dark' ? 'dark' : 'light';
+  const rawNum = String(numStr);
+  const key = `${resolvedTheme}_${rawNum}`;
   if (BAY_NUM_TEX_CACHE.has(key)) return BAY_NUM_TEX_CACHE.get(key);
   const canvas = document.createElement('canvas');
   canvas.width = 96;
   canvas.height = 64;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas && typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
   if (!ctx) return null;
-  ctx.fillStyle = '#E8751A';
+  ctx.fillStyle = '#E5482B';
   ctx.fillRect(0, 0, 96, 64);
-  ctx.strokeStyle = '#FFF7ED';
+  ctx.strokeStyle = resolvedTheme === 'dark' ? '#161A22' : '#FFFFFF';
   ctx.lineWidth = 4;
   ctx.strokeRect(2, 2, 92, 60);
-  ctx.fillStyle = '#0B0D11';
+  ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 38px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(key, 48, 34);
+  ctx.fillText(rawNum, 48, 34, 84);
   const tex = new THREE.CanvasTexture(canvas);
   if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   markShared(tex);
+  tex.userData.theme = resolvedTheme;
   BAY_NUM_TEX_CACHE.set(key, tex);
   return tex;
 }
 
-function getBayTagMaterial(numStr) {
-  const tex = getBayNumTexture(numStr);
+function getBayTagMaterial(numStr, theme = 'light') {
+  const resolvedTheme = theme === 'dark' ? 'dark' : 'light';
+  const tex = getBayNumTexture(numStr, resolvedTheme);
   if (!tex) return null;
-  const key = String(numStr);
+  const key = `${resolvedTheme}_${String(numStr)}`;
   if (BAY_TAG_MAT_CACHE.has(key)) return BAY_TAG_MAT_CACHE.get(key);
   const mat = markShared(new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+  mat.userData.theme = resolvedTheme;
   BAY_TAG_MAT_CACHE.set(key, mat);
   return mat;
 }
@@ -3894,7 +4118,7 @@ function getMoldedSilhouetteGeos() {
 }
 
 // Static RX-93 subassembly bounding envelopes (post-F6 floor seating) for obstacle-free Hangar Side-Rack framing
-const GUNDAM_SIDE_RACK_OBSTACLES = [
+export const GUNDAM_SIDE_RACK_OBSTACLES = [
   new THREE.Box3(new THREE.Vector3(-1.70, 0.00, -1.95), new THREE.Vector3(1.70, 10.75, 1.15)),  // Core Head+Torso+Legs+Backpack+Bazooka+Saber
   new THREE.Box3(new THREE.Vector3(-2.95, 4.50, -0.60), new THREE.Vector3(2.95, 8.30, 0.65)),   // Shoulders & Arms
   new THREE.Box3(new THREE.Vector3(-2.25, 4.30, -0.35), new THREE.Vector3(-1.65, 5.50, 2.85)),  // Beam Rifle (-X)
@@ -3927,10 +4151,10 @@ function getFullCinemaFallbackPreset(secId) {
 
 /**
  * Builds AUTHENTIC FULL-SHEET 3D INJECTION-MOLDED RUNNER TREES behind/beside the active assembly:
- * - Zero-leak pooled unit geometries (`SHARED_SPRUE_GEOS`) & cached materials/textures
+ * - Zero-leak pooled unit geometries (`SHARED_SPRUE_GEOS`) & theme-keyed cached materials/textures
  * - Automatically disposes any non-shared transient resources on `stepSprueRoot` at entry
- * - Supports `opts = { isFullCinema, activeCamPos, activeTarget }` Hangar Side-Rack Framing
- *   so Full Cinema & rear sections (6, 7, 9) never clip through RX-93 torso or mirror runner labels
+ * - Supports `opts = { isFullCinema, activeCamPos, activeTarget, sectionCenters, obstacles, minTorsoRadius, theme, useLegacyRx93Overrides, useRx93Overrides }`
+ *   so ALL multi-brand kits & both Light/Dark themes frame cleanly with 0 torso/part collisions.
  */
 export function buildStepSprueFrame(stepSprueRoot, stepParts, KIT, alreadyCutKeys = new Set(), opts = {}) {
   if (stepSprueRoot) {
@@ -3945,10 +4169,15 @@ export function buildStepSprueFrame(stepSprueRoot, stepParts, KIT, alreadyCutKey
     return { frameGroup, runnerFrames, cutRings };
   }
 
+  const resolvedOpts = (opts && typeof opts === 'object') ? opts : {};
+  const theme = resolvedOpts.theme === 'dark' ? 'dark' : 'light';
+  const useLegacyRx93 = shouldUseLegacyRx93Overrides(KIT, resolvedOpts);
+  const runnerOpts = { ...resolvedOpts, kitData: KIT, useLegacyRx93Overrides: useLegacyRx93 };
+
   const catalog = getRunnerPartCatalog(KIT);
   const silGeos = getMoldedSilhouetteGeos();
   const sharedGeos = getSharedSprueGeos();
-  const staticMats = getSprueStaticMats();
+  const staticMats = getSprueStaticMats(theme);
 
   // Group step parts by runner code preserving manual encounter order
   const grouped = new Map();
@@ -3966,21 +4195,25 @@ export function buildStepSprueFrame(stepSprueRoot, stepParts, KIT, alreadyCutKey
   center.divideScalar(stepParts.length);
 
   const secId = stepParts[0].secId || 1;
-  const preset = SECTION_WORKBENCH_CENTERS[secId] || SECTION_WORKBENCH_CENTERS[12];
+  const centersMap = resolvedOpts.sectionCenters || (KIT && KIT.workbenchCenters) || SECTION_WORKBENCH_CENTERS;
+  const fallbackCenterEntry = centersMap.full || centersMap[12] || Object.values(centersMap).at(-1) || SECTION_WORKBENCH_CENTERS[12];
+  const preset = centersMap[secId] || centersMap[String(secId)] || fallbackCenterEntry;
   const worldUp = new THREE.Vector3(0, 1, 0);
-  const useSideRack = Boolean(opts && (opts.isFullCinema || opts.activeCamPos));
+  const useSideRack = Boolean(resolvedOpts.isFullCinema || resolvedOpts.activeCamPos);
 
   let refCam;
   let refTarget;
   if (useSideRack) {
-    const fb = opts && opts.isFullCinema ? getFullCinemaFallbackPreset(secId) : preset;
-    refCam = toSprueVec3(opts && opts.activeCamPos, new THREE.Vector3(...fb.camPos));
-    refTarget = toSprueVec3(opts && opts.activeTarget, new THREE.Vector3(...fb.target));
+    const useRx93CinemaFallback = useLegacyRx93 && !resolvedOpts.sectionCenters && resolvedOpts.isFullCinema;
+    const fb = useRx93CinemaFallback ? getFullCinemaFallbackPreset(secId) : preset;
+    refCam = toSprueVec3(resolvedOpts.activeCamPos, new THREE.Vector3(...fb.camPos));
+    refTarget = toSprueVec3(resolvedOpts.activeTarget, new THREE.Vector3(...fb.target));
   } else {
-    refCam = secId === 1 && stepParts[0].step === '1-1'
+    const isRx93Step11 = useLegacyRx93 && !resolvedOpts.sectionCenters && secId === 1 && stepParts[0].step === '1-1';
+    refCam = isRx93Step11
       ? new THREE.Vector3(1.25, 8.74, 2.05)
       : new THREE.Vector3(...preset.camPos);
-    refTarget = secId === 1 && stepParts[0].step === '1-1'
+    refTarget = isRx93Step11
       ? new THREE.Vector3(0, 8.32, 0.08)
       : new THREE.Vector3(...preset.target);
   }
@@ -4019,7 +4252,8 @@ export function buildStepSprueFrame(stepSprueRoot, stepParts, KIT, alreadyCutKey
       }
       displayNums = displayNums.filter((n) => keep.has(n)).slice(0, maxBays);
     }
-    while (displayNums.length < 9) {
+    const minBays = Math.min(maxBays, Math.max(9, rParts.length));
+    while (displayNums.length < minBays) {
       displayNums.push(`_${displayNums.length + 1}`);
     }
 
@@ -4121,10 +4355,18 @@ export function buildStepSprueFrame(stepSprueRoot, stepParts, KIT, alreadyCutKey
     ).addScaledVector(viewHoriz, -backShift * 0.65);
     baseAnchor.y = desiredY;
 
-    // Deterministic collision-free lateral search outside RX-93 torso cylinder & all 8 subassembly envelopes
+    const obstacles = Array.isArray(resolvedOpts.obstacles)
+      ? resolvedOpts.obstacles
+      : (useLegacyRx93 ? GUNDAM_SIDE_RACK_OBSTACLES : []);
+    const minTorsoRadius = Number.isFinite(resolvedOpts.minTorsoRadius)
+      ? resolvedOpts.minTorsoRadius
+      : (useLegacyRx93 ? 2.45 : 1.85);
+
+    // Deterministic collision-free lateral search outside torso cylinder & all active kit subassembly envelopes
     const sidePref = rightVec.z >= 0 ? 1 : -1;
     const sides = [sidePref, -sidePref];
-    const startDist = 2.50 + totalRackW * 0.5;
+    const startDist = (minTorsoRadius + 0.05) + totalRackW * 0.5;
+    const maxSearchDist = Math.max(9.2, startDist + 6.8);
     const rotMat = new THREE.Matrix4();
     const cornerVec = new THREE.Vector3();
     const specBox = new THREE.Box3();
@@ -4156,10 +4398,10 @@ export function buildStepSprueFrame(stepSprueRoot, stepParts, KIT, alreadyCutKey
         if (specBox.min.y < 0.20) return false;
         const clampedX = THREE.MathUtils.clamp(0, specBox.min.x, specBox.max.x);
         const clampedZ = THREE.MathUtils.clamp(0, specBox.min.z, specBox.max.z);
-        if (Math.hypot(clampedX, clampedZ) < 2.45) return false;
+        if (Math.hypot(clampedX, clampedZ) < minTorsoRadius) return false;
 
-        for (let obIdx = 0; obIdx < GUNDAM_SIDE_RACK_OBSTACLES.length; obIdx++) {
-          if (specBox.intersectsBox(GUNDAM_SIDE_RACK_OBSTACLES[obIdx])) return false;
+        for (let obIdx = 0; obIdx < obstacles.length; obIdx++) {
+          if (specBox.intersectsBox(obstacles[obIdx])) return false;
         }
       }
       return true;
@@ -4167,7 +4409,7 @@ export function buildStepSprueFrame(stepSprueRoot, stepParts, KIT, alreadyCutKey
 
     let chosenOrigin = null;
     for (const yLift of [0, 1.15, 2.30]) {
-      for (let dist = startDist; dist <= 9.2; dist += 0.22) {
+      for (let dist = startDist; dist <= maxSearchDist; dist += 0.22) {
         for (const sideSign of sides) {
           const cand = baseAnchor.clone().addScaledVector(rightVec, sideSign * dist);
           cand.y = Math.max(minCenterY, baseAnchor.y + yLift);
@@ -4225,9 +4467,10 @@ export function buildStepSprueFrame(stepSprueRoot, stepParts, KIT, alreadyCutKey
       rGroup.position.copy(rPos);
     }
 
-    const sprueMat = getSpruePlasticMaterial(runnerCode, KIT.runners);
-    const hex = VERIFIED_RUNNER_HEX[runnerCode] || (KIT.runners && KIT.runners[runnerCode] && KIT.runners[runnerCode].color) || '#cbd5e1';
-    const ghostMat = getGhostRunnerMaterial(runnerCode, hex);
+    const runnerMeta = resolveRunnerMeta(runnerCode, KIT && KIT.runners, runnerOpts);
+    const hex = runnerMeta.color || '#cbd5e1';
+    const sprueMat = getSpruePlasticMaterial(runnerCode, KIT && KIT.runners, runnerOpts);
+    const ghostMat = getGhostRunnerMaterial(runnerCode, hex, theme);
     const runnerHash = runnerCode.split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7);
 
     // 1. Thick Outer Molded Plastic Perimeter Frame + Corner Elbows (using pooled unit geometries!)
@@ -4280,7 +4523,7 @@ export function buildStepSprueFrame(stepSprueRoot, stepParts, KIT, alreadyCutKey
     backingPlate.userData.skipColorMode = true;
     rGroup.add(backingPlate);
 
-    const signMesh = createRunnerSignMesh(runnerCode, hex, signW, signH, activeNums);
+    const signMesh = createRunnerSignMesh(runnerCode, hex, signW, signH, activeNums, theme);
     signMesh.position.set(tagX, tagY, baseScale * 0.01);
     rGroup.add(signMesh);
 
@@ -4312,7 +4555,7 @@ export function buildStepSprueFrame(stepSprueRoot, stepParts, KIT, alreadyCutKey
       const activeEntry = activeByBay.get(bayIdx);
 
       if (activeEntry) {
-        // === ACTIVE BAY: Highlighted glowing frame + Dual Nipper-Cut Rings + Number Badge ===
+        // === ACTIVE BAY: Highlighted Signal Vermilion frame + Dual Nipper-Cut Rings + Number Badge ===
         const glow = new THREE.Mesh(sharedGeos.plane, staticMats.activeBayHighlight);
         glow.scale.set(cellW * 0.88, cellH * 0.86, 1);
         glow.position.set(lx, ly, -baseScale * 0.01);
@@ -4354,7 +4597,7 @@ export function buildStepSprueFrame(stepSprueRoot, stepParts, KIT, alreadyCutKey
         }
 
         // Crisp embossed part-number tag inside active bay corner
-        const tagMat = getBayTagMaterial(activeEntry.num);
+        const tagMat = getBayTagMaterial(activeEntry.num, theme);
         if (tagMat) {
           const tagMesh = new THREE.Mesh(sharedGeos.plane, tagMat);
           tagMesh.scale.set(cellW * 0.40, cellH * 0.30, 1);

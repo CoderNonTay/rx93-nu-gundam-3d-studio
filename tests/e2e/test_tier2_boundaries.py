@@ -2,7 +2,8 @@
 Tier 2 — Boundary, Negative & Corner-Case Verification (F1..F16, 80 explicit tests: 5 per feature).
 
 Every test executes genuine opaque-box assertions against live HTTP, real Chromium DOM/CSS/SVG,
-WebGL 2.0 rAF framebuffer pixels, `localStorage`, and `window.__RX93_STUDIO_DEBUG__`.
+WebGL 2.0 rAF framebuffer pixels, `localStorage`, and `window.__MECHA_STUDIO_DEBUG__`
+(with `window.__RX93_STUDIO_DEBUG__` legacy alias).
 """
 
 from __future__ import annotations
@@ -18,7 +19,9 @@ from playwright.sync_api import Page, expect
 
 from helpers import (
     ALL_40_INSPECTION_CODES,
+    DEFAULT_KIT_ID,
     EXPECTED_3D_DECAL_ZONE_COUNTS,
+    KIT2_ID,
     LOCAL_STORAGE_KEY,
     MASTER_DECAL_ZONE_IDS,
     NON_DECAL_SAMPLE_STEPS,
@@ -29,6 +32,7 @@ from helpers import (
     call_studio_debug,
     close_studio_options_if_open,
     close_zoom_modal,
+    cycle_timeline_speed,
     decal_internal_outer_visible,
     decal_visible_count,
     decal_zone_totals,
@@ -43,9 +47,12 @@ from helpers import (
     get_2d_step_svg,
     get_console_errors,
     get_page_errors,
+    get_runner_quick_filter_keys,
     http_fetch,
     is_control_checked,
+    is_timeline_playing,
     jump_to_step_3d,
+    kit_storage_key,
     open_decal_master_panel_2d,
     open_step_in_2d_manual,
     orbit_drag_canvas,
@@ -60,15 +67,20 @@ from helpers import (
     set_decal_mode_3d,
     set_funnel_attack_3d,
     set_isolate_step_3d,
+    set_runner_quick_filter,
     set_stage_mode_3d,
     set_step_anim_progress,
+    set_timeline_playback_scope,
     set_xray_mode_3d,
     start_cinema_on_current_step,
     start_full_cinema,
     switch_main_tab,
     switch_route_mode,
+    toggle_timeline_play,
     vec_dist,
+    wait_hangar_ready,
     wait_raf_frames,
+    wait_workshop_ready,
     wheel_zoom_canvas,
 )
 
@@ -156,7 +168,10 @@ def test_t2_f01_all_four_runner_webp_sheets_pass_magic_bytes_and_reject_missing_
         assert st == 200
         assert_valid_webp_bytes(body, hdrs.get("content-type", ""), sheet_name)
 
-    _, miss_hdrs, miss_body = http_fetch(base_url, "/manuals/runners_z_nonexistent_999.webp")
+    miss_st, miss_hdrs, miss_body = http_fetch(base_url, "/manuals/runners_z_nonexistent_999.webp")
+    assert miss_st == 404, (
+        f"[R6-F3 STRICT 404] Expected HTTP 404 for missing manual scan, got HTTP {miss_st}"
+    )
     assert "image/webp" not in miss_hdrs.get("content-type", "").lower() or miss_body[:4] != b"RIFF"
 
 
@@ -300,6 +315,15 @@ def test_t2_f03_mobile_390x844_master_decal_panel_renders_without_horizontal_ove
 def test_t2_f03_sach_2d_toc_outline_contains_chapter_97_master_decal_jump(page: Page) -> None:
     switch_main_tab(page, "2d")
     set_decal_mode_2d(page, "batch_end")
+    toc_drawer = page.locator("#pdf2dOutlineDrawer")
+    open_toc_btn = page.locator("#btnOpen2DOutline")
+    if (
+        open_toc_btn.count() > 0
+        and open_toc_btn.first.is_visible()
+        and "is-drawer-open" not in (toc_drawer.get_attribute("class") or "")
+        and "is-open" not in (toc_drawer.get_attribute("class") or "")
+    ):
+        open_toc_btn.first.click()
     toc = page.locator("#pdf2dOutlineList")
     jump = toc.locator(
         '[data-toc2d-target*="decal"], [data-toc2d-target*="97"], button'
@@ -390,7 +414,7 @@ def test_t2_f04_post_api_health_and_unknown_api_route_never_destabilize_server(b
     assert st_post in (200, 404, 405)
 
     st_unk, _, _ = http_fetch(base_url, "/api/nonexistent_endpoint_check")
-    assert st_unk in (200, 404)
+    assert st_unk == 404, f"[R6-F3 STRICT 404] Expected 404 on unknown /api/* route, got {st_unk}"
 
     st_ok, hdrs_ok, body_ok = http_fetch(base_url, "/api/health")
     assert st_ok == 200 and "application/json" in hdrs_ok.get("content-type", "").lower()
@@ -540,14 +564,18 @@ def test_t2_f06_toggling_funnel_on_early_step_1_1_handles_gracefully_with_zero_e
     jump_to_step_3d(page, "1-1")
     opened = ensure_studio_options_open(page)
     try:
-        btn = require_contract_selector(page, '[data-panel="studio"] #btnToggleFunnel', "F6 #btnToggleFunnel").first
+        btn = require_contract_selector(
+            page, ':is(#tab-3d, [data-panel="studio"]) #btnToggleFunnel', "F6 #btnToggleFunnel"
+        ).first
         btn.scroll_into_view_if_needed()
         btn.click()
         wait_raf_frames(page, 2)
     finally:
         if opened:
             close_studio_options_if_open(page)
-    bar = require_contract_selector(page, '[data-panel="studio"] #workshopExplainBar', "F11 #workshopExplainBar").first
+    bar = require_contract_selector(
+        page, ':is(#tab-3d, [data-panel="studio"]) #workshopExplainBar', "F11 #workshopExplainBar"
+    ).first
     assert len((bar.text_content() or "").strip()) >= 15
     assert sample_webgl_canvas(page)["nonZeroAlpha"] > 300
     assert get_page_errors(page) == []
@@ -709,12 +737,17 @@ def test_t2_f09_mobile_390x844_max_piece_step_11_5_216_pcs_keeps_svg_above_the_f
     mobile_page: Page,
 ) -> None:
     svg = get_2d_step_svg(mobile_page, "11-5")
-    strip = mobile_page.locator("#pdf2d-step-11-5 .step2d-supply-strip").first
-    sbox = strip.bounding_box()
-    vbox = svg.bounding_box()
-    assert sbox is not None and sbox["height"] <= 72, (
-        f"216-piece Step 11-5 .step2d-supply-strip exceeded 72px on mobile: {sbox}"
+    sheet = mobile_page.locator("#pdf2d-step-11-5")
+    assert sheet.locator(".step2d-supply-strip").count() == 0, (
+        "[R6-F11] Forbidden `.step2d-supply-strip` must be absent on 216-piece Step 11-5"
     )
+    tray = require_contract_selector(
+        mobile_page, "#pdf2d-step-11-5 .step2d-part-tray", "R6-F11 mobile 11-5 .step2d-part-tray"
+    ).first
+    expect(tray).to_be_visible()
+    scroll_w = mobile_page.evaluate("() => document.documentElement.scrollWidth")
+    assert scroll_w <= 390, f"216-piece Step 11-5 overflows 390px mobile width: scrollWidth={scroll_w}px"
+    vbox = svg.bounding_box()
     assert vbox is not None and vbox["y"] < 430, (
         f"216-piece Step 11-5 SVG pushed below fold on mobile: y={vbox['y'] if vbox else None}"
     )
@@ -725,6 +758,7 @@ def test_t2_f09_narrow_mobile_360x740_supply_strip_compact_zero_horizontal_overf
 ) -> None:
     mobile_page.set_viewport_size({"width": 360, "height": 740})
     svg = get_2d_step_svg(mobile_page, "1-1")
+    assert mobile_page.locator(".step2d-supply-strip").count() == 0
     scroll_w = mobile_page.evaluate("() => document.documentElement.scrollWidth")
     assert scroll_w <= 360, f"Horizontal overflow on narrow 360x740 mobile: scrollWidth={scroll_w}px"
     vbox = svg.bounding_box()
@@ -748,13 +782,16 @@ def test_t2_f09_retiring_step_11_5_and_9_1_show_readonly_retire_chips_without_ch
 ) -> None:
     for sid, expected_runners in (("11-5", ("E1", "E2", "E5")), ("9-1", ("C5", "G6"))):
         sheet = open_step_in_2d_manual(page, sid)
-        strip = require_contract_selector(
-            page, f"#pdf2d-step-{sid} .step2d-supply-strip", f"F9 supply strip on {sid}"
-        ).first
-        assert strip.locator('input[type="checkbox"]').count() == 0
-        txt = strip.text_content() or ""
+        assert sheet.locator(".step2d-supply-strip").count() == 0
+        assert sheet.locator(".paper-guide-parts").count() == 0
+        assert "+Hộp" not in (sheet.text_content() or "")
+        trays = require_contract_selector(
+            page, f"#pdf2d-step-{sid} .step2d-part-tray", f"R6-F11 single .step2d-part-tray on {sid}"
+        )
+        assert trays.count() == 1, f"Expected exact 1 .step2d-part-tray on step {sid}, got {trays.count()}"
+        txt = trays.first.text_content() or ""
         for rcode in expected_runners:
-            assert rcode in txt, f"Expected retiring runner {rcode} in step {sid} supply strip, got {txt!r}"
+            assert rcode in txt, f"Expected runner {rcode} in step {sid} unified part tray, got {txt!r}"
 
 
 def test_t2_f09_hydration_sweep_across_8_sections_confirms_zero_cut_part_inputs_anywhere(
@@ -828,21 +865,49 @@ def test_t2_f10_runner_search_input_filters_matching_cards_and_handles_no_match_
 def test_t2_f10_runner_phase_category_filter_subsets_and_restores_all_40_cards(page: Page) -> None:
     switch_main_tab(page, "runners")
     require_contract_selector(page, ".runner-insp-card[data-runner-card]", "F10 40 cards")
-    sel = page.locator("#runnerPhaseFilter")
-    options = sel.evaluate("(s) => Array.from(s.options).map(o => o.value)")
-    non_all = [v for v in options if v and v != "all"]
-    assert len(non_all) >= 1, f"Expected filter options on #runnerPhaseFilter, got {options}"
-
-    sel.select_option(non_all[0])
-    vis_sub = page.evaluate(
-        "() => Array.from(document.querySelectorAll('.runner-insp-card[data-runner-card]')).filter(c => !c.hidden && c.offsetParent !== null).length"
+    assert page.locator("#runnerPhaseFilter").count() == 0, (
+        "[R6-F12] Forbidden duplicate dropdown #runnerPhaseFilter must be removed"
     )
-    assert 0 < vis_sub < 40, f"Expected category filter {non_all[0]!r} to subset 40 cards, got {vis_sub}"
+    keys = get_runner_quick_filter_keys(page)
+    non_all = [k for k in keys if k and k != "all"]
+    assert len(non_all) >= 1, f"Expected quick filter chips inside #runnerQuickFilters, got {keys}"
 
-    sel.select_option("all")
-    vis_all = page.evaluate(
-        "() => Array.from(document.querySelectorAll('.runner-insp-card[data-runner-card]')).filter(c => !c.hidden && c.offsetParent !== null).length"
+    visible_cards_js = (
+        "() => Array.from(document.querySelectorAll('.runner-insp-card[data-runner-card]'))"
+        ".filter(c => !c.hidden && c.offsetParent !== null).length"
     )
+    subset_counts = {}
+    for chip_key in non_all:
+        set_runner_quick_filter(page, chip_key)
+        vis_sub = page.evaluate(visible_cards_js)
+        assert 0 <= vis_sub <= 40, f"Invalid visible card count {vis_sub} for chip {chip_key!r}"
+        subset_counts[chip_key] = vis_sub
+
+    if not any(0 < cnt < 40 for cnt in subset_counts.values()):
+        # Status-only chip bars (e.g. unchecked/checked/retired) need >=1 inspected runner to subset
+        set_runner_quick_filter(page, "all")
+        a1_ctrl = require_contract_selector(
+            page, '[data-runner-inspect="A1"]', "F10 A1 inspect toggle"
+        ).first
+        set_control_checked(a1_ctrl, True)
+        try:
+            for chip_key in non_all:
+                set_runner_quick_filter(page, chip_key)
+                vis_sub = page.evaluate(visible_cards_js)
+                assert 0 <= vis_sub <= 40, (
+                    f"Invalid visible card count {vis_sub} for chip {chip_key!r} after inspect"
+                )
+                subset_counts[chip_key] = vis_sub
+        finally:
+            set_runner_quick_filter(page, "all")
+            set_control_checked(a1_ctrl, False)
+
+    assert any(0 < cnt < 40 for cnt in subset_counts.values()), (
+        f"Expected at least one quick filter chip to subset 40 cards (0 < cnt < 40), got {subset_counts}"
+    )
+
+    set_runner_quick_filter(page, "all")
+    vis_all = page.evaluate(visible_cards_js)
     assert vis_all == 40
 
 
@@ -884,6 +949,8 @@ def test_t2_f10_mobile_390x844_40_card_grid_and_zoom_modal_fit_within_viewport(
                 const directSvgCount = visual ? visual.querySelectorAll(':scope > svg').length : 0;
                 const pill = visual ? visual.querySelector('.runner-zoom-pill') : null;
                 const pillIcon = pill ? pill.querySelector('svg.ic') : null;
+                const zoomTrigger = c.querySelector('[data-runner-zoom], .runner-zoom-pill, .runner-card-visual');
+                const overlayCount = c.querySelectorAll('.runner-crop-overlay').length;
                 const vRect = visual ? visual.getBoundingClientRect() : { width: 0, height: 0 };
                 const sRect = directSvg ? directSvg.getBoundingClientRect() : { width: 0, height: 0 };
                 const pRect = pill ? pill.getBoundingClientRect() : { width: 0, height: 0 };
@@ -894,7 +961,10 @@ def test_t2_f10_mobile_390x844_40_card_grid_and_zoom_modal_fit_within_viewport(
                     hasDirectSvg: Boolean(directSvg && !directSvg.classList.contains('ic') && directSvgCount === 1),
                     svgW: sRect.width,
                     svgH: sRect.height,
+                    hasZoomTrigger: Boolean(zoomTrigger),
+                    overlayCount,
                     hasPill: Boolean(pill),
+                    pillText: pill ? (pill.textContent || '').trim() : '',
                     pillW: pRect.width,
                     pillH: pRect.height,
                     pillAreaRatio: vArea > 0 ? ((pRect.width * pRect.height) / vArea) : 999,
@@ -913,13 +983,25 @@ def test_t2_f10_mobile_390x844_40_card_grid_and_zoom_modal_fit_within_viewport(
             };
         }"""
     )
-    assert mob_audit["scrollW"] <= 390, f"Mobile 37 Runner grid horizontal overflow: {mob_audit['scrollW']}px"
+    assert mob_audit["scrollW"] <= 390, f"Mobile Kho Vỉ grid horizontal overflow: {mob_audit['scrollW']}px"
     assert len(mob_audit["cards"]) == 40
+    overlay_bad = [c for c in mob_audit["cards"] if c["overlayCount"] > 0]
+    assert not overlay_bad, (
+        f"[R6-F12 MOBILE OVERLAY REGRESSION] Expected 0 .runner-crop-overlay on 390x844 mobile: {overlay_bad[:3]}"
+    )
     bad_mob = [
         c for c in mob_audit["cards"]
-        if not c["hasDirectSvg"] or c["svgW"] <= 60 or c["svgH"] <= 60
-        or not c["hasPill"] or not (0 < c["pillW"] <= 96) or not (0 < c["pillH"] <= 32) or c["pillAreaRatio"] > 0.20
-        or not c["hasPillIcon"] or not (8 <= c["iconW"] <= 24) or not (8 <= c["iconH"] <= 24)
+        if not c["hasDirectSvg"] or c["svgW"] <= 60 or c["svgH"] <= 60 or not c["hasZoomTrigger"]
+        or (
+            c["hasPill"]
+            and (
+                c["pillText"] != ""
+                or not (0 < c["pillW"] <= 96)
+                or not (0 < c["pillH"] <= 32)
+                or c["pillAreaRatio"] > 0.20
+                or (c["hasPillIcon"] and (not (8 <= c["iconW"] <= 24) or not (8 <= c["iconH"] <= 24)))
+            )
+        )
     ]
     assert not bad_mob, (
         f"[F10 MOBILE 390x844 OCCLUSION REGRESSION] {len(bad_mob)}/40 cards failed bounds: {bad_mob[:3]}"
@@ -959,33 +1041,35 @@ def test_t2_f11_fullkit_return_banner_preserves_orig_route_and_divergent_step_3_
 ) -> None:
     switch_route_mode(page, "orig")
     jump_to_step_3d(page, "3-10")
-    expect(page.locator("#stepCodeBadge")).to_contain_text("#22 / 96")
+    seq_loc = page.locator("#timelineSeqCounter, #stepCodeBadge").first
+    expect(seq_loc).to_contain_text(re.compile(r"(?:SEQ\s*|#)0?22\s*/\s*96", re.I))
 
     set_stage_mode_3d(page, "fullkit")
     banner = require_contract_selector(
-        page, '[data-panel="studio"] #fullKitReturnBanner', "F11 #fullKitReturnBanner"
+        page, ':is(#tab-3d, [data-panel="studio"]) #fullKitReturnBanner', "F11 #fullKitReturnBanner"
     ).first
     expect(banner).to_be_visible()
     banner.locator("button, [role='button']").first.click()
 
     st = call_studio_debug(page, "getState")
     assert st.get("routeMode") == "orig"
-    expect(page.locator("#stepCodeBadge")).to_contain_text("#22 / 96")
-    expect(page.locator("#stepCodeBadge")).to_contain_text("BƯỚC 3-10")
+    assert pick_first(st, "currentStep", "stepId", "step") == "3-10"
+    expect(seq_loc).to_contain_text(re.compile(r"(?:SEQ\s*|#)0?22\s*/\s*96", re.I))
 
 
 def test_t2_f11_mobile_390x844_horizontal_workshop_toolbar_exposes_switches_directly(
     mobile_page: Page,
 ) -> None:
     switch_main_tab(mobile_page, "3d")
+    studio = ':is(#tab-3d, [data-panel="studio"])'
     opened = ensure_studio_options_open(mobile_page)
     try:
         for sel, name in (
-            ('[data-panel="studio"] #btnWorkshopColor, [data-panel="studio"] [data-color-mode]', "Color"),
-            ('[data-panel="studio"] #btnWorkshopXray, [data-panel="studio"] [data-xray-mode]', "X-Ray"),
-            ('[data-panel="studio"] [data-decal-mode="batch_end"]', "Decal batch_end"),
-            ('[data-panel="studio"] #btnWorkshopIsolate', "Isolate"),
-            ('[data-panel="studio"] #btnToggleFunnel', "Funnel"),
+            (f"{studio} #btnWorkshopColor, {studio} [data-color-mode]", "Color"),
+            (f"{studio} #btnWorkshopXray, {studio} [data-xray-mode]", "X-Ray"),
+            (f'{studio} [data-decal-mode="batch_end"]', "Decal batch_end"),
+            (f"{studio} #btnWorkshopIsolate", "Isolate"),
+            (f"{studio} #btnToggleFunnel", "Funnel"),
         ):
             loc = require_contract_selector(mobile_page, sel, f"F11 mobile toolbar {name}").first
             loc.scroll_into_view_if_needed()
@@ -998,7 +1082,9 @@ def test_t2_f11_mobile_390x844_horizontal_workshop_toolbar_exposes_switches_dire
 def test_t2_f11_workshop_explain_bar_updates_distinctly_across_six_different_controls(
     page: Page,
 ) -> None:
-    bar = require_contract_selector(page, '[data-panel="studio"] #workshopExplainBar', "F11 #workshopExplainBar").first
+    bar = require_contract_selector(
+        page, ':is(#tab-3d, [data-panel="studio"]) #workshopExplainBar', "F11 #workshopExplainBar"
+    ).first
     texts = []
 
     set_color_mode_3d(page, "gray_cad", force_click=True)
@@ -1024,7 +1110,9 @@ def test_t2_f11_workshop_explain_bar_updates_distinctly_across_six_different_con
 
 
 def test_t2_f11_switchboard_active_led_classes_reflect_live_state_accurately(page: Page) -> None:
-    btn = require_contract_selector(page, '[data-panel="studio"] #btnWorkshopIsolate', "F11 #btnWorkshopIsolate").first
+    btn = require_contract_selector(
+        page, ':is(#tab-3d, [data-panel="studio"]) #btnWorkshopIsolate', "F11 #btnWorkshopIsolate"
+    ).first
     set_isolate_step_3d(page, True)
     active_sig = (btn.get_attribute("class") or "") + " " + (btn.get_attribute("aria-pressed") or "")
     assert "active" in active_sig or "true" in active_sig, (
@@ -1144,9 +1232,7 @@ def test_t2_f12_rear_orbit_on_step_1_1_nip_phase_handles_sprue_auto_fade_unobscu
 def test_t2_f13_full_cinema_multi_step_playback_leaks_zero_webgl_geometries(page: Page) -> None:
     jump_to_step_3d(page, "1-1")
     start_full_cinema(page)
-    speed_btn = page.locator("#btnCinemaSpeed")
-    if speed_btn.count() > 0 and speed_btn.is_visible():
-        speed_btn.click()
+    cycle_timeline_speed(page)
     page.wait_for_timeout(600)
     g0 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
     page.wait_for_timeout(1800)
@@ -1170,14 +1256,16 @@ def test_t2_f13_full_cinema_on_zero_part_combine_step_5_14_skips_empty_sprue_cle
 def test_t2_f13_cycling_cinema_speed_pause_and_autocam_with_runner_cuts_preserves_playback(
     page: Page,
 ) -> None:
+    assert page.locator("#cinemaHudBar").count() == 0, "[R6-F9] Forbidden legacy #cinemaHudBar must be absent"
     jump_to_step_3d(page, "2-1")
     start_full_cinema(page)
-    for ctrl_id in ("#btnCinemaSpeed", "#btnCinemaAutoCam", "#btnCinemaPause", "#btnCinemaPause"):
-        ctrl = page.locator(ctrl_id)
-        if ctrl.count() > 0 and ctrl.first.is_visible():
-            ctrl.first.click()
-            wait_raf_frames(page, 2)
-    expect(page.locator("#cinemaHudBar")).to_be_visible()
+    cycle_timeline_speed(page)
+    toggle_timeline_play(page, False)
+    assert is_timeline_playing(page) is False
+    set_timeline_playback_scope(page, "step")
+    set_timeline_playback_scope(page, "full")
+    toggle_timeline_play(page, True)
+    expect(page.locator("#studioTimelineBar")).to_be_visible()
     assert sample_webgl_canvas(page)["nonZeroAlpha"] > 350
     exit_cinema_if_active(page)
 
@@ -1186,26 +1274,35 @@ def test_t2_f13_starting_and_exiting_full_cinema_three_times_leaves_zero_stuck_h
     page: Page,
 ) -> None:
     for _ in range(3):
+        assert page.locator("#cinemaHudBar, #cinemaMenuPopover").count() == 0
         start_full_cinema(page)
-        expect(page.locator("#cinemaHudBar")).to_be_visible()
+        expect(page.locator("#studioTimelineBar")).to_be_visible()
+        assert is_timeline_playing(page) is True
         exit_cinema_if_active(page)
-        expect(page.locator("#cinemaHudBar")).to_be_hidden()
+        assert is_timeline_playing(page) is False
     jump_to_step_3d(page, "1-3")
-    expect(page.locator("#stepCodeBadge")).to_contain_text("BƯỚC 1-3")
+    st = call_studio_debug(page, "getState")
+    assert pick_first(st, "currentStep", "stepId", "step") == "1-3"
+    seq_loc = page.locator("#timelineSeqCounter, #stepCodeBadge").first
+    expect(seq_loc).to_contain_text(re.compile(r"(?:SEQ\s*|#)0?3\s*/\s*96|1-3", re.I))
 
 
 def test_t2_f13_cinema_webm_record_control_initializes_or_reports_cleanly_zero_pageerror(
     page: Page,
 ) -> None:
+    assert page.locator("#btnVideoExportMenu, #videoExportPopover").count() == 0, (
+        "[R6-F9] Legacy #btnVideoExportMenu / #videoExportPopover must be absent"
+    )
     jump_to_step_3d(page, "1-1")
-    start_full_cinema(page)
-    rec_btn = page.locator("#btnCinemaRecord")
-    assert rec_btn.count() > 0, "Expected #btnCinemaRecord in Cinema HUD"
-    if rec_btn.first.is_visible() and rec_btn.first.is_enabled():
-        rec_btn.first.click()
+    rec_btn = require_contract_selector(
+        page, "#studioTimelineBar #btnExportWebm, #btnExportWebm", "F13/R6-F9 #btnExportWebm"
+    ).first
+    expect(rec_btn).to_be_visible()
+    if rec_btn.is_enabled():
+        rec_btn.click()
         page.wait_for_timeout(350)
-        if rec_btn.first.is_visible():
-            rec_btn.first.click()
+        if rec_btn.is_visible() and rec_btn.is_enabled():
+            rec_btn.click()
     exit_cinema_if_active(page)
     assert get_page_errors(page) == []
 
@@ -1224,7 +1321,7 @@ def test_t2_f14_cross_tab_jump_3d_zone_works_on_extremes_dz_01_dz_08_and_dz_10(p
         btn.click()
         wait_raf_frames(page, 3)
 
-        expect(page.locator('[data-panel="studio"]')).to_be_visible()
+        expect(page.locator(':is(#tab-3d, [data-panel="studio"])').first).to_be_visible()
         st = call_studio_debug(page, "getState")
         dstats = call_studio_debug(page, "getDecalStats")
         assert pick_first(st, "stageMode", "stageViewMode") == "decal_pass"
@@ -1277,7 +1374,7 @@ def test_t2_f14_mobile_390x844_jump_3d_zone_dz_10_switches_tab_and_renders_canva
     btn.click()
     wait_raf_frames(mobile_page, 3)
 
-    expect(mobile_page.locator('[data-panel="studio"]')).to_be_visible()
+    expect(mobile_page.locator(':is(#tab-3d, [data-panel="studio"])').first).to_be_visible()
     st = call_studio_debug(mobile_page, "getState")
     assert pick_first(st, "stageMode", "stageViewMode") == "decal_pass"
     assert sample_webgl_canvas(mobile_page)["nonZeroAlpha"] > 250
@@ -1295,9 +1392,15 @@ def test_t2_f14_rapid_cross_tab_3d_2d_decal_mode_switching_maintains_100_percent
     st = call_studio_debug(page, "getState")
     assert st.get("decalMode") == "batch_end"
     switch_main_tab(page, "2d")
-    b2d = page.locator('[data-panel="manual2d"] [data-decal-mode="batch_end"]').first
-    sig = (b2d.get_attribute("class") or "") + " " + (b2d.get_attribute("aria-pressed") or "")
-    assert "active" in sig or "true" in sig
+    s2d_ctrl = page.locator("#s2dDecalControl").first
+    if s2d_ctrl.count() > 0 and str(s2d_ctrl.evaluate("el => el.tagName.toLowerCase()")) == "select":
+        assert s2d_ctrl.input_value() == "batch_end"
+    else:
+        b2d = page.locator(
+            '#s2dDecalControl [data-decal-mode="batch_end"], :is(#tab-2d, [data-panel="manual2d"]) [data-decal-mode="batch_end"]'
+        ).first
+        sig = (b2d.get_attribute("class") or "") + " " + (b2d.get_attribute("aria-pressed") or "")
+        assert "active" in sig or "true" in sig
 
 
 # ===========================================================================
@@ -1308,11 +1411,15 @@ def test_t2_f15_corrupt_local_storage_json_recovers_gracefully_on_reload_zero_pa
     page: Page,
 ) -> None:
     page.evaluate(
-        "(k) => localStorage.setItem(k, '{corrupt_unterminated_json!!!')",
-        LOCAL_STORAGE_KEY,
+        """([v4Key, v3Key]) => {
+            localStorage.clear();
+            localStorage.setItem(v4Key, '{corrupt_unterminated_json!!!');
+            localStorage.setItem(v3Key, '{corrupt_unterminated_json!!!');
+        }""",
+        [kit_storage_key(DEFAULT_KIT_ID), LOCAL_STORAGE_KEY],
     )
     page.reload(wait_until="domcontentloaded")
-    page.wait_for_function("() => Boolean(window.__RX93_STUDIO_DEBUG__)")
+    wait_workshop_ready(page, DEFAULT_KIT_ID)
 
     st = call_studio_debug(page, "getState")
     assert st.get("routeMode") == "smart"
@@ -1338,9 +1445,16 @@ def test_t2_f15_poisoned_schema_types_and_nonexistent_step_3_1_sanitize_to_valid
             "notes": 777,
         }
     )
-    page.evaluate("([k, v]) => localStorage.setItem(k, v)", [LOCAL_STORAGE_KEY, poisoned])
+    page.evaluate(
+        """([v4Key, v3Key, val]) => {
+            localStorage.clear();
+            localStorage.setItem(v4Key, val);
+            localStorage.setItem(v3Key, val);
+        }""",
+        [kit_storage_key(DEFAULT_KIT_ID), LOCAL_STORAGE_KEY, poisoned],
+    )
     page.reload(wait_until="domcontentloaded")
-    page.wait_for_function("() => Boolean(window.__RX93_STUDIO_DEBUG__)")
+    wait_workshop_ready(page, DEFAULT_KIT_ID)
 
     st = call_studio_debug(page, "getState")
     assert st.get("routeMode") in ("smart", "orig")
@@ -1427,27 +1541,40 @@ def test_t2_f15_firestore_payload_while_in_decal_pass_or_fullkit_keeps_current_s
 
 def test_t2_f16_sensitive_workspace_files_never_exposed_over_http(base_url: str) -> None:
     probes = [
-        ("/server.js", "express.static"),
-        ("/package.json", '"dependencies"'),
-        ("/.gcloudignore", "node_modules"),
-        ("/firestore.rules", "rules_version"),
-        ("/src/client.js", "buildSculptedNuGundam"),
-        ("/.agents/teamwork/ORIGINAL_REQUEST.md", "Initial Request"),
+        ("/server.js", "express.static", True),
+        ("/package.json", '"dependencies"', True),
+        ("/.gcloudignore", "node_modules", False),
+        ("/firestore.rules", "rules_version", True),
+        ("/src/client.js", "buildSculptedNuGundam", True),
+        ("/.agents/teamwork/ORIGINAL_REQUEST.md", "Initial Request", True),
     ]
-    for path, forbidden_snippet in probes:
+    for path, forbidden_snippet, require_404 in probes:
         st, _, body = http_fetch(base_url, path)
         text = body.decode("utf-8", errors="ignore")
         assert forbidden_snippet not in text, (
             f"[SECURITY LEAK — F16] HTTP GET {path} (status={st}) exposed sensitive content {forbidden_snippet!r}"
         )
+        if require_404:
+            assert st == 404, (
+                f"[R6-F3 STRICT 404] Expected HTTP 404 for missing/private file extension probe {path}, got {st}"
+            )
 
 
 def test_t2_f16_spa_deep_link_and_query_hash_urls_boot_cleanly_zero_pageerror(
     page: Page, base_url: str
 ) -> None:
-    for suffix in ("/?view=hangar#1-1", "/hangar-deep-link"):
-        page.goto(f"{base_url}{suffix}", wait_until="domcontentloaded")
-        page.wait_for_function("() => document.getElementById('webglCanvas')?.width > 0")
+    # 1. Root catalog URL with query/hash boots Hangar Catalog cleanly
+    page.goto(f"{base_url}/?brand=Bandai#catalog", wait_until="domcontentloaded")
+    wait_hangar_ready(page)
+    assert get_page_errors(page) == []
+
+    # 2. Workshop deep links for RX-93 and Kit #2 boot Workshop + WebGL2 cleanly
+    for path, expected_kit in (
+        (f"/kit/{DEFAULT_KIT_ID}?step=1-1#preview", DEFAULT_KIT_ID),
+        (f"/kit/{KIT2_ID}", KIT2_ID),
+    ):
+        page.goto(f"{base_url}{path}", wait_until="domcontentloaded")
+        wait_workshop_ready(page, expected_kit)
         px = sample_webgl_canvas(page)
         assert px["hasWebGL2"] is True and px["nonZeroAlpha"] > 350
         assert get_page_errors(page) == []

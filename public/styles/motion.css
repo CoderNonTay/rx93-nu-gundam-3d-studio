@@ -1,19 +1,14 @@
 /* =====================================================================
-   RX-93 ν GUNDAM — 3D STUDIO: MOTION, MICRO-INTERACTIONS & DARK SCROLLBARS
-   Owned by: Agent 4 (Motion, Integration & Visual QA Reviewer — R5-M4)
-   Methodology: emil-design-eng + web-design-guidelines + DESIGN_SPEC.md §0.2
+   MECHA STUDIO — MOTION, MICRO-INTERACTIONS & DUAL-THEME SCROLLBARS
    Guardrails:
-   - Explicit named CSS transition properties only (no universal transitions)
-   - Popover/dialog/toast entrance from scale(0.96) + opacity + visibility
-   - Bounded radii only (var(--radius-pill) = 20px; .mech-switch/.mech-deck <= 6px)
+   - Strictly named CSS transition properties only (ZERO universal transitions)
+   - Zero scale(0) animations (entrance from scale(0.96) + opacity + visibility)
+   - Zero hardcoded color-scheme: dark (inherits Light/Dark cleanly from tokens.css)
    - Fine-pointer :hover gating under @media (hover: hover) and (pointer: fine)
-   - Global thin Dark Mode scrollbars (6px) across all 4 tabs, sidebars & modals
    - Respects @media (prefers-reduced-motion: reduce)
    ===================================================================== */
 
-/* =====================================================================
-   1. KEYFRAMES (SPINNER, REC PULSE, MODAL ENTRANCE FROM scale(0.96))
-   ===================================================================== */
+/* 1. KEYFRAMES */
 @keyframes wglSpin {
   to { transform: rotate(360deg); }
 }
@@ -44,13 +39,13 @@
   to { opacity: 1; }
 }
 
-/* =====================================================================
-   2. UNIFIED THIN DARK MODE SCROLLBARS (ALL 4 TABS, SIDEBARS & MODALS)
-   ===================================================================== */
+/* 2. DUAL-THEME THIN TECHNICAL SCROLLBARS (6px, ZERO color-scheme LOCK!) */
 html,
 body,
+.hangar-body,
 .studio-grid,
-.sidebar-left,
+.steps-drawer,
+.steps-drawer-list,
 .sidebar-right,
 .timeline-list,
 .pdf-reader-shell,
@@ -58,89 +53,81 @@ body,
 .pdf-outline-list,
 .pdf-scroll-viewport,
 .page-container,
-.quick-ref-body,
 .studio-popover,
 .header-progress-popover,
 dialog,
-.dialog-body {
-  color-scheme: dark;
+.dialog-body,
+.orig-ref-stage {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
+.hangar-body::-webkit-scrollbar,
 .timeline-list::-webkit-scrollbar,
+.steps-drawer-list::-webkit-scrollbar,
 .sidebar-right::-webkit-scrollbar,
 .pdf-outline-list::-webkit-scrollbar,
 .pdf-scroll-viewport::-webkit-scrollbar,
 .page-container::-webkit-scrollbar,
-.quick-ref-body::-webkit-scrollbar,
 .studio-popover::-webkit-scrollbar,
-.dialog-body::-webkit-scrollbar {
+.dialog-body::-webkit-scrollbar,
+.orig-ref-stage::-webkit-scrollbar {
   width: var(--scrollbar-size);
   height: var(--scrollbar-size);
 }
 
+.hangar-body::-webkit-scrollbar-track,
 .timeline-list::-webkit-scrollbar-track,
+.steps-drawer-list::-webkit-scrollbar-track,
 .sidebar-right::-webkit-scrollbar-track,
 .pdf-outline-list::-webkit-scrollbar-track,
 .pdf-scroll-viewport::-webkit-scrollbar-track,
 .page-container::-webkit-scrollbar-track,
-.quick-ref-body::-webkit-scrollbar-track,
 .studio-popover::-webkit-scrollbar-track,
-.dialog-body::-webkit-scrollbar-track {
+.dialog-body::-webkit-scrollbar-track,
+.orig-ref-stage::-webkit-scrollbar-track {
   background: transparent;
 }
 
+.hangar-body::-webkit-scrollbar-thumb,
 .timeline-list::-webkit-scrollbar-thumb,
+.steps-drawer-list::-webkit-scrollbar-thumb,
 .sidebar-right::-webkit-scrollbar-thumb,
 .pdf-outline-list::-webkit-scrollbar-thumb,
 .pdf-scroll-viewport::-webkit-scrollbar-thumb,
 .page-container::-webkit-scrollbar-thumb,
-.quick-ref-body::-webkit-scrollbar-thumb,
 .studio-popover::-webkit-scrollbar-thumb,
-.dialog-body::-webkit-scrollbar-thumb {
+.dialog-body::-webkit-scrollbar-thumb,
+.orig-ref-stage::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
+.hangar-body::-webkit-scrollbar-thumb:hover,
 .timeline-list::-webkit-scrollbar-thumb:hover,
+.steps-drawer-list::-webkit-scrollbar-thumb:hover,
 .sidebar-right::-webkit-scrollbar-thumb:hover,
 .pdf-outline-list::-webkit-scrollbar-thumb:hover,
 .pdf-scroll-viewport::-webkit-scrollbar-thumb:hover,
 .page-container::-webkit-scrollbar-thumb:hover,
-.quick-ref-body::-webkit-scrollbar-thumb:hover,
 .studio-popover::-webkit-scrollbar-thumb:hover,
-.dialog-body::-webkit-scrollbar-thumb:hover {
+.dialog-body::-webkit-scrollbar-thumb:hover,
+.orig-ref-stage::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
 }
 
-/* =====================================================================
-   3. RESTRAINED MICRO-INTERACTIONS (150ms–220ms, GPU-COMPOSITED)
-   ===================================================================== */
-
-/* Smooth Segmented Tab Slider & Collapsible Sidebars */
+/* 3. RESTRAINED MECHANICAL MICRO-INTERACTIONS (150ms–200ms) */
 #mainTabSlider,
 .tab-slider {
-  transition: transform 200ms var(--ease-out),
-              width 200ms var(--ease-out),
+  transition: transform 180ms var(--ease-out),
+              width 180ms var(--ease-out),
               opacity 150ms var(--ease-ui);
 }
 
 .studio-grid {
-  transition: grid-template-columns 200ms var(--ease-out);
+  transition: grid-template-columns 180ms var(--ease-out);
 }
 
-.sidebar-left,
-.sidebar-right {
-  transition: opacity 160ms var(--ease-ui), border-color 180ms var(--ease-ui);
-}
-
-.studio-grid.is-left-collapsed .sidebar-left,
-.studio-grid.is-right-collapsed .sidebar-right {
-  opacity: 0;
-}
-
-/* Crisp Popover & Toast Open/Close Transitions (scale(0.96) -> scale(1) + visibility gate) */
 .studio-popover,
 .header-progress-popover {
   transition: opacity 160ms var(--ease-out),
@@ -157,96 +144,163 @@ dialog,
 
 .app-toast {
   transition: opacity 180ms var(--ease-out),
-              transform 200ms var(--ease-out),
-              visibility 200ms;
+              transform 180ms var(--ease-out),
+              visibility 180ms;
 }
 
-/* Native <dialog> Modal Entrance (centered, scale(0.96) -> scale(1)) */
 dialog[open] {
   transform-origin: center;
   animation: modalEnter 180ms var(--ease-out);
 }
 
 dialog[open]::backdrop {
-  animation: backdropFadeIn 180ms var(--ease-out);
+  animation: backdropFadeIn 160ms var(--ease-out);
 }
 
-/* Tactile Press Feedback (150ms–160ms var(--ease-out), works on touch & pointer) */
+/* Tactile Press Feedback (150ms) */
 .btn,
 .mech-switch,
 .tab-btn,
+.topbar-back-btn,
+.theme-toggle-btn,
+.hangar-cta,
+.hangar-auth-btn,
+.hangar-filter-chip,
 .header-progress-btn,
 .cam-preset-btn,
+.tl-scope-btn,
 .paper-btn,
 .paper-btn-outline,
 .paper-decal-btn,
 .part-pill,
 .part-step-jump-btn,
 .dz-pill-btn,
-.step-vis-btn,
 .segmented button {
   transition: background-color 150ms var(--ease-ui),
               border-color 150ms var(--ease-ui),
               color 150ms var(--ease-ui),
-              box-shadow 160ms var(--ease-ui),
+              box-shadow 150ms var(--ease-ui),
               transform 150ms var(--ease-out);
 }
 
+.btn:active,
 .mech-switch:active,
+.tab-btn:active,
+.topbar-back-btn:active,
+.theme-toggle-btn:active,
+.hangar-cta:active,
+.hangar-filter-chip:active,
 .cam-preset-btn:active,
+.tl-scope-btn:active,
 .paper-btn:active,
 .paper-btn-outline:active,
 .paper-decal-btn:active,
 .part-pill:active,
 .part-step-jump-btn:active,
 .dz-pill-btn:active,
-.step-vis-btn:active,
 .segmented button:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
-/* Smooth Progress Bar & Floating Phase Badge Refinements */
 .top-progress-fill,
-.unbox-progress-fill {
-  transition: width 220ms var(--ease-out);
+.hangar-progress-fill,
+.unbox-progress-fill,
+.decal-progress-fill {
+  transition: width 200ms var(--ease-out);
 }
 
 .phase-hint {
-  transition: opacity 160ms var(--ease-out), bottom 180ms var(--ease-out);
+  transition: opacity 160ms var(--ease-out);
 }
 
 .workshop-explain-bar {
-  transition: border-color 180ms var(--ease-ui), background-color 180ms var(--ease-ui);
+  transition: border-color 160ms var(--ease-ui), background-color 160ms var(--ease-ui);
 }
 
-/* =====================================================================
-   4. FINE-POINTER HOVER MICRO-HIGHLIGHTS (STRICTLY GATED)
-   ===================================================================== */
+/* 4. FINE-POINTER HOVER MICRO-HIGHLIGHTS (STRICTLY GATED & DUAL-THEME) */
 @media (hover: hover) and (pointer: fine) {
+  .theme-toggle-btn:hover,
+  .topbar-back-btn:hover,
+  .hangar-auth-btn:hover {
+    border-color: var(--border-strong);
+    background-color: var(--bg-hover);
+    color: var(--ink);
+  }
+
+  .hangar-filter-chip:hover:not(.is-active) {
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface);
+    color: var(--ink);
+  }
+
+  .hangar-kit-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .hangar-cta:hover {
+    border-color: var(--accent-cta);
+    background-color: var(--accent-cta);
+    color: var(--accent-ink);
+  }
+
+  .hangar-featured-card .hangar-cta:hover,
+  .hangar-empty-reset:hover,
+  .btn-primary:hover {
+    background-color: var(--accent-cta-hover);
+    border-color: var(--accent-cta-hover);
+    color: var(--accent-ink);
+  }
+
+  .btn:hover:not(.btn-primary):not(:disabled),
+  .mech-switch:hover:not(.is-active):not(.is-on),
+  .cam-preset-btn:hover:not(.is-on),
+  .tl-scope-btn:hover:not(.is-active),
+  .header-progress-btn:hover {
+    border-color: var(--border-strong);
+    background-color: var(--bg-hover);
+    color: var(--ink);
+  }
+
+  .tab-btn:hover:not(.is-active) {
+    color: var(--ink);
+  }
+
   .segmented button:hover:not(.active) {
-    color: var(--ink-secondary);
-    background: rgba(255, 255, 255, 0.04);
+    color: var(--ink);
+    background-color: var(--bg-hover);
   }
 
   .dz-pill-btn:hover:not(.is-active) {
     border-color: var(--border-strong);
-    background: var(--bg-hover);
+    background-color: var(--bg-hover);
     color: var(--ink);
   }
 
-  .step-vis-btn:hover:not(.is-active) {
-    color: var(--paper-ink);
-    background: rgba(17, 19, 24, 0.06);
+  .drawer-step-item:hover:not(.is-active),
+  .timeline-item:hover:not(.is-active) {
+    background-color: var(--bg-surface);
+    border-color: var(--border-hairline);
+    color: var(--ink);
+  }
+
+  .studio-menu-item:hover {
+    background-color: var(--bg-hover);
+    color: var(--ink);
+  }
+
+  .part-pill:hover {
+    border-color: var(--accent-border);
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
   }
 
   .runner-insp-card:hover {
     border-color: var(--border-strong);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    box-shadow: var(--paper-sheet-shadow);
   }
 
   .runner-insp-card.is-inspected:hover {
-    border-color: rgba(16, 185, 129, 0.88);
-    box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.30), 0 8px 24px rgba(16, 185, 129, 0.12);
+    border-color: var(--ok);
   }
 
   .runner-card-visual:hover {
@@ -257,19 +311,12 @@ dialog[open]::backdrop {
     color: var(--ink);
   }
 
-  .timeline-item:hover:not(.is-active) {
-    border-color: var(--border-hairline);
-    color: var(--ink);
-  }
-
   .runner-inspect-chk:hover {
     color: var(--ink);
   }
 }
 
-/* =====================================================================
-   5. ACCESSIBLE :focus-visible RING DISCIPLINE (WEB INTERFACE GUIDELINES)
-   ===================================================================== */
+/* 5. ACCESSIBLE :focus-visible RING DISCIPLINE */
 button:focus-visible,
 a:focus-visible,
 select:focus-visible,
@@ -289,17 +336,17 @@ summary:focus-visible,
 .field-input:focus:not(:focus-visible),
 .notes-area:focus:not(:focus-visible) {
   outline: none;
-  border-color: var(--accent-border);
+  border-color: var(--border-strong);
 }
 
-/* =====================================================================
-   6. REDUCED MOTION SAFEGUARD (@media prefers-reduced-motion: reduce)
-   ===================================================================== */
+/* 6. REDUCED MOTION SAFEGUARD */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 

@@ -1,34 +1,62 @@
 rules_version = '2';
 
 // Assumed Data Model:
-// Collection buildSessions (ID: deterministic 'rx93_' + request.auth.uid, size <= 128) -> fields:
+// Collection buildSessions/{sessionId} (size <= 128):
+//   - Legacy RX-93 doc ID: 'rx93_' + request.auth.uid (strict 100-step / 37-runner RX-93 allowlists)
+//   - Multi-kit doc ID: '<kitSlug>_' + request.auth.uid where kitSlug matches ^[a-z0-9][a-z0-9-]{0,47}[a-z0-9]$
+//     and kitSlug != 'rx93' && kitSlug != 'rx93-nu-verka' (no underscores in kitSlug -> 1-to-1 injective mapping)
+// Exact 9 fields on all buildSessions documents:
 //   ownerId: string (required, immutable, 1..128 chars, == request.auth.uid)
 //   kitName: string (required, mutable, 1..160 chars)
 //   routeMode: string (required, mutable, 'smart' or 'orig')
-//   currentStep: string (required, mutable, 1..32 chars, member of validStepIds)
-//   completedSteps: list<string> (required, mutable, size <= 100, unique via toSet, only validStepIds, join('').size() <= 700)
-//   completedRunners: list<string> (required, mutable, size <= 37, unique via toSet, only validRunnerIds, join('').size() <= 200)
+//   currentStep: string (required, mutable, 1..32 chars; RX-93 allowlist OR ^[A-Za-z0-9_-]{1,32}$)
+//   completedSteps: list<string> (RX-93: <=100, unique, validStepIds, join<=700; Multi-kit: <=200, unique, safe tokens, join<=1400)
+//   completedRunners: list<string> (RX-93: <=37, unique, validRunnerIds, join<=200; Multi-kit: <=100, unique, safe tokens, join<=600)
 //   notes: string (required, mutable, 0..1000 chars)
 //   createdAt: timestamp (required, immutable, == request.time on create)
 //   updatedAt: timestamp (required, mutable, == request.time on create/update)
-// Access Matrix:
-// Collection buildSessions/{sessionId} ->
-//   get: authenticated owner only — either checking own non-existent deterministic ID (resource == null && sessionId == 'rx93_' + request.auth.uid) or reading own existing doc (resource != null && resource.data.ownerId == request.auth.uid)
-//   list: authenticated owner only (resource.data.ownerId == request.auth.uid, paired with client where('ownerId', '==', user.uid))
-//   create: authenticated owner only (sessionId == 'rx93_' + request.auth.uid && request.resource.data.ownerId == request.auth.uid) + server timestamps + strict schema
-//   update: authenticated owner only (sessionId == 'rx93_' + request.auth.uid && resource.data.ownerId == request.auth.uid) + immutable ['ownerId', 'createdAt'] + server updatedAt + strict schema
-//   delete: authenticated owner only (sessionId == 'rx93_' + request.auth.uid && resource.data.ownerId == request.auth.uid)
 
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAuthenticated() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.uid is string
+        && request.auth.uid.size() >= 1;
     }
 
-    function isOwnSessionId(sessionId) {
+    function isLegacyRx93SessionId(sessionId) {
       return isAuthenticated()
         && sessionId.size() <= 128
         && sessionId == 'rx93_' + request.auth.uid;
+    }
+
+    function hasOwnUidSuffix(sessionId) {
+      return isAuthenticated()
+        && sessionId.size() <= 128
+        && sessionId.size() >= request.auth.uid.size() + 3
+        && sessionId[sessionId.size() - request.auth.uid.size() - 1 : sessionId.size()]
+          == '_' + request.auth.uid;
+    }
+
+    function sessionKitPrefix(sessionId) {
+      return sessionId[0 : sessionId.size() - request.auth.uid.size() - 1];
+    }
+
+    function isValidKitSlug(slug) {
+      return slug.size() >= 2
+        && slug.size() <= 49
+        && slug.matches('^[a-z0-9][a-z0-9-]{0,47}[a-z0-9]$');
+    }
+
+    function isMultiKitSessionId(sessionId) {
+      return hasOwnUidSuffix(sessionId)
+        && isValidKitSlug(sessionKitPrefix(sessionId))
+        && sessionKitPrefix(sessionId) != 'rx93'
+        && sessionKitPrefix(sessionId) != 'rx93-nu-verka';
+    }
+
+    function isOwnSessionId(sessionId) {
+      return isLegacyRx93SessionId(sessionId) || isMultiKitSessionId(sessionId);
     }
 
     function hasRequiredFields(fields) {
@@ -73,7 +101,7 @@ service cloud.firestore {
       ];
     }
 
-    function isValidBuildSession(data) {
+    function isValidCommonBuildSessionFields(data) {
       return hasRequiredFields([
           'ownerId', 'kitName', 'routeMode', 'currentStep',
           'completedSteps', 'completedRunners', 'notes', 'createdAt', 'updatedAt'
@@ -86,6 +114,19 @@ service cloud.firestore {
         && data.kitName is string && data.kitName.size() >= 1 && data.kitName.size() <= 160
         && data.routeMode is string && (data.routeMode == 'smart' || data.routeMode == 'orig')
         && data.currentStep is string && data.currentStep.size() >= 1 && data.currentStep.size() <= 32
+        && data.notes is string && data.notes.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTokenList(items, commaPattern, semiPattern) {
+      return items.size() == 0
+        || (items.join(',').matches(commaPattern)
+          && items.join(';').matches(semiPattern));
+    }
+
+    function isValidLegacyRx93Session(data) {
+      return isValidCommonBuildSessionFields(data)
         && data.currentStep in validStepIds()
         && data.completedSteps is list && data.completedSteps.size() <= 100
         && data.completedSteps.toSet().size() == data.completedSteps.size()
@@ -94,10 +135,33 @@ service cloud.firestore {
         && data.completedRunners is list && data.completedRunners.size() <= 37
         && data.completedRunners.toSet().size() == data.completedRunners.size()
         && data.completedRunners.hasOnly(validRunnerIds())
-        && data.completedRunners.join('').size() <= 200
-        && data.notes is string && data.notes.size() <= 1000
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
+        && data.completedRunners.join('').size() <= 200;
+    }
+
+    function isValidMultiKitSession(data) {
+      return isValidCommonBuildSessionFields(data)
+        && data.currentStep.matches('^[A-Za-z0-9_-]{1,32}$')
+        && data.completedSteps is list && data.completedSteps.size() <= 200
+        && data.completedSteps.toSet().size() == data.completedSteps.size()
+        && data.completedSteps.join('').size() <= 1400
+        && isValidTokenList(
+          data.completedSteps,
+          '^[A-Za-z0-9_-]{1,32}(,[A-Za-z0-9_-]{1,32})*$',
+          '^[A-Za-z0-9_-]{1,32}(;[A-Za-z0-9_-]{1,32})*$'
+        )
+        && data.completedRunners is list && data.completedRunners.size() <= 100
+        && data.completedRunners.toSet().size() == data.completedRunners.size()
+        && data.completedRunners.join('').size() <= 600
+        && isValidTokenList(
+          data.completedRunners,
+          '^[A-Za-z0-9_-]{1,24}(,[A-Za-z0-9_-]{1,24})*$',
+          '^[A-Za-z0-9_-]{1,24}(;[A-Za-z0-9_-]{1,24})*$'
+        );
+    }
+
+    function isValidBuildSession(sessionId, data) {
+      return (isLegacyRx93SessionId(sessionId) && isValidLegacyRx93Session(data))
+        || (isMultiKitSessionId(sessionId) && isValidMultiKitSession(data));
     }
 
     match /buildSessions/{sessionId} {
@@ -109,14 +173,18 @@ service cloud.firestore {
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
-        && isValidBuildSession(request.resource.data);
+        && isValidBuildSession(sessionId, request.resource.data);
       allow update: if isOwnSessionId(sessionId)
         && resource.data.ownerId == request.auth.uid
         && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
         && request.resource.data.updatedAt == request.time
-        && isValidBuildSession(request.resource.data);
+        && isValidBuildSession(sessionId, request.resource.data);
       allow delete: if isOwnSessionId(sessionId)
         && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

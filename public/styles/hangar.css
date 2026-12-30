@@ -1,0 +1,737 @@
+/* =====================================================================
+   MECHA STUDIO — HANGAR CATALOG HOME PAGE (/)
+   Aesthetic: suite.vita.day Editorial Restraint × Industrial Mecha Precision
+   Features: 56px minimal header, Hero telemetry, Manufacturer chips,
+             Bento Split Showcase (Featured Kit left + Multi-Brand grid right),
+             100% Light & Dark sync, zero horizontal overflow down to 390x844
+   ===================================================================== */
+
+.hangar-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--bg-app);
+  background-image: radial-gradient(circle, var(--dot-grid-ink) 1px, transparent 1px);
+  background-size: var(--dot-grid-size) var(--dot-grid-size);
+  color: var(--ink);
+}
+
+/* 1. Sticky 56px Minimal Header */
+.hangar-header {
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 24px;
+  background-color: var(--bg-panel);
+  border-bottom: 1px solid var(--border-hairline);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  z-index: 40;
+}
+
+.hangar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.hangar-brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-mech);
+  background-color: var(--ink);
+  color: var(--bg-panel);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.hangar-brand-mark::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 5px;
+  right: 5px;
+  height: 2px;
+  background-color: var(--accent);
+}
+
+.hangar-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.hangar-brand-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.hangar-brand-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.hangar-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 380px;
+  max-width: 520px;
+  min-width: 0;
+}
+
+.hangar-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-mech);
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-muted);
+}
+
+.hangar-search-wrap:focus-within {
+  border-color: var(--border-strong);
+  background-color: var(--bg-panel);
+}
+
+.hangar-search-input {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  width: 100%;
+  min-width: 0;
+  outline: none;
+}
+
+.hangar-search-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.hangar-scale-select {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-mech);
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.hangar-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.hangar-auth-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-mech);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-panel);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hangar-auth-btn.is-signed-in {
+  border-color: var(--ok-border);
+  background-color: var(--ok-soft);
+  color: var(--ok-text);
+}
+
+/* 2. Scrollable Catalog Container */
+.hangar-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 18px 24px 32px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.hangar-container {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* 3. Editorial Precision Hero (Compact above-the-fold framing) */
+.hangar-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-hairline);
+  min-width: 0;
+}
+
+.hangar-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: 720px;
+}
+
+.hangar-hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.hangar-hero-desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  line-height: 1.48;
+}
+
+.hangar-hero-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.hangar-stat-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  padding-left: 16px;
+  border-left: 1px solid var(--border-hairline);
+}
+
+.hangar-stat-cell:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.hangar-stat-val {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.hangar-stat-lbl {
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* 4. Manufacturer Chip Filter Bar */
+.hangar-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hangar-brand-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hangar-filter-chip {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--radius-mech);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-panel);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hangar-filter-chip.is-active,
+.hangar-filter-chip[aria-pressed="true"] {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg-panel);
+}
+
+.hangar-result-meta {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* 5. Bento Split Showcase (Featured Kit Left + Multi-Brand Grid Right) */
+.hangar-bento-showcase {
+  display: grid;
+  grid-template-columns: minmax(340px, 404px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+
+.hangar-bento-showcase.is-filtering {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hangar-kit-card {
+  background-color: var(--bg-panel);
+  color: var(--ink);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  position: relative;
+}
+
+.hangar-featured-card {
+  padding: 16px;
+  gap: 12px;
+  border-color: var(--border-subtle);
+}
+
+.hangar-kit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+.hangar-bento-showcase.is-filtering .hangar-kit-grid {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+/* Card Header Meta */
+.hangar-card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hangar-brand-origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hangar-origin-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.hangar-scale-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Featured Visual & Procedural Blueprint SVG Frame */
+.hangar-featured-visual {
+  position: relative;
+  height: 274px;
+  background-color: var(--bp-tray);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.hangar-cover-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 3px;
+}
+
+.hangar-card-visual {
+  position: relative;
+  height: 136px;
+  background-color: var(--bp-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  display: block;
+}
+
+.hangar-blueprint-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Card Title & Specs */
+.hangar-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hangar-card-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hangar-accent-bar {
+  width: 10px;
+  height: 3px;
+  border-radius: 1px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.hangar-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hangar-featured-card .hangar-card-title {
+  font-size: 18px;
+}
+
+.hangar-card-summary {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hangar-card-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 7px 0;
+  border-top: 1px solid var(--border-faint);
+  border-bottom: 1px solid var(--border-faint);
+}
+
+.hangar-spec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.hangar-spec-val {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hangar-spec-lbl {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* Personal Progress Bar */
+.hangar-kit-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.hangar-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.hangar-progress-head strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.hangar-progress-track {
+  height: 4px;
+  border-radius: 2px;
+  background-color: var(--bg-surface);
+  overflow: hidden;
+}
+
+.hangar-progress-fill {
+  height: 100%;
+  width: 0%;
+  background-color: var(--accent);
+}
+
+.hangar-progress-fill.is-complete {
+  background-color: var(--ok);
+}
+
+/* Single Primary CTA Per Card (Strictly 1 [data-enter-kit] per card!) */
+.hangar-cta {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: var(--radius-mech);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* Signal Vermilion Primary CTA (Solid background-color for WCAG AA 4.72:1 & RGB check) */
+.hangar-featured-card .hangar-cta,
+.hangar-cta[data-primary-cta="featured"] {
+  background-color: var(--accent-cta);
+  border-color: var(--accent-cta);
+  color: var(--accent-ink);
+  min-height: 40px;
+  font-size: 13px;
+}
+
+/* Empty State */
+.hangar-empty-state {
+  grid-column: 1 / -1;
+  padding: 36px 20px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background-color: var(--bg-panel);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.hangar-empty-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.hangar-empty-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  max-width: 440px;
+}
+
+.hangar-empty-reset {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-mech);
+  border: 1px solid var(--accent-cta);
+  background-color: var(--accent-cta);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1319px) {
+  .hangar-bento-showcase {
+    grid-template-columns: minmax(320px, 370px) minmax(0, 1fr);
+  }
+  .hangar-kit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .hangar-header {
+    padding: 0 16px;
+    gap: 10px;
+  }
+  .hangar-body {
+    padding: 16px 16px 28px;
+  }
+  .hangar-bento-showcase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hangar-featured-visual {
+    height: 230px;
+  }
+}
+
+@media (max-width: 767px) {
+  .hangar-header {
+    height: auto;
+    min-height: 52px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hangar-brand-sub {
+    display: none;
+  }
+  .hangar-header-controls {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .hangar-header-actions {
+    gap: 6px;
+  }
+  .hangar-auth-btn {
+    padding: 0 9px;
+    max-width: 136px;
+  }
+  .theme-toggle-btn .theme-toggle-lbl {
+    display: none;
+  }
+  .hangar-body {
+    padding: 12px 12px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .hangar-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .hangar-hero-title {
+    font-size: 20px;
+  }
+  .hangar-hero-telemetry {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .hangar-stat-cell {
+    align-items: flex-start;
+    padding-left: 12px;
+  }
+  .hangar-kit-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .hangar-featured-visual {
+    height: 200px;
+  }
+  .hangar-cta {
+    min-height: 42px;
+  }
+}

@@ -1,82 +1,114 @@
 /* =====================================================================
-   RX-93 ν GUNDAM — 3D STUDIO: ROUND 5 DESIGN TOKENS FOUNDATION
-   Benchmarks: Spline / Shapr3D + Linear / Raycast / Vercel + Figma Dark
-   Owned by: Agent 1 (Shared Foundation for Agents 2, 3 & 4)
+   MECHA STUDIO — INDUSTRIAL MECHA PRECISION DUAL-THEME DESIGN TOKENS
+   Round 6 Aesthetic: "suite.vita.day × Phong cách Siêu Mecha Cơ Khí"
+   Default: Titanium Matte Light (#F2F3F5 + technical dot-grid)
+   Toggle:  Graphite Dark (#111317 + 100% synced 3D, 2D & Kho Vỉ)
    ===================================================================== */
 
-:root {
-  /* 1. 4-Tier Dark Technical SaaS Surface Hierarchy */
-  --bg-app: #090B10;
-  --bg-panel: #0E1118;
-  --bg-surface: #151923;
-  --bg-elev: #1D2331;
-  --bg-hover: #242B3B;
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* 1. Titanium Matte Light Surface Hierarchy */
+  --bg-app: #F2F3F5;
+  --bg-panel: #FFFFFF;
+  --bg-surface: #E8EAEE;
+  --bg-elev: #FFFFFF;
+  --bg-hover: #DFE3EA;
+
+  /* Technical Architectural Dot-Grid */
+  --dot-grid-ink: rgba(20, 23, 28, 0.085);
+  --dot-grid-size: 20px;
 
   /* 2. Hairline Borders & Dividers */
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-subtle: rgba(255, 255, 255, 0.14);
-  --border-strong: rgba(255, 255, 255, 0.22);
-  --border-faint: rgba(255, 255, 255, 0.06);
-  /* Backward-compatible alias */
+  --border-hairline: #D5D9E0;
+  --border-subtle: #C4CAD4;
+  --border-strong: #9AA3B2;
+  --border-faint: #E4E7EC;
   --border: var(--border-hairline);
 
-  /* 3. Text & Ink Hierarchy (WCAG AA >= 4.5:1 on Dark Shell) */
-  --ink: #F4F5F7;
-  --ink-secondary: #C3CBD8;
-  --ink-muted: #8490A4;
+  /* 3. Graphite Ink Hierarchy (WCAG AA >= 4.5:1 verified) */
+  --ink: #14171C;
+  --ink-secondary: #3A4250;
+  --ink-muted: #525B6B;
 
-  /* 4. Brand Accent & Semantic States (STRICT: 1 Primary CTA / Screen) */
-  --accent: #F08224;
-  --accent-hover: #FF963D;
-  --accent-soft: rgba(240, 130, 36, 0.14);
-  --accent-border: rgba(240, 130, 36, 0.46);
+  /* 4. Restrained Semantic Accents (Signal Vermilion / Amber / Emerald) */
+  /* Primary CTA / Active Step ONLY — zero #F08224 neon orange slop */
+  --accent: #E5482B;
+  --accent-cta: #D43B1F;
+  --accent-cta-hover: #BD3117;
+  --accent-hover: #BD3117;
+  --accent-ink: #FFFFFF;
+  --accent-text: #B93218;
+  --accent-soft: #FDECE9;
+  --accent-border: rgba(229, 72, 43, 0.36);
 
-  --ok: #10B981;
-  --ok-soft: rgba(16, 185, 129, 0.14);
-  --ok-border: rgba(16, 185, 129, 0.45);
+  /* Amber — New-Runner / Internal Decal Warning ONLY */
+  --warn: #D98A1A;
+  --warn-text: #8A4B08;
+  --warn-soft: #FEF3C7;
+  --warn-border: rgba(217, 138, 26, 0.42);
 
-  --warn: #F59E0B;
-  --warn-soft: rgba(245, 158, 11, 0.14);
-  --warn-border: rgba(245, 158, 11, 0.45);
+  /* Emerald — Completed State / Retired Runner ONLY */
+  --ok: #16A34A;
+  --ok-cta: #15803D;
+  --ok-text: #147336;
+  --ok-soft: #E6F7EC;
+  --ok-border: rgba(22, 163, 74, 0.38);
 
-  --danger: #EF4444;
-  --danger-soft: rgba(239, 68, 68, 0.14);
-  --danger-border: rgba(239, 68, 68, 0.45);
+  /* Danger — Errors & Live Recording ONLY */
+  --danger: #DC2626;
+  --danger-text: #B91C1C;
+  --danger-soft: rgba(220, 38, 38, 0.10);
+  --danger-border: rgba(220, 38, 38, 0.36);
 
-  /* 5. Elevated Drafting Paper & Glare-Free Runner Tray Surfaces */
-  --paper-sheet: #F8F7F4;
-  --paper-sheet-shadow: 0 16px 44px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.30);
-  --paper-sheet-border: rgba(255, 255, 255, 0.12);
-  --runner-tray: #E6E9EF;
+  /* 5. Exact 12 Canonical --bp-* Blueprint & Runner Visual Tokens (Synced 1:1 with src/manual2d.js) */
+  --bp-canvas: #F7F8FA;
+  --bp-surface: #FFFFFF;
+  --bp-surface-alt: #ECEEF2;
+  --bp-ink: #14171C;
+  --bp-muted: #5C6574;
+  --bp-grid: #D5D9E0;
+  --bp-border: #B8C0CC;
+  --bp-accent: #E5482B;
+  --bp-amber-bg: #FEF3C7;
+  --bp-amber-ink: #92400E;
+  --bp-emerald: #16A34A;
+  --bp-tray: #ECEFF3;
+
+  /* 6. Theme-Synced Drafting Sheet & Runner Tray Surfaces (Zero White Slabs in Dark!) */
+  --paper-sheet: var(--bp-surface);
+  --paper-sheet-border: var(--border-hairline);
+  --paper-sheet-shadow: 0 6px 20px rgba(20, 23, 28, 0.06), 0 1px 3px rgba(20, 23, 28, 0.04);
+  --paper: var(--bp-surface);
+  --paper-subtle: var(--bp-surface-alt);
+  --paper-ink: var(--bp-ink);
+  --paper-secondary: var(--ink-secondary);
+  --paper-muted: var(--bp-muted);
+  --paper-border: var(--border-hairline);
+  --paper-accent: var(--accent-text);
+  --paper-ok: var(--ok-text);
+  --runner-tray: var(--bp-tray);
   --runner-tray-pad: 12px;
 
-  /* Backward-compatible paper & legacy desk aliases (migrated by Agent 3) */
-  --desk-bg: #EAE7E0;
-  --desk-bar: #F7F6F2;
-  --desk-border: #D9D5CC;
-  --paper: #FFFFFF;
-  --paper-subtle: #F8F7F4;
-  --paper-ink: #111318;
-  --paper-secondary: #374151;
-  --paper-muted: #626A78;
-  --paper-border: #DDD9D0;
-  --paper-accent: #C95B0E;
-  --paper-ok: #15803D;
-
-  /* 6. Floating Glassmorphism Tokens (Spline / Shapr3D HUD) */
-  --glass-bg: rgba(14, 17, 24, 0.72);
-  --glass-bg-strong: rgba(14, 17, 24, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.10);
+  /* 7. Floating Frosted HUD Surface (Titanium Frosted Light) */
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --glass-bg-strong: rgba(255, 255, 255, 0.95);
+  --glass-border: rgba(20, 23, 28, 0.12);
   --glass-blur: 14px;
-  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 8px 24px rgba(20, 23, 28, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
 
-  /* 7. Typography Scale (Vietnamese Diacritic-Safe) */
+  /* 8. 3D Stage Cyclorama Backdrop (Titanium Studio Light) */
+  --stage-bg-radial: radial-gradient(circle at 50% 42%, #FAFBFD 0%, #EFF1F4 62%, #E3E7EE 100%);
+
+  /* 9. Typography Scale (Space Grotesk + Be Vietnam Pro + JetBrains Mono) */
+  --font-display: 'Space Grotesk', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --lh-compact: 1.48;
+  --lh-compact: 1.45;
   --lh-body: 1.55;
 
-  /* 8. Spacing & Radii Scale (.mech-switch/.mech-deck <= 6px; no unbounded pill radius) */
+  /* 10. Spacing & Crisp Mechanical Radii (STRICT <= 6px on controls, ZERO 999px) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -84,39 +116,123 @@
   --space-5: 20px;
   --space-6: 24px;
 
-  --radius-mech: 5px;
-  --radius-xs: 4px;
+  --radius-xs: 3px;
   --radius-sm: 4px;
+  --radius-mech: 4px;
   --radius: 5px;
-  --radius-md: 8px;
+  --radius-md: 6px;
   --radius-lg: 6px;
-  --radius-xl: 12px;
-  --radius-pill: 20px;
 
   /* Dynamic Viewer Scale Variables */
   --pdf2d-scale: 1;
-  --pdforig-scale: 1;
+  --orig-ref-pct: 100%;
 
-  /* 9. Motion Curves & Durations */
+  /* 11. Mechanical Snap Motion Curves & Durations (150ms–200ms) */
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-fast: 150ms;
   --dur-base: 180ms;
-  --dur-slow: 220ms;
+  --dur-slow: 200ms;
 
-  /* 10. Thin Dark Mode Scrollbar Tokens */
+  /* 12. Dual-Theme Technical Scrollbar Tokens */
   --scrollbar-size: 6px;
-  --scrollbar-thumb: rgba(255, 255, 255, 0.15);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+  --scrollbar-thumb: rgba(20, 23, 28, 0.18);
+  --scrollbar-thumb-hover: rgba(20, 23, 28, 0.34);
+}
+
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 1. Graphite Dark Surface Hierarchy */
+  --bg-app: #111317;
+  --bg-panel: #171B22;
+  --bg-surface: #1E232D;
+  --bg-elev: #252B37;
+  --bg-hover: #28303E;
+
+  --dot-grid-ink: rgba(238, 240, 244, 0.065);
+
+  /* 2. Dark Hairline Borders */
+  --border-hairline: #2A303D;
+  --border-subtle: #353D4E;
+  --border-strong: #4A556B;
+  --border-faint: #1E2430;
+  --border: var(--border-hairline);
+
+  /* 3. Light Ink Hierarchy (WCAG AA+ on Graphite Dark) */
+  --ink: #EEF0F4;
+  --ink-secondary: #C0C7D4;
+  --ink-muted: #95A0B3;
+
+  /* 4. Restrained Semantic Accents (Dark Calibrated) */
+  --accent: #E5482B;
+  --accent-cta: #D43B1F;
+  --accent-cta-hover: #C43419;
+  --accent-hover: #F06449;
+  --accent-ink: #FFFFFF;
+  --accent-text: #F47258;
+  --accent-soft: #2E1714;
+  --accent-border: rgba(240, 100, 73, 0.42);
+
+  --warn: #D98A1A;
+  --warn-text: #F5B642;
+  --warn-soft: #2B200B;
+  --warn-border: rgba(217, 138, 26, 0.48);
+
+  --ok: #16A34A;
+  --ok-cta: #15803D;
+  --ok-text: #34D399;
+  --ok-soft: #11261B;
+  --ok-border: rgba(34, 197, 94, 0.46);
+
+  --danger: #EF4444;
+  --danger-text: #F87171;
+  --danger-soft: rgba(239, 68, 68, 0.16);
+  --danger-border: rgba(239, 68, 68, 0.44);
+
+  /* 5. Exact 12 Canonical --bp-* Blueprint & Runner Visual Tokens (Graphite Dark — ZERO White Slabs!) */
+  --bp-canvas: #111317;
+  --bp-surface: #171B22;
+  --bp-surface-alt: #1E232D;
+  --bp-ink: #EEF0F4;
+  --bp-muted: #9CA6B8;
+  --bp-grid: #232936;
+  --bp-border: #2E3646;
+  --bp-accent: #F06449;
+  --bp-amber-bg: #2B200B;
+  --bp-amber-ink: #FCD34D;
+  --bp-emerald: #22C55E;
+  --bp-tray: #1A1F28;
+
+  /* 6. Dark Sheet & Tray Shadows */
+  --paper-sheet-shadow: 0 12px 32px rgba(0, 0, 0, 0.44), 0 1px 3px rgba(0, 0, 0, 0.28);
+
+  /* 7. Floating Frosted HUD (Graphite Dark) */
+  --glass-bg: rgba(23, 27, 34, 0.84);
+  --glass-bg-strong: rgba(23, 27, 34, 0.94);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* 8. 3D Stage Cyclorama Backdrop (Graphite Dark) */
+  --stage-bg-radial: radial-gradient(circle at 50% 42%, #1C212C 0%, #141820 62%, #111317 100%);
+
+  /* 12. Dark Scrollbars */
+  --scrollbar-thumb: rgba(238, 240, 244, 0.16);
+  --scrollbar-thumb-hover: rgba(238, 240, 244, 0.30);
 }
 
 /* =====================================================================
-   BASE RESET, TYPOGRAPHY, SCROLLBARS & CORE SHELL PRIMITIVES
+   BASE RESET, ARCHITECTURAL DOT-GRID, TYPOGRAPHY & CORE PRIMITIVES
    ===================================================================== */
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
 
 html, body {
   margin: 0;
@@ -124,7 +240,9 @@ html, body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  background: var(--bg-app);
+  background-color: var(--bg-app);
+  background-image: radial-gradient(circle, var(--dot-grid-ink) 1px, transparent 1px);
+  background-size: var(--dot-grid-size) var(--dot-grid-size);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 14px;
@@ -133,9 +251,31 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
-  color-scheme: dark;
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+:root[data-theme="dark"] body {
+  background-color: #111317;
+  color: #EEF0F4;
+}
+
+h1, h2, h3,
+.studio-brand,
+.workshop-title,
+.brand-title,
+.hangar-hero-title,
+.hangar-card-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.mono,
+code,
+#timelineSeqCounter,
+#kpiDoneSteps {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 * {
@@ -152,22 +292,32 @@ html, body {
 }
 *::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
-  border-radius: 6px;
+  border-radius: 4px;
 }
 *::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
 }
 
-.lbl-short { display: none; }
+.lbl-short {
+  display: none;
+}
 
-button, select, input, textarea { font: inherit; color: inherit; }
+button, select, input, textarea {
+  font: inherit;
+  color: inherit;
+}
+
 button, a, [role="button"], [role="tab"], select {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 .ic {
   width: 15px;
@@ -179,9 +329,12 @@ button, a, [role="button"], [role="tab"], select {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.ic-sm { width: 13.5px; height: 13.5px; }
+.ic-sm {
+  width: 13.5px;
+  height: 13.5px;
+}
 
-.app-shell {
+.app-root {
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -192,9 +345,76 @@ button, a, [role="button"], [role="tab"], select {
   overflow: hidden;
 }
 
-.mobile-only { display: none !important; }
-.desktop-only { display: inline-flex; }
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Technical Corner Crosshair Registration Utility */
+.tech-crosshair-frame {
+  position: relative;
+}
+.tech-crosshair-frame::before,
+.tech-crosshair-frame::after {
+  content: '+';
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--border-strong);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.72;
+}
+.tech-crosshair-frame::before {
+  top: 4px;
+  left: 6px;
+}
+.tech-crosshair-frame::after {
+  bottom: 4px;
+  right: 6px;
+}
+
+/* Theme Toggle Button (Shared on Hangar & Workshop Headers) */
+.theme-toggle-btn {
+  height: 32px;
+  padding: 0 9px;
+  border-radius: var(--radius-mech);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.theme-toggle-btn .ic-theme-moon { display: none; }
+.theme-toggle-btn .ic-theme-sun { display: inline-block; }
+[data-theme="dark"] .theme-toggle-btn .ic-theme-moon { display: inline-block; }
+[data-theme="dark"] .theme-toggle-btn .ic-theme-sun { display: none; }
+
+.mobile-only {
+  display: none !important;
+}
+.desktop-only {
+  display: inline-flex;
+}
 
 @media (pointer: coarse) {
-  input, select, textarea { font-size: 16px !important; }
+  input, select, textarea {
+    font-size: 16px !important;
+  }
 }

@@ -234,10 +234,11 @@ print(json.dumps(stats))
       expect(svg).toContain('is-scan-crop');
       expect(svg).toContain(`viewBox="${crop.x} ${crop.y} ${crop.w} ${crop.h}"`);
       expect(svg).toContain('preserveAspectRatio="xMidYMid meet"');
-      expect(svg).toContain(`<image href="${compactPack[crop.sheet]}" x="0" y="0" width="${crop.sheetW}" height="${crop.sheetH}"/>`);
-      if (code === 'A8') {
-        expect(svg).toContain('A8 ×2');
-      }
+      const expectedImgClass = (code === 'PE_A47' || code === 'DECAL') ? 'runner-scan-img is-color-sheet' : 'runner-scan-img';
+      expect(svg).toContain(`<image href="${compactPack[crop.sheet]}" x="0" y="0" width="${crop.sheetW}" height="${crop.sheetH}" class="${expectedImgClass}"/>`);
+      expect(svg).toContain('fill="var(--bp-tray, #ECEFF3)"');
+      expect(svg).not.toContain('runner-crop-overlay');
+      expect(svg).not.toContain('<text');
       pushXML(`runner_crop_${code}`, svg);
     }
 
@@ -789,7 +790,7 @@ describe('M1 • Adversarial Hardening: Prototype-Pollution, Null/Primitive Inpu
     validateXmlStrings(items);
   });
 
-  test('renderRunnerVisualCardSVG clips full-sheet <image> via zero-ID inner <svg overflow="hidden">, fits A8/F3 badges & >=4-char fallback codes, and Master Decal footer strips avoid overlap', () => {
+  test('renderRunnerVisualCardSVG clips full-sheet <image> via zero-ID inner <svg overflow="hidden">, keeps A8/F3 scan-crops 100% overlay-free, fits >=4-char fallback codes, and Master Decal footer strips avoid overlap', () => {
     const compactPack = {};
     for (const sheet of ['runners_a', 'runners_b', 'runners_c', 'runners_d', 'sec12_03b']) {
       compactPack[sheet] = 'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
@@ -801,13 +802,19 @@ describe('M1 • Adversarial Hardening: Prototype-Pollution, Null/Primitive Inpu
       expect(svg).toContain(
         `<svg x="${crop.x}" y="${crop.y}" width="${crop.w}" height="${crop.h}" viewBox="${crop.x} ${crop.y} ${crop.w} ${crop.h}" overflow="hidden" style="overflow:hidden">`
       );
+      expect(svg).not.toContain('runner-crop-overlay');
+      expect(svg).not.toContain('<text');
     }
 
-    // A8 bottom-right pill fits strictly inside [crop.x + 2, crop.x + crop.w - 2] = [178, 330]
+    // Round 6 §3.4: A8 & F3 scan-crops must remain 100% unobstructed (zero overlay pills or text over image)
     const a8Svg = renderRunnerVisualCardSVG('A8', KIT, compactPack);
-    expect(a8Svg).toContain('x="228"');
-    expect(a8Svg).toContain('width="102"');
-    expect(a8Svg).toContain('KHUNG TAY 32p • GỘP A5');
+    expect(a8Svg).not.toContain('runner-crop-overlay');
+    expect(a8Svg).not.toContain('KHUNG TAY 32p');
+    expect(a8Svg).not.toContain('<text');
+    const f3Svg = renderRunnerVisualCardSVG('F3', KIT, compactPack);
+    expect(f3Svg).not.toContain('runner-crop-overlay');
+    expect(f3Svg).not.toContain('THANH BAY 10p');
+    expect(f3Svg).not.toContain('<text');
 
     // Procedural fallback >= 4-char code shifts header labelX dynamically (> 42) and widens corner plate (> 52)
     const extraFb = renderRunnerVisualCardSVG('EXTRA1', {}, null);

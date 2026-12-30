@@ -1,30 +1,29 @@
-# RX-93 ν Gundam Double Fin Funnel — 3D & 2D Assembly Workshop Studio
+# Multi-Kit Mecha Studio — Xưởng Lắp Ráp 3D & Bản Vẽ 2D Đa Hãng
 
-Ứng dụng web tương tác hỗ trợ lắp ráp mô hình **Farmer's Creation (Fortune Meow GK) 1/100 MG RX-93 ν Gundam Double Fin Funnel** gồm **12 mục, 96 bước lắp ráp (`1-1` → `12-3`), 37 vỉ nhựa Runner (`A1` → `G6`, 1.037 mảnh)** kèm Đế Bát Giác (`BASE`), Photo-Etch (`PE A47`) và tờ Decal nước (`1–181`).
+Nền tảng web tương tác hỗ trợ lắp ráp mô hình Mecha đa hãng theo phong cách **Industrial Mecha Precision** (`suite.vita.day × Siêu Mecha Cơ Khí`, hỗ trợ song song **Titanium Matte Light `#F2F3F5`** & **Graphite Dark `#111317`** đồng bộ 100%).
 
 - **URL trực tuyến (Google Cloud Run):** https://rx93-3d-studio-ric3662jta-el.a.run.app
+- **Bộ kit nạp động qua `public/kits/index.json` (6 hãng mẫu sẵn sàng cắm thêm không cần sửa code):**
+  - Farmer's Creation — **RX-93 ν Gundam Double Fin Funnel** (`rx93-nu-verka`, 96 bước, 37 vỉ + 3 phụ kiện, 37 trang scan gốc)
+  - Bandai — **RX-78-2 Beyond Global** (`rx78-beyond-global`, 24 bước, 6 vỉ)
+  - Motor Nuclear — **MNQ-XH05 Ao Bing** (`mnq-xh05-aobing`, 28 bước, 12 vỉ)
+  - In Era+ — **Ruling Type 01** (`inera-ruling-type01`, 24 bước, 10 vỉ)
+  - SNAA — **YR-04 Lancelot** (`snaa-yr04-lancelot`, 20 bước, 8 vỉ)
+  - Kotobukiya — **Stylet XF-3** (`koto-fa001-stylet-xf3`, 22 bước, 9 vỉ)
 
 ---
 
 ## Tính năng chính
 
-1. **Xưởng 3D (Three.js WebGL 2.0)**
-   - **Tối ưu giảm 63.5% lượt đổi vỉ** (chế độ `96 Bước Ít Đổi Vỉ`) hoặc xem theo thứ tự `Sách Gốc`.
-   - **Thanh điều khiển tinh gọn 1 hàng trên + 1 thanh dưới:** 4 chế độ chính (`Lắp từng bước`, `Phim 3D`, `Full Kit`, `Decal 1 lượt`) + 1 popover **`Hiển thị`** gom toàn bộ tùy chọn chỉnh 1 lần (`Sơn GK / Xám CAD`, `X-Ray Đủ / Mờ / Khung`, `Decal Theo bước / Ko Decal / Dán 1 lượt`, `Chỉ hiện cụm đang lắp`, `Soi riêng bước này`, `Nhãn Part`, `12 Fin Funnel`, `Cảnh cắt vỉ trong Phim 3D`).
-   - **Phim 3D Full 96 bước** có cảnh tách vỉ trên giá treo bên hông (Hangar Side-Rack) + cho phép xoay tự do góc nhìn & xuất video `.webm` từ menu phụ ở thanh dưới.
-   - **Camera chuẩn CAD** (`zoomToCursor`, tâm xoay tự bám cụm part đang lắp, quỹ đạo cầu không xuyên thân khi đảo `Trước ↔ Sau`, nhấp đúp khóa tâm chi tiết).
-   - **Tiện ích lắp rảnh tay:** thu gọn 2 cột trái/phải để phóng to khung 3D, phím tắt (`←`/`→` chuyển bước, `Space` phát/dừng, `Enter` đánh dấu **Đã lắp + Bước tiếp theo**, `Esc` đóng khung phụ), và **Xem nhanh (Slide-over / Split View)** `Sách 2D Bước này` & `Sách Gốc Scan` ngay cạnh mô hình 3D mà không mất góc camera.
-   - **Cách ly lỗi WebGL:** luồng khởi tạo giao diện và các tab tĩnh tách khỏi WebGL (`try/catch` + `webglcontextlost`), nên nếu thiết bị không bật WebGL sẽ hiện thông báo rõ ràng kèm nút thử lại trong khi `Sách 2D`, `Sách Gốc` và `37 Runner` vẫn dùng bình thường.
-2. **Sách 2D (96 Bước + Phụ lục `#97`)**
-   - Bản vẽ SVG kỹ thuật tinh gọn (không còn danh sách checkbox cắt từng part rườm rà), hiển thị dải chip vật tư `Giữ / +Hộp / Vứt vỏ`.
-   - 3 chế độ Decal đồng bộ tức thì với 3D (`Theo bước`, `Ko Decal`, `Dán 1 lượt cuối` — tự động giữ cảnh báo dán mắt lõi kín `#181` ở Bước `1-1` + Phụ lục `#97` 10 vùng dán `DZ-01` → `DZ-10`).
-3. **Sách Gốc Scan (37 trang)**
-   - Toàn bộ 37 trang sách hướng dẫn đã cắt phẳng, khử nền tối, có mục lục và khung phóng to.
-4. **37 Runner (Trạm kiểm hộp 40 mục)**
-   - Ảnh scan cắt nét từng vỉ (`A1`–`G6` + `BASE`, `PE A47`, `DECAL`), tick kiểm hộp độc lập với tiến độ cắt vỉ.
-   - **Tìm kiếm theo tên vỉ hoặc mã part** (ví dụ gõ `B12`, `B1-12`, `G1-26` sẽ chỉ đúng vỉ chứa part đó và liệt kê các bước lắp có dùng để nhảy thẳng vào 3D/2D).
-5. **Lưu tiến độ offline & đồng bộ Cloud**
-   - Tự động lưu tức thì vào `localStorage` và hỗ trợ đăng nhập Google để đồng bộ qua Firestore.
+1. **Hangar Catalog (`/`)**
+   - Header tối giản `56px` (tìm kiếm, lọc tỷ lệ, chuyển giao diện Sáng/Tối, đăng nhập Google).
+   - Lưới Bento Split Showcase theo hãng với thanh tiến độ cá nhân từng bộ kit và 1 nút `Vào Xưởng`.
+2. **Xưởng Lắp (`/kit/:kitId`) — Top bar 1 hàng `52px`, đúng 3 tab (`Xưởng 3D`, `Sách 2D`, `Kho Vỉ (N)`)**
+   - **Xưởng 3D (Three.js WebGL 2.0):** Engine đa kit động ([kit3dRegistry.js](src/kit3dRegistry.js) + [sculptParts.js](src/sculptParts.js)), thanh timeline thống nhất ở đáy (`Phát/Dừng`, thanh tua, tốc độ, `[Bước này | Toàn bộ]`, `Cắt vỉ`, xuất `.webm`), Drawer lộ trình bước thu gọn theo cụm lắp ráp không cắt chữ, camera chuẩn CAD và cách ly lỗi WebGL an toàn.
+   - **Sách 2D:** Bản vẽ SVG kỹ thuật đồng bộ 2 theme qua hệ 12 token `--bp-*` (không nền trắng chói ở Dark Mode), mỗi mảnh chỉ nằm ở **1 khay chi tiết + checklist duy nhất**, 1 công tắc Decal đồng bộ 3D và modal `Xem ảnh gốc đối chiếu` (`#origRefModal`).
+   - **Kho Vỉ:** 1 dãy chip lọc ngang gọn, tìm mã vỉ & mã mảnh (hỗ trợ cả số tròn `A1⑦`), thẻ ảnh vỉ hài hòa theme không đè nhãn lên ảnh vỉ (`A8`).
+3. **Lưu tiến độ offline & đồng bộ Cloud theo từng `kitId`**
+   - Tự động lưu `localStorage` và hỗ trợ đăng nhập Google đồng bộ Firestore (`rx93-studio-db`, `firestore.rules` hỗ trợ cả `rx93_<uid>` cũ lẫn `<kitSlug>_<uid>` đa kit).
 
 ---
 
@@ -33,29 +32,31 @@
 ```text
 .
 ├── public/
-│   ├── index.html          # Khung giao diện chính (v3.0 Dark Shell)
-│   ├── styles/             # CSS tách module (tokens, shell-3d, docs-runners, motion)
-│   ├── bundle.js           # Bundle frontend (esbuild từ src/client.js)
-│   └── manuals/*.webp      # 37 trang sách scan gốc dạng WebP
+│   ├── index.html          # Khung SPA Multi-Kit Mecha Studio (Light/Dark)
+│   ├── kits/
+│   │   ├── index.json      # Danh mục bộ kit nạp động (cắm thêm kit không sửa code)
+│   │   └── <kitId>/kit.json # Dữ liệu bước, vỉ, màu sắc & bản vẽ của từng bộ kit
+│   ├── styles/             # CSS tách module (tokens, hangar, shell-3d, docs-runners, motion)
+│   ├── bundle.js           # Bundle frontend gọn ~1.60 MiB (esbuild, 0 base64 WebP)
+│   └── manuals/*.webp      # 37 trang sách scan gốc của RX-93 dạng WebP
 ├── src/
-│   ├── client.js           # Entrypoint frontend, UI state, WebGL isolation, tabs, search
-│   ├── sculptParts.js      # Engine 3D Three.js (329 part, 12 Fin Funnel, sprue, decal)
-│   ├── manual2d.js         # Engine vẽ SVG 2D, 40 ảnh cắt vỉ Runner, 10 vùng Decal
-│   ├── ui/                 # Module UI mở rộng (Studio IBL/3D HUD & Blueprint/Runner gallery)
-│   ├── firebaseClient.js   # Kết nối Firebase Auth + Firestore
-│   ├── kit_complete.json   # Dữ liệu chuẩn 96 bước & 37 vỉ
-│   └── manualPack.json     # Dữ liệu nhúng ảnh sách scan
-├── scripts/                # Script Python xử lý dữ liệu kit & cắt trang sách
+│   ├── client.js           # SPA router (/ & /kit/:kitId), Xưởng 3 tab, WebGL isolation
+│   ├── kitLoader.js        # Nạp động catalog & kit JSON kèm cache/AbortSignal
+│   ├── kit3dRegistry.js    # Engine 3D Three.js đa kit & đồng bộ ánh sáng Light/Dark
+│   ├── sculptParts.js      # Engine 3D chi tiết RX-93 (329 part, 12 Fin Funnel, sprue, decal)
+│   ├── manual2d.js         # Engine vẽ SVG 2D đa kit (--bp-* tokens) & thẻ Kho Vỉ sạch
+│   ├── ui/                 # Module Hangar Catalog, Studio 3D IBL & Docs/Runners helpers
+│   └── firebaseClient.js   # Kết nối Firebase Auth + Firestore đa kit theo kitId
+├── scripts/                # Script sinh dữ liệu đa kit & cắt trang sách
 ├── tests/
-│   ├── unit/               # Unit tests (Bun test — 47/47 PASS)
-│   └── e2e/                # Playwright WebGL 2.0 E2E tests (190 bài, Desktop & Mobile)
-├── server.js               # Express static server + anti-cache headers + /api/health
-├── firestore.rules         # Quy tắc bảo mật Firestore (9 khóa hợp lệ)
+│   ├── unit/               # Unit tests (Bun test — 139/139 PASS)
+│   └── e2e/                # Playwright WebGL 2.0 E2E (319/319 PASS) & chụp ảnh 1440×900
+├── server.js               # Express static + SPA fallback (/kit/:kitId) + /api/health
+├── firestore.rules         # Quy tắc bảo mật Firestore (hỗ trợ rx93 & đa kit)
 ├── package.json
 ├── .gcloudignore           # Danh sách loại trừ khi deploy Cloud Run
-├── DESIGN_SPEC.md          # Đặc tả hệ thống thiết kế v3.0 (tokens, wireframe, 3D playbook)
-├── PLATFORM_ROADMAP.md     # Kiến trúc mở rộng Open-Core Web SaaS đa kit & AI pipeline
-└── UX_OVERHAUL_PLAN.md     # Tài liệu đặc tả tối ưu UX v2.1
+├── DESIGN_SPEC.md          # Đặc tả hệ thống thiết kế
+└── PLATFORM_ROADMAP.md     # Kiến trúc mở rộng Open-Core Web SaaS đa kit & AI pipeline
 ```
 
 ---

@@ -1,20 +1,31 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D1016">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0D1016">
-  <meta name="color-scheme" content="dark light">
-  <title>RX-93 ν Gundam — Xưởng 3D, Phim Lắp Ráp & Sách 96 Bước</title>
+  <meta name="theme-color" id="metaThemeColor" content="#F2F3F5">
+  <meta name="color-scheme" content="light dark">
+  <title>Mecha Studio — Xưởng Lắp Ráp 3D &amp; Sách 2D Đa Hãng</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/tokens.css?v=5">
-  <link rel="stylesheet" href="/styles/shell-3d.css?v=5">
-  <link rel="stylesheet" href="/styles/docs-runners.css?v=5">
-  <link rel="stylesheet" href="/styles/motion.css?v=5">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/tokens.css?v=6">
+  <link rel="stylesheet" href="/styles/hangar.css?v=6">
+  <link rel="stylesheet" href="/styles/shell-3d.css?v=6">
+  <link rel="stylesheet" href="/styles/docs-runners.css?v=6">
+  <link rel="stylesheet" href="/styles/motion.css?v=6">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('mecha_studio_theme_v1');
+      var resolvedTheme = savedTheme === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = resolvedTheme;
+      var metaEl = document.getElementById('metaThemeColor');
+      if (metaEl) metaEl.setAttribute('content', resolvedTheme === 'dark' ? '#111317' : '#F2F3F5');
+    } catch (e) {
+      document.documentElement.dataset.theme = 'light';
+    }
+  </script>
 </head>
 <body>
   <!-- Unified Architectural SVG Icon Sprite -->
@@ -29,9 +40,7 @@
     <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M20 13.5 11.5 22 2 12.5V3h9.5L20 11.5a1.4 1.4 0 0 1 0 2Z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor"/></symbol>
     <symbol id="ic-scissors" viewBox="0 0 24 24"><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.5 8.5 19 19M19 5 8.5 15.5"/></symbol>
     <symbol id="ic-layers" viewBox="0 0 24 24"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></symbol>
-    <symbol id="ic-palette" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9.5" cy="9.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="9.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="14" r="1.2" fill="currentColor"/><path d="M14.5 14.5a2 2 0 1 0 2.5 2"/></symbol>
     <symbol id="ic-focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/></symbol>
-    <symbol id="ic-xray" viewBox="0 0 24 24"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13h6.5l-1 9 8.5-11h-6.5l1-9Z"/></symbol>
     <symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
     <symbol id="ic-prev" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-9 6 9 6V6Z"/></symbol>
@@ -40,400 +49,419 @@
     <symbol id="ic-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
     <symbol id="ic-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
     <symbol id="ic-printer" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 14h10v7H7v-7Z"/></symbol>
-    <symbol id="ic-arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
     <symbol id="ic-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 19.5h19L12 3Z"/><path d="M12 9.5v4.5M12 17h.01"/></symbol>
     <symbol id="ic-cloud" viewBox="0 0 24 24"><path d="M7 18h10.5a4 4 0 0 0 .7-7.9A5.5 5.5 0 0 0 7.4 8.7 4 4 0 0 0 7 18Z"/></symbol>
     <symbol id="ic-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5V4Z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
-    <symbol id="ic-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></symbol>
-    <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
     <symbol id="ic-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2M11 8v6M8 11h6"/></symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.3-4.3"/></symbol>
     <symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-    <symbol id="ic-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M17 9.5h4M3 14.5h4M17 14.5h4"/><path d="M10.5 9.5 14.5 12l-4 2.5v-5Z"/></symbol>
     <symbol id="ic-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3v-4Z"/></symbol>
     <symbol id="ic-orbit" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.3"/><path d="M3 12a9 9 0 0 1 15.5-6.3"/><path d="M18.5 2.5v3.5h-3.5M5.5 21.5V18H9"/></symbol>
-    <symbol id="ic-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
-    <symbol id="ic-panel-right" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
-    <symbol id="ic-split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></symbol>
-    <symbol id="ic-more" viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="18" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="ic-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
   </svg>
 
-  <div class="app-shell">
-    <header class="top-bar">
-      <div class="brand-block">
-        <div class="brand-mark">ν93</div>
-        <div class="brand-ident">
-          <h1 class="brand-title">RX-93 ν Gundam</h1>
-          <span class="brand-tag">GK 1/100</span>
-        </div>
-      </div>
-
-      <nav id="mainTabsList" class="main-tabs" role="tablist" aria-label="Điều hướng chính">
-        <div id="mainTabSlider" class="tab-slider" aria-hidden="true"></div>
-        <button type="button" role="tab" aria-selected="true" aria-controls="tab-3d" class="tab-btn is-active" data-tab="3d" data-main-tab="studio">
-          <svg class="ic" aria-hidden="true"><use href="#ic-cube"/></svg>
-          <span>Xưởng 3D</span>
-        </button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tab-2d" class="tab-btn" data-tab="2d" data-main-tab="manual2d">
-          <svg class="ic" aria-hidden="true"><use href="#ic-book"/></svg>
-          <span>Sách 2D</span>
-        </button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tab-manual" class="tab-btn" data-tab="manual" data-main-tab="original">
-          <svg class="ic" aria-hidden="true"><use href="#ic-scan"/></svg>
-          <span>Sách Gốc</span>
-        </button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tab-runners" class="tab-btn" data-tab="runners" data-main-tab="runners">
-          <svg class="ic" aria-hidden="true"><use href="#ic-grid"/></svg>
-          <span>37 Runner</span>
-        </button>
-      </nav>
-
-      <div class="header-progress-wrap">
-        <button type="button" id="btnHeaderProgress" class="header-progress-btn" aria-expanded="false" aria-controls="headerProgressPopover" title="Xem chi tiết tiến độ, thống kê rút hộp & đồng bộ Google Cloud">
-          <span id="headerProgressDot" class="header-progress-dot" aria-hidden="true"></span>
-          <strong id="kpiDoneSteps">0/96</strong>
-          <span class="header-progress-caret" aria-hidden="true">▾</span>
-        </button>
-
-        <div id="headerProgressPopover" class="header-progress-popover" role="region" aria-label="Chi tiết tiến độ và đồng bộ Cloud" aria-hidden="true">
-          <div class="hpp-header">
-            <span class="hpp-title">Tiến độ &amp; Đồng bộ Cloud</span>
-            <span class="hpp-badge">RX-93</span>
-          </div>
-          <div class="hpp-stats">
-            <div class="hpp-stat-row is-ok">
-              <span>Rút hộp tối ưu</span>
-              <strong id="kpiBoxFetch">99 (-63.5%)</strong>
-            </div>
-            <div class="hpp-stat-row">
-              <span>Vỉ đã cắt hết (vứt vỏ)</span>
-              <strong id="kpiRetiredRunners">0/37</strong>
-            </div>
-          </div>
-          <div class="studio-menu-sep"></div>
-          <div class="hpp-cloud-actions">
-            <button type="button" id="btnSaveProgress" class="btn btn-sm btn-elev-accent">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-save"/></svg>
-              <span>Lưu tiến độ</span>
-            </button>
-            <button type="button" id="btnGoogleAuth" class="btn btn-sm">Đăng nhập Google</button>
-          </div>
-          <div id="cloudSaveStatus" class="save-status">Đã tự lưu trên thiết bị này • Đăng nhập Google để đồng bộ đa thiết bị.</div>
-          <a id="iframePopupFallback" class="iframe-open-link" href="#" target="_blank" rel="noopener" hidden>Mở trong tab trình duyệt mới để đăng nhập Google</a>
-        </div>
-      </div>
-
-      <div class="top-progress-track" aria-hidden="true">
-        <div id="topProgressFill" class="top-progress-fill"></div>
-      </div>
-    </header>
-
+  <div class="app-root">
     <!-- ===================================================================
-         TAB 1: XƯỞNG 3D — ANAHEIM MECHANICAL WORKSHOP CONSOLE
+         VIEW 1: HANGAR CATALOG HOME PAGE (/)
          =================================================================== -->
-    <main id="tab-3d" role="tabpanel" data-panel="studio" data-tab-panel="3d" class="studio-grid">
-      <aside id="studioStepsDrawer" class="sidebar-left" aria-label="Lộ trình 96 bước lắp ráp">
-        <div class="route-switcher">
-          <div class="drawer-head-row">
-            <span class="panel-title">Lộ trình 96 bước lắp</span>
-            <button type="button" class="btn btn-sm mobile-only" data-close-drawer>
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg>
-              <span>Đóng</span>
-            </button>
+    <section id="view-hangar" class="hangar-view" aria-label="Kho Mô Hình Mecha Studio">
+      <header id="hangarHeader" class="hangar-header">
+        <div class="hangar-brand">
+          <span class="hangar-brand-mark" aria-hidden="true">MS</span>
+          <div class="hangar-brand-text">
+            <span class="hangar-brand-name studio-brand">Mecha Studio</span>
+            <span class="hangar-brand-sub">MULTI-KIT PRECISION</span>
           </div>
-          <div class="segmented" role="group" aria-label="Chế độ thứ tự lắp">
-            <button type="button" id="btnModeSmart" class="active">96 Bước Ít Đổi Vỉ</button>
-            <button type="button" id="btnModeOrig">Sách Gốc</button>
-          </div>
-          <select id="selSectionJump" class="field-select" aria-label="Lọc theo bộ phận">
-            <option value="all">Tất cả 12 Mục (96 bước)</option>
-            <option value="1">Mục 1: Đầu RX-93 (1-1 → 1-3)</option>
-            <option value="2">Mục 2: Ngực & Thân Trên (2-1 → 2-10)</option>
-            <option value="3">Mục 3: Hai Tay & Giáp Vai (3-2 → 3-16)</option>
-            <option value="4">Mục 4: Eo & Giáp Váy (4-1 → 4-10)</option>
-            <option value="5">Mục 5: Đôi Chân & Hợp Thể (5-1 → 5-14)</option>
-            <option value="6">Mục 6: Backpack & 4 Vernier (6-1 → 6-12)</option>
-            <option value="7">Mục 7: New Hyper Bazooka (7-1 → 7-8)</option>
-            <option value="8">Mục 8: Beam Rifle (8-1 → 8-6)</option>
-            <option value="9">Mục 9: Beam Saber (9-1)</option>
-            <option value="10">Mục 10: Khiên GK & 4 Tên Lửa (10-1 → 10-7)</option>
-            <option value="11">Mục 11: 12 Double Fin Funnel (11-1 → 11-7)</option>
-            <option value="12">Mục 12: Base & Full-Loadout (12-1 → 12-3)</option>
+        </div>
+
+        <div class="hangar-header-controls">
+          <label class="hangar-search-wrap" for="hangarSearchInput">
+            <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-search"/></svg>
+            <input
+              type="search"
+              id="hangarSearchInput"
+              class="hangar-search-input"
+              name="kitSearch"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Tìm mã kit, tên mô hình, hãng…"
+              aria-label="Tìm kiếm bộ kit theo mã, tên hoặc hãng"
+            >
+          </label>
+
+          <select id="hangarScaleFilter" class="hangar-scale-select" aria-label="Lọc theo tỷ lệ mô hình">
+            <option value="all">Mọi tỷ lệ</option>
+            <option value="1/100">Tỷ lệ 1/100</option>
+            <option value="1/144">Tỷ lệ 1/144</option>
           </select>
         </div>
-        <div id="timelineList" class="timeline-list"></div>
-      </aside>
 
-      <section class="center-stage">
-        <div class="mech-console-header">
-          <!-- SINGLE COMPACT TOP BAR: 4 STAGE MODES (LEFT) + HIỂN THỊ & COLLAPSE TOGGLES (RIGHT) -->
-          <div class="mech-stage-row" role="toolbar" aria-label="Thanh chế độ Xưởng 3D">
-            <button type="button" id="btnOpenStepsDrawer" class="mech-switch is-active mobile-only" data-open-drawer="studioStepsDrawer" aria-label="Mở danh sách 96 bước lắp">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-menu"/></svg>
-              <span>Bước</span>
-            </button>
+        <div class="hangar-header-actions">
+          <button
+            type="button"
+            id="btnHangarThemeToggle"
+            class="theme-toggle-btn"
+            data-theme-toggle
+            aria-label="Chuyển giao diện Sáng / Tối"
+            title="Chuyển Titanium Matte Light / Graphite Dark"
+          >
+            <svg class="ic ic-sm ic-theme-sun" aria-hidden="true"><use href="#ic-sun"/></svg>
+            <svg class="ic ic-sm ic-theme-moon" aria-hidden="true"><use href="#ic-moon"/></svg>
+            <span class="theme-toggle-lbl" data-theme-label>Sáng</span>
+          </button>
 
-            <button type="button" id="btnToggleLeftSidebar" class="mech-switch desktop-only" aria-pressed="false" aria-label="Thu gọn hoặc mở cột lộ trình 96 bước" title="Thu gọn / mở cột trái để phóng to khung 3D">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-panel-left"/></svg>
-            </button>
+          <button type="button" id="btnHangarAuth" class="hangar-auth-btn">
+            <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-cloud"/></svg>
+            <span id="hangarAuthLabel">Đăng nhập</span>
+          </button>
+        </div>
+      </header>
 
-            <div class="mech-deck mech-stage-deck" role="group" aria-label="4 chế độ chính Xưởng 3D">
-              <button type="button" id="btnModeAssemble" class="mech-switch is-active" data-stage-mode="assemble" aria-pressed="true" title="Lắp từng bước 1 → 96 kèm giá vỉ Runner 3D và mũi tên dẫn hướng khớp nối">
-                <span class="mech-led" aria-hidden="true"></span>
-                <span class="mech-code">01</span>
-                <span class="lbl-full">Lắp từng bước</span><span class="lbl-short">Lắp</span>
-              </button>
-              <button type="button" id="btnCinemaMenu" class="mech-switch" data-stage-mode="cinema" aria-pressed="false" aria-expanded="false" aria-controls="cinemaMenuPopover" title="Chiếu Phim 3D Full 96 bước hoặc lặp riêng bước hiện tại (vẫn xoay tự do góc camera)">
-                <span class="mech-led" aria-hidden="true"></span>
-                <span class="mech-code">02</span>
-                <span class="lbl-full">Phim 3D</span><span class="lbl-short">Phim</span>
-              </button>
-              <button type="button" id="btnFullHeroView" class="mech-switch" data-stage-mode="fullkit" aria-pressed="false" title="Xem trước mô hình hoàn chỉnh 329 part không làm mất bước đang lắp">
-                <span class="mech-led" aria-hidden="true"></span>
-                <span class="mech-code">03</span>
-                <span class="lbl-full">Full Kit</span><span class="lbl-short">Full</span>
-              </button>
-              <button type="button" id="btnModeDecalPass" class="mech-switch is-emerald" data-stage-mode="decal_pass" aria-pressed="false" title="Chế độ Dán Decal 1 Lượt sau khi lắp thô — bay camera qua 10 vùng cơ thể DZ-01..DZ-10">
-                <span class="mech-led" aria-hidden="true"></span>
-                <span class="mech-code">04</span>
-                <span class="lbl-full">Decal 1 lượt</span><span class="lbl-short">Decal</span>
-              </button>
+      <main class="hangar-body">
+        <div class="hangar-container">
+          <div class="hangar-hero">
+            <div class="hangar-hero-copy">
+              <h1 class="hangar-hero-title">Xưởng Lắp Ráp 3D &amp; Bản Vẽ 2D Đa Hãng</h1>
+              <p class="hangar-hero-desc">
+                Chọn bộ kit để mở không gian lắp ráp 3D trực quan, sơ đồ 2D tách vỉ tối ưu và kho kiểm vỉ đồng bộ tiến độ riêng từng mô hình.
+              </p>
             </div>
-
-            <div class="mech-stage-aux">
-              <button type="button" id="btnStudioOptions" class="mech-switch" aria-haspopup="menu" aria-expanded="false" aria-controls="studioOptionsPopover" title="Tùy chỉnh Màu Sơn GK/Xám CAD, X-Ray, Decal, Nhãn Part, 12 Funnel, Cắt Vỉ và phạm vi hiển thị">
-                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-sliders"/></svg>
-                <span>Hiển thị</span>
-                <span id="studioOptionsDot" class="opt-indicator-dot" hidden aria-hidden="true"></span>
-              </button>
-              <button type="button" id="btnToggleRightSidebar" class="mech-switch desktop-only" aria-pressed="false" aria-label="Thu gọn hoặc mở cột chi tiết bước" title="Thu gọn / mở cột phải để phóng to khung 3D">
-                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-panel-right"/></svg>
-              </button>
-            </div>
-
-            <!-- Cinema Playback Popover (Clean: Playback Only, No Duplicate Decal/Cut/Export!) -->
-            <div id="cinemaMenuPopover" class="studio-popover is-left" role="menu" aria-label="Chọn kiểu chiếu Phim 3D">
-              <button type="button" id="btnStartFullMovie" class="studio-menu-item" role="menuitem">
-                <span class="studio-menu-left">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-film"/></svg>
-                  <span class="studio-menu-stack">
-                    <span>Chiếu Phim Full 96 Bước (1 → 96)</span>
-                    <span class="studio-menu-sub">Tự động lắp toàn bộ kit • kéo chuột xoay góc tự do</span>
-                  </span>
-                </span>
-              </button>
-              <button type="button" id="btnStartStepVideo" class="studio-menu-item" role="menuitem">
-                <span class="studio-menu-left">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-play"/></svg>
-                  <span class="studio-menu-stack">
-                    <span>Chiếu Video Riêng Bước Này</span>
-                    <span class="studio-menu-sub">Lặp mượt tách vỉ → đóng khớp chi tiết bước đang xem</span>
-                  </span>
-                </span>
-              </button>
-            </div>
-
-            <!-- Unified "Hiển thị" Display Settings Popover (Single Canonical Home for All View Settings!) -->
-            <div id="studioOptionsPopover" class="studio-popover display-popover" role="dialog" aria-label="Tùy chỉnh hiển thị Xưởng 3D">
-              <div class="display-pop-section">
-                <div class="display-pop-label">
-                  <span>Màu bề mặt mô hình</span>
-                </div>
-                <div class="display-seg-row" role="group" aria-label="Chế độ màu mô hình">
-                  <button type="button" class="mech-switch is-active" data-color-mode="verified" aria-pressed="true" title="7 tông màu nhựa & sơn GK chuẩn của RX-93">
-                    <span class="mech-led" aria-hidden="true"></span>
-                    <span class="mech-swatch-cluster" aria-hidden="true">
-                      <span class="mech-swatch" style="background:#E7ECF3"></span>
-                      <span class="mech-swatch" style="background:#1E232C"></span>
-                      <span class="mech-swatch" style="background:#EB7A1C"></span>
-                    </span>
-                    <span>Sơn GK</span>
-                  </button>
-                  <button type="button" class="mech-switch" data-color-mode="gray_cad" aria-pressed="false" title="4 sắc độ Xám Sơn Lót Mr. Surfacer 1000 để soi đường rãnh & khớp vát">
-                    <span class="mech-led" aria-hidden="true"></span>
-                    <span class="mech-swatch-cluster" aria-hidden="true">
-                      <span class="mech-swatch" style="background:#D6DCE5"></span>
-                      <span class="mech-swatch" style="background:#94A0B2"></span>
-                      <span class="mech-swatch" style="background:#4C5564"></span>
-                    </span>
-                    <span>Xám CAD</span>
-                  </button>
-                </div>
-                <p id="displayColorHint" class="display-pop-hint">Sơn GK chuẩn 7 tông màu thực tế của RX-93 Double Fin Funnel.</p>
-              </div>
-
-              <div class="studio-menu-sep"></div>
-
-              <div class="display-pop-section">
-                <div class="display-pop-label">
-                  <span>X-Ray khung xương</span>
-                </div>
-                <div class="display-seg-row is-3col" role="group" aria-label="Chế độ X-Ray khung xương">
-                  <button type="button" class="mech-switch is-active" data-xray-mode="off" aria-pressed="true" title="Đóng đủ vỏ giáp đặc 100%">
-                    <span class="mech-led" aria-hidden="true"></span><span>Đủ giáp</span>
-                  </button>
-                  <button type="button" class="mech-switch" data-xray-mode="ghost" aria-pressed="false" title="Giáp ngoài trong suốt 16% để soi khung xương bên trong">
-                    <span class="mech-led" aria-hidden="true"></span><span>X-Ray mờ</span>
-                  </button>
-                  <button type="button" class="mech-switch" data-xray-mode="frame_only" aria-pressed="false" title="Tháo toàn bộ vỏ giáp, chỉ giữ khung xương cơ khí">
-                    <span class="mech-led" aria-hidden="true"></span><span>Khung</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="studio-menu-sep"></div>
-
-              <div class="display-pop-section">
-                <div class="display-pop-label">
-                  <span>Chế độ Decal (đồng bộ 3D & Sách 2D)</span>
-                </div>
-                <div class="display-seg-row is-3col" role="group" aria-label="Chế độ Decal đồng bộ 3D và 2D">
-                  <button type="button" class="mech-switch is-emerald is-active" data-decal-mode="step" aria-pressed="true" title="Hiển thị decal ngay theo từng bước lắp">
-                    <span class="mech-led" aria-hidden="true"></span><span>Theo bước</span>
-                  </button>
-                  <button type="button" class="mech-switch is-emerald" data-decal-mode="none" aria-pressed="false" title="Nhựa sạch không dán decal (Clean Build)">
-                    <span class="mech-led" aria-hidden="true"></span><span>Ko Decal</span>
-                  </button>
-                  <button type="button" class="mech-switch is-emerald" data-decal-mode="batch_end" aria-pressed="false" title="Lắp thô sạch (giữ mắt chìm #181) rồi dán decal 1 lượt cuối">
-                    <span class="mech-led" aria-hidden="true"></span><span>Dán 1 lượt</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="studio-menu-sep"></div>
-
-              <div class="display-pop-section">
-                <div class="display-pop-label">
-                  <span>Hiển thị xưởng & Phim 3D</span>
-                </div>
-                <div class="display-toggle-list">
-                  <button type="button" id="btnWorkshopScope" class="studio-menu-item is-on" role="menuitemcheckbox" aria-checked="true" aria-pressed="true">
-                    <span class="studio-menu-left">
-                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-layers"/></svg>
-                      <span class="studio-menu-stack">
-                        <span>Chỉ hiện cụm đang lắp</span>
-                        <span class="studio-menu-sub">Tắt để thấy toàn thân đang ghép dần</span>
-                      </span>
-                    </span>
-                    <span class="menu-state-dot"></span>
-                  </button>
-                  <button type="button" id="btnWorkshopIsolate" class="studio-menu-item" role="menuitemcheckbox" aria-checked="false" aria-pressed="false">
-                    <span class="studio-menu-left">
-                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-focus"/></svg>
-                      <span class="studio-menu-stack">
-                        <span>Soi riêng bước này</span>
-                        <span class="studio-menu-sub">Tạm ẩn các bước cũ để soi khớp đang gắn</span>
-                      </span>
-                    </span>
-                    <span class="menu-state-dot"></span>
-                  </button>
-                  <button type="button" id="btnToggleLabels" class="studio-menu-item is-on" role="menuitemcheckbox" aria-checked="true" aria-pressed="true">
-                    <span class="studio-menu-left">
-                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-tag"/></svg>
-                      <span>Hiện nhãn mũi tên mã Part (L)</span>
-                    </span>
-                    <span class="menu-state-dot"></span>
-                  </button>
-                  <button type="button" id="btnToggleFunnel" class="studio-menu-item" role="menuitemcheckbox" aria-checked="false" aria-pressed="false">
-                    <span class="studio-menu-left">
-                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-bolt"/></svg>
-                      <span>Phóng đội hình 12 cánh Fin Funnel</span>
-                    </span>
-                    <span class="menu-state-dot"></span>
-                  </button>
-                  <button type="button" id="btnCinemaRunnerCuts" class="studio-menu-item is-on" data-cinema-runner-cuts="popover" role="menuitemcheckbox" aria-checked="true" aria-pressed="true">
-                    <span class="studio-menu-left">
-                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-scissors"/></svg>
-                      <span class="studio-menu-stack">
-                        <span>Cảnh cắt vỉ Runner trong Phim 3D</span>
-                        <span id="cinemaRunnerCutsSub" class="studio-menu-sub">Đang BẬT — Hiện giá vỉ Side-Rack & vòng cắt kìm</span>
-                      </span>
-                    </span>
-                    <span class="menu-state-dot"></span>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <div id="hangarCatalogStats" class="hangar-hero-telemetry" aria-live="polite"></div>
           </div>
 
-          <!-- WHISPER-THIN FLOATING GLASS TELEMETRY CHIP (0px LAYOUT FOOTPRINT, E2E F11 PARITY) -->
-          <div id="workshopExplainBar" class="workshop-explain-bar" role="status" aria-live="polite">
-            <div class="explain-main-line">
-              <span id="workshopExplainCode" class="mech-code explain-code">01 • LẮP RÁP</span>
-              <span id="workshopExplainTitle" class="explain-title">Lắp Từng Bước (96 Bước Ít Đổi Vỉ)</span>
-              <span id="workshopExplainSwatches" class="explain-swatches"></span>
-              <span id="workshopExplainMeta" class="explain-meta"></span>
-            </div>
-            <p id="workshopExplainDesc" class="explain-desc">Hiển thị vỉ Runner 3D bên hông, vòng kìm cắt và mũi tên dẫn hướng khớp nối theo từng bước lắp.</p>
+          <div class="hangar-filter-bar">
+            <div id="hangarBrandFilters" class="hangar-brand-filters" role="group" aria-label="Lọc theo hãng sản xuất"></div>
+            <div id="hangarResultMeta" class="hangar-result-meta mono" aria-live="polite"></div>
           </div>
 
-          <!-- CONTEXTUAL BANNER A: NON-DESTRUCTIVE FULL-KIT PREVIEW RETURN BAR (HIDDEN IN NORMAL ASSEMBLY) -->
-          <div id="fullKitReturnBanner" class="fullkit-return-banner" hidden>
-            <div class="fk-banner-info">
-              <span class="mech-code">FULL KIT 329 PART</span>
-              <span id="fullKitSavedStepText">Đang xem trước RX-93 Hoàn Chỉnh — Tiến độ lắp giữ nguyên tại #01/96 • Bước 1-1</span>
-            </div>
-            <button type="button" id="btnReturnToActiveStep" class="mech-switch is-active" data-return-assemble="1">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-layers"/></svg>
-              <span id="btnReturnToActiveStepLabel">Quay lại Bước 1-1</span>
+          <div id="hangarShowcase" class="hangar-bento-showcase">
+            <article id="hangarFeaturedCard" class="hangar-featured-card hangar-kit-card" data-kit-id=""></article>
+            <div id="hangarKitGrid" class="hangar-kit-grid" aria-live="polite"></div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 2: MULTI-KIT WORKSHOP (/kit/:kitId) — 52px TOP BAR + EXACT 3 TABS
+         =================================================================== -->
+    <div id="view-workshop" class="workshop-view app-shell" hidden>
+      <header id="workshopTopBar" class="top-bar">
+        <div class="topbar-left">
+          <button type="button" id="btnBackHangar" class="topbar-back-btn" title="Quay về Hangar chọn mô hình khác">
+            <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-arrow-left"/></svg>
+            <span>Hangar</span>
+          </button>
+
+          <div class="kit-switcher-wrap">
+            <button type="button" id="kitSwitcher" class="kit-switcher-btn workshop-title" aria-haspopup="listbox" aria-expanded="false" aria-controls="kitSwitcherPopover" title="Chuyển đổi bộ kit mô hình">
+              <span id="kitSwitcherDot" class="kit-switcher-dot" aria-hidden="true"></span>
+              <span id="kitSwitcherLabel" class="kit-switcher-label">Đang tải…</span>
+              <span class="kit-switcher-caret" aria-hidden="true">▾</span>
             </button>
           </div>
-
-          <!-- CONTEXTUAL BANNER B: 3D MASTER DECAL PASS TOUR BAR (ONLY IN DECAL_PASS MODE) -->
-          <div id="decalPassHudBar" class="decal-pass-hud" hidden></div>
         </div>
 
-        <div id="stageWorkspaceSplit" class="stage-workspace-split">
+        <nav id="mainTabsList" class="main-tabs" role="tablist" aria-label="Điều hướng Xưởng Lắp Ráp">
+          <div id="mainTabSlider" class="tab-slider" aria-hidden="true"></div>
+          <button type="button" role="tab" aria-selected="true" aria-controls="tab-3d" class="tab-btn is-active" data-tab="3d" data-main-tab="studio">
+            <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-cube"/></svg>
+            <span>Xưởng 3D</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="tab-2d" class="tab-btn" data-tab="2d" data-main-tab="manual2d">
+            <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-book"/></svg>
+            <span>Sách 2D</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="tab-runners" class="tab-btn" data-tab="runners" data-main-tab="runners">
+            <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-grid"/></svg>
+            <span id="tabRunnersLabel">Kho Vỉ</span>
+          </button>
+        </nav>
+
+        <div class="topbar-right">
+          <button
+            type="button"
+            id="btnWorkshopThemeToggle"
+            class="theme-toggle-btn"
+            data-theme-toggle
+            aria-label="Chuyển giao diện Sáng / Tối"
+            title="Chuyển Titanium Matte Light / Graphite Dark"
+          >
+            <svg class="ic ic-sm ic-theme-sun" aria-hidden="true"><use href="#ic-sun"/></svg>
+            <svg class="ic ic-sm ic-theme-moon" aria-hidden="true"><use href="#ic-moon"/></svg>
+            <span class="theme-toggle-lbl" data-theme-label>Sáng</span>
+          </button>
+
+          <div class="header-progress-wrap">
+            <button type="button" id="btnHeaderProgress" class="header-progress-btn" aria-expanded="false" aria-controls="headerProgressPopover" title="Xem chi tiết tiến độ, thống kê rút hộp &amp; đồng bộ Google Cloud">
+              <span id="headerProgressDot" class="header-progress-dot" aria-hidden="true"></span>
+              <strong id="kpiDoneSteps">0 / 0</strong>
+              <span class="header-progress-caret" aria-hidden="true">▾</span>
+            </button>
+
+            <div id="headerProgressPopover" class="header-progress-popover" role="region" aria-label="Chi tiết tiến độ và đồng bộ Cloud" aria-hidden="true">
+              <div class="hpp-header">
+                <span class="hpp-title">Tiến độ &amp; Đồng bộ Cloud</span>
+                <span id="hppKitBadge" class="hpp-badge">KIT</span>
+              </div>
+              <div class="hpp-stats">
+                <div class="hpp-stat-row is-ok">
+                  <span>Rút hộp tối ưu</span>
+                  <strong id="kpiBoxFetch">0</strong>
+                </div>
+                <div class="hpp-stat-row">
+                  <span>Vỉ đã cắt hết (vứt vỏ)</span>
+                  <strong id="kpiRetiredRunners">0 / 0</strong>
+                </div>
+              </div>
+              <div class="studio-menu-sep"></div>
+              <div class="hpp-cloud-actions">
+                <button type="button" id="btnSaveProgress" class="btn btn-sm btn-elev-accent">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-save"/></svg>
+                  <span>Lưu tiến độ</span>
+                </button>
+                <button type="button" id="btnGoogleAuth" class="btn btn-sm">Đăng nhập Google</button>
+              </div>
+              <div id="cloudSaveStatus" class="save-status">Đã tự lưu cục bộ cho bộ kit này • Đăng nhập Google để đồng bộ đa thiết bị.</div>
+              <a id="iframePopupFallback" class="iframe-open-link" href="#" target="_blank" rel="noopener" hidden>Mở trong tab trình duyệt mới để đăng nhập Google</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="top-progress-track" aria-hidden="true">
+          <div id="topProgressFill" class="top-progress-fill"></div>
+        </div>
+      </header>
+
+      <div id="kitSwitcherPopover" class="kit-switcher-popover studio-popover" role="listbox" aria-label="Danh sách bộ kit mô hình" aria-hidden="true"></div>
+
+      <!-- =================================================================
+           TAB 1: XƯỞNG 3D — ZERO-OVERLAP WORKBENCH + GROUPED DRAWER + TIMELINE
+           ================================================================= -->
+      <main id="tab-3d" role="tabpanel" data-panel="studio" data-tab-panel="3d" class="studio-grid">
+        <aside id="stepsDrawer" class="steps-drawer" aria-label="Lộ trình các bước lắp ráp">
+          <div class="steps-drawer-header">
+            <div class="drawer-head-row">
+              <span id="stepsDrawerHeading" class="panel-title">Lộ trình lắp ráp</span>
+              <button type="button" class="btn btn-sm" data-close-drawer aria-label="Đóng bảng lộ trình">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg>
+                <span>Đóng</span>
+              </button>
+            </div>
+            <div class="segmented" role="group" aria-label="Chế độ thứ tự lắp">
+              <button type="button" id="btnModeSmart" class="active">Ít Đổi Vỉ</button>
+              <button type="button" id="btnModeOrig">Thứ Tự Gốc</button>
+            </div>
+          </div>
+          <div id="timelineList" class="timeline-list steps-drawer-list"></div>
+        </aside>
+
+        <section class="center-stage">
+          <!-- Flow Zone 1: Top Console Strip (Zero Overlap with Viewport!) -->
+          <div class="studio-top-strip">
+            <div class="mech-stage-row" role="toolbar" aria-label="Thanh chế độ Xưởng 3D">
+              <button type="button" id="btnToggleStepsDrawer" class="mech-switch" aria-expanded="false" aria-controls="stepsDrawer" title="Mở hoặc thu gọn bảng lộ trình các bước theo cụm">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-menu"/></svg>
+                <span>Lộ trình</span>
+              </button>
+
+              <div class="mech-deck mech-stage-deck" role="group" aria-label="Chế độ hiển thị sân khấu 3D">
+                <button type="button" id="btnModeAssemble" class="mech-switch is-active" data-stage-mode="assemble" aria-pressed="true" title="Lắp từng bước kèm giá vỉ 3D và mũi tên dẫn hướng khớp nối">
+                  <span class="mech-led" aria-hidden="true"></span>
+                  <span class="mech-code">01</span>
+                  <span class="lbl-full">Lắp từng bước</span><span class="lbl-short">Lắp</span>
+                </button>
+                <button type="button" id="btnFullHeroView" class="mech-switch" data-stage-mode="fullkit" aria-pressed="false" title="Xem trước mô hình hoàn chỉnh không làm mất bước đang lắp">
+                  <span class="mech-led" aria-hidden="true"></span>
+                  <span class="mech-code">02</span>
+                  <span class="lbl-full">Full Kit</span><span class="lbl-short">Full</span>
+                </button>
+                <button type="button" id="btnModeDecalPass" class="mech-switch is-emerald" data-stage-mode="decal_pass" aria-pressed="false" title="Chế độ Dán Decal 1 Lượt sau khi lắp thô — bay camera qua từng vùng dán">
+                  <span class="mech-led" aria-hidden="true"></span>
+                  <span class="mech-code">03</span>
+                  <span class="lbl-full">Decal 1 lượt</span><span class="lbl-short">Decal</span>
+                </button>
+              </div>
+
+              <div class="mech-stage-aux">
+                <button type="button" id="btnStudioOptions" class="mech-switch" aria-haspopup="menu" aria-expanded="false" aria-controls="studioOptionsPopover" title="Tùy chỉnh Màu Sơn / Xám CAD, X-Ray, Decal, Nhãn Part và Phạm Vi Hiển Thị">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-sliders"/></svg>
+                  <span>Hiển thị</span>
+                  <span id="studioOptionsDot" class="opt-indicator-dot" hidden aria-hidden="true"></span>
+                </button>
+
+                <div id="studioOptionsPopover" class="studio-popover display-popover" role="dialog" aria-label="Tùy chỉnh hiển thị Xưởng 3D">
+                  <div class="display-pop-section">
+                    <div class="display-pop-label"><span>Màu bề mặt mô hình</span></div>
+                    <div class="display-seg-row" role="group" aria-label="Chế độ màu mô hình">
+                      <button type="button" class="mech-switch is-active" data-color-mode="verified" aria-pressed="true">
+                        <span class="mech-led" aria-hidden="true"></span>
+                        <span class="mech-swatch-cluster" id="verifiedColorSwatches" aria-hidden="true">
+                          <span class="mech-swatch" style="background:#E7ECF3"></span>
+                          <span class="mech-swatch" style="background:#1E232C"></span>
+                          <span class="mech-swatch" style="background:#E5482B"></span>
+                        </span>
+                        <span id="colorVerifiedLabel">Màu chuẩn</span>
+                      </button>
+                      <button type="button" class="mech-switch" data-color-mode="gray_cad" aria-pressed="false">
+                        <span class="mech-led" aria-hidden="true"></span>
+                        <span class="mech-swatch-cluster" aria-hidden="true">
+                          <span class="mech-swatch" style="background:#D6DCE5"></span>
+                          <span class="mech-swatch" style="background:#94A0B2"></span>
+                          <span class="mech-swatch" style="background:#4C5564"></span>
+                        </span>
+                        <span>Xám CAD</span>
+                      </button>
+                    </div>
+                    <p id="displayColorHint" class="display-pop-hint">Hiển thị đúng bảng màu vật liệu thực tế của bộ kit đang mở.</p>
+                  </div>
+
+                  <div class="studio-menu-sep"></div>
+
+                  <div class="display-pop-section">
+                    <div class="display-pop-label"><span>X-Ray khung xương</span></div>
+                    <div class="display-seg-row is-3col" role="group" aria-label="Chế độ X-Ray khung xương">
+                      <button type="button" class="mech-switch is-active" data-xray-mode="off" aria-pressed="true">
+                        <span class="mech-led" aria-hidden="true"></span><span>Đủ giáp</span>
+                      </button>
+                      <button type="button" class="mech-switch" data-xray-mode="ghost" aria-pressed="false">
+                        <span class="mech-led" aria-hidden="true"></span><span>X-Ray mờ</span>
+                      </button>
+                      <button type="button" class="mech-switch" data-xray-mode="frame_only" aria-pressed="false">
+                        <span class="mech-led" aria-hidden="true"></span><span>Khung</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="studio-menu-sep"></div>
+
+                  <div class="display-pop-section">
+                    <div class="display-pop-label"><span>Chế độ Decal (đồng bộ 3D &amp; Sách 2D)</span></div>
+                    <div class="display-seg-row is-3col" role="group" aria-label="Chế độ Decal đồng bộ 3D và 2D">
+                      <button type="button" class="mech-switch is-emerald is-active" data-decal-mode="step" aria-pressed="true">
+                        <span class="mech-led" aria-hidden="true"></span><span>Theo bước</span>
+                      </button>
+                      <button type="button" class="mech-switch is-emerald" data-decal-mode="none" aria-pressed="false">
+                        <span class="mech-led" aria-hidden="true"></span><span>Ko Decal</span>
+                      </button>
+                      <button type="button" class="mech-switch is-emerald" data-decal-mode="batch_end" aria-pressed="false">
+                        <span class="mech-led" aria-hidden="true"></span><span>Dán 1 lượt</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="studio-menu-sep"></div>
+
+                  <div class="display-pop-section">
+                    <div class="display-pop-label"><span>Hiển thị xưởng cơ khí</span></div>
+                    <div class="display-toggle-list">
+                      <button type="button" id="btnWorkshopScope" class="studio-menu-item is-on" role="menuitemcheckbox" aria-checked="true" aria-pressed="true">
+                        <span class="studio-menu-left">
+                          <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-layers"/></svg>
+                          <span class="studio-menu-stack">
+                            <span>Chỉ hiện cụm đang lắp</span>
+                            <span class="studio-menu-sub">Tắt để thấy toàn thân đang ghép dần</span>
+                          </span>
+                        </span>
+                        <span class="menu-state-dot"></span>
+                      </button>
+                      <button type="button" id="btnWorkshopIsolate" class="studio-menu-item" role="menuitemcheckbox" aria-checked="false" aria-pressed="false">
+                        <span class="studio-menu-left">
+                          <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-focus"/></svg>
+                          <span class="studio-menu-stack">
+                            <span>Soi riêng bước này</span>
+                            <span class="studio-menu-sub">Tạm ẩn các bước cũ để soi khớp đang gắn</span>
+                          </span>
+                        </span>
+                        <span class="menu-state-dot"></span>
+                      </button>
+                      <button type="button" id="btnToggleLabels" class="studio-menu-item is-on" role="menuitemcheckbox" aria-checked="true" aria-pressed="true">
+                        <span class="studio-menu-left">
+                          <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-tag"/></svg>
+                          <span>Hiện nhãn mũi tên mã Part (L)</span>
+                        </span>
+                        <span class="menu-state-dot"></span>
+                      </button>
+                      <button type="button" id="btnToggleFunnel" class="studio-menu-item" role="menuitemcheckbox" aria-checked="false" aria-pressed="false">
+                        <span class="studio-menu-left">
+                          <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-bolt"/></svg>
+                          <span id="btnToggleFunnelLabel">Triển khai vũ khí đặc biệt</span>
+                        </span>
+                        <span class="menu-state-dot"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compact Flow Mode Telemetry Bar -->
+            <div id="workshopExplainBar" class="workshop-explain-bar" role="status" aria-live="polite">
+              <div class="explain-content">
+                <div class="explain-main-line">
+                  <span id="workshopExplainCode" class="mech-code explain-code">STAGE • 01</span>
+                  <span id="workshopExplainTitle" class="explain-title">Xưởng Lắp Từng Bước</span>
+                  <span id="workshopExplainSwatches" class="explain-swatches"></span>
+                  <span id="workshopExplainMeta" class="explain-meta"></span>
+                </div>
+                <p id="workshopExplainDesc" class="explain-desc">Hiển thị giá vỉ 3D bên hông, vòng kìm cắt và mũi tên dẫn hướng khớp nối theo từng bước lắp.</p>
+              </div>
+              <button type="button" class="explain-close" data-close-explain aria-label="Thu gọn giải thích">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg>
+              </button>
+            </div>
+
+            <!-- Contextual Full-Kit Preview Return Banner -->
+            <div id="fullKitReturnBanner" class="fullkit-return-banner" hidden>
+              <div class="fk-banner-info">
+                <span id="fullKitBadgeCode" class="mech-code">FULL KIT</span>
+                <span id="fullKitSavedStepText">Đang xem trước mô hình hoàn chỉnh — tiến độ lắp được giữ nguyên.</span>
+              </div>
+              <button type="button" id="btnReturnToActiveStep" class="mech-switch is-active" data-return-assemble="1">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-layers"/></svg>
+                <span id="btnReturnToActiveStepLabel">Quay lại bước đang lắp</span>
+              </button>
+            </div>
+
+            <!-- Contextual 3D Master Decal Pass Tour Bar -->
+            <div id="decalPassHudBar" class="decal-pass-hud" hidden></div>
+          </div>
+
+          <!-- Flow Zone 2: Clean 3D Viewport -->
           <div id="viewport3d" class="viewport-3d">
             <span class="hangar-reticle is-tl" aria-hidden="true"></span>
             <span class="hangar-reticle is-tr" aria-hidden="true"></span>
             <span class="hangar-reticle is-bl" aria-hidden="true"></span>
             <span class="hangar-reticle is-br" aria-hidden="true"></span>
 
-            <canvas id="webglCanvas" role="img" aria-label="Mô hình 3D tương tác RX-93 ν Gundam. Kéo để xoay, cuộn để phóng to."></canvas>
+            <canvas id="webglCanvas" role="img" aria-label="Mô hình 3D tương tác. Kéo để xoay, cuộn để phóng to."></canvas>
             <svg id="calloutLeaderSvg" class="callout-leader-svg" aria-hidden="true"></svg>
             <div id="partLabelsLayer" class="part-labels-layer"></div>
 
-            <!-- WebGL Loading & Graceful Failure Fallback Overlay -->
-            <div id="webglStatusOverlay" class="webgl-status-overlay" role="status" aria-live="polite">
+            <!-- Clean Centered WebGL Status & Retry Card (Zero Duplicate Tab Shortcuts) -->
+            <div id="webglStatusOverlay" class="webgl-status-overlay" role="status" aria-live="polite" hidden>
               <div id="webglStatusCard" class="webgl-status-card">
                 <div id="webglStatusSpinner" class="webgl-spinner" aria-hidden="true"></div>
                 <div id="webglStatusErrorIcon" class="webgl-error-icon" hidden aria-hidden="true">
                   <svg class="ic" aria-hidden="true"><use href="#ic-alert"/></svg>
                 </div>
-                <h3 id="webglStatusTitle" class="webgl-status-title">Đang khởi tạo Xưởng 3D RX-93 ν Gundam...</h3>
-                <p id="webglStatusDesc" class="webgl-status-desc">Đang dựng 329 chi tiết cơ khí và 12 cánh Double Fin Funnel. Các tab Sách 2D, Sách Gốc và 37 Runner luôn sẵn sàng mở bất cứ lúc nào.</p>
+                <h3 id="webglStatusTitle" class="webgl-status-title">Đang khởi tạo Xưởng 3D…</h3>
+                <p id="webglStatusDesc" class="webgl-status-desc">Đang dựng mô hình 3D kỹ thuật cho bộ kit đang chọn.</p>
                 <div id="webglStatusActions" class="webgl-status-actions" hidden>
                   <button type="button" id="btnRetryWebGL" class="btn btn-primary webgl-retry-cta">
                     <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-replay"/></svg>
                     <span>Thử khởi tạo lại 3D</span>
                   </button>
-                  <div class="webgl-fallback-shortcuts">
-                    <button type="button" class="btn btn-ghost btn-sm" data-fallback-tab="manual2d">
-                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-book"/></svg>
-                      <span>Sách 2D</span>
-                    </button>
-                    <button type="button" class="btn btn-ghost btn-sm" data-fallback-tab="original">
-                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-scan"/></svg>
-                      <span>Sách Gốc</span>
-                    </button>
-                    <button type="button" class="btn btn-ghost btn-sm" data-fallback-tab="runners">
-                      <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-grid"/></svg>
-                      <span>37 Runner</span>
-                    </button>
-                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- First-Visit Non-Blocking Tip (Dismissed Permanently After Closing) -->
-            <div id="workshopFirstVisitTip" class="first-visit-tip" hidden>
-              <div>
-                <strong>Mẹo thao tác rảnh tay:</strong> Dùng <kbd>←</kbd> <kbd>→</kbd> chuyển bước, <kbd>Space</kbd> phát/dừng, <kbd>Enter</kbd> đánh dấu <strong>Đã lắp &amp; Tiếp tục</strong>. Mọi cài đặt Màu, X-Ray, Decal, Cắt Vỉ nằm gọn trong nút <strong>Hiển thị</strong>.
-              </div>
-              <button type="button" id="btnDismissIntroTip" class="btn btn-sm" aria-label="Đóng mẹo">Đóng</button>
-            </div>
+            <!-- Animating-Only Phase Badge -->
+            <div id="animPhaseHint" class="phase-hint" hidden></div>
 
-            <!-- Sole Canonical Camera Angle Presets Dock (Visible on BOTH Desktop and Mobile) -->
+            <!-- Camera Presets Dock -->
             <div id="camPresetsDock" class="cam-presets-dock" role="group" aria-label="Góc nhìn camera 3D">
               <button type="button" class="cam-preset-btn" data-cam-angle="front">Trước</button>
               <button type="button" class="cam-preset-btn is-on" data-cam-angle="hero">45°</button>
@@ -445,419 +473,206 @@
                 <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-target"/></svg><span>Căn tâm</span>
               </button>
             </div>
-
-            <!-- Streamlined Cinema Playback HUD (Restored #btnCinemaRecord for 1-Click .webm Export) -->
-            <div id="cinemaHudBar" class="cinema-hud" hidden>
-              <div class="cinema-hud-top">
-                <div class="cinema-meta">
-                  <span id="cinemaModeBadge" class="cinema-badge">PHIM FULL 96 BƯỚC</span>
-                  <span id="cinemaTitleText" class="cinema-title">#01 / 96 • Bước 1-1 — Lõi sọ độc lập</span>
-                  <button type="button" id="btnCinemaAutoCam" class="btn btn-sm" hidden title="Bấm để camera tự bám lại góc quay đạo diễn">
-                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-target"/></svg><span>Tự bám góc</span>
-                  </button>
-                </div>
-                <div class="cinema-controls">
-                  <button type="button" id="btnCinemaSpeed" class="btn btn-sm speed-cycle-btn" title="Đổi tốc độ phim timelapse">2.0×</button>
-                  <button type="button" id="btnCinemaRecord" class="btn btn-sm" title="Quay và tải video .webm trực tiếp">
-                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-video"/></svg><span>Tải Video</span>
-                  </button>
-                  <button type="button" id="btnCinemaPause" class="btn btn-sm btn-elev-accent">
-                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-pause"/></svg><span>Dừng</span>
-                  </button>
-                  <button type="button" id="btnCinemaExit" class="btn btn-sm btn-ghost" aria-label="Thoát chế độ phim">
-                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg><span>Thoát</span>
-                  </button>
-                </div>
-              </div>
-              <div class="cinema-progress-track">
-                <div id="cinemaProgressFill" class="cinema-progress-fill"></div>
-              </div>
-            </div>
           </div>
 
-          <!-- Quick-Peek Reference Panel (Slide-Over Drawer OR Split View for Current Step 2D / Original Scan) -->
-          <aside id="studioQuickRefPane" class="quick-ref-pane" aria-label="Xem nhanh bản vẽ Sách 2D và Sách Gốc" hidden>
-            <div class="quick-ref-header">
-              <div class="quick-ref-tabs" role="group" aria-label="Chọn nguồn xem nhanh">
-                <button type="button" id="btnQuickRefMode2D" class="mech-switch is-active" data-quick-ref-mode="2d" aria-pressed="true">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-book"/></svg>
-                  <span>Sách 2D</span>
-                </button>
-                <button type="button" id="btnQuickRefModeScan" class="mech-switch" data-quick-ref-mode="scan" aria-pressed="false">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-scan"/></svg>
-                  <span>Sách Gốc</span>
-                </button>
-              </div>
-              <div class="quick-ref-actions">
-                <button type="button" id="btnQuickRefToggleSplit" class="btn btn-sm desktop-only" aria-pressed="false" title="Chuyển giữa trượt đè và chia đôi màn hình 3D | 2D">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-split"/></svg>
-                  <span>Chia đôi</span>
-                </button>
-                <button type="button" id="btnQuickRefOpenFullTab" class="btn btn-sm" title="Mở toàn bộ trang tài liệu ở tab riêng">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-arrow-ur"/></svg>
-                  <span>Tab đầy đủ</span>
-                </button>
-                <button type="button" id="btnQuickRefClose" class="btn btn-sm" aria-label="Đóng khung xem nhanh">
-                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg>
-                </button>
-              </div>
-            </div>
-            <div class="quick-ref-step-bar">
-              <strong id="quickRefStepLabel">#01 / 96 • Bước 1-1</strong>
-              <span style="font-size:10.5px;color:var(--ink-muted)">Tự đồng bộ khi chuyển bước</span>
-            </div>
-            <div id="quickRefBody" class="quick-ref-body"></div>
-          </aside>
-        </div>
-
-        <!-- Floating Glass Single-Row Bottom Playback Bar + Animating-Only Phase Badge -->
-        <div class="transport-bar">
-          <div id="animPhaseHint" class="phase-hint" hidden>Định vị vỉ Runner 3D và tách từng part ra khỏi cổng nhựa...</div>
-          <div class="transport-main-row">
-            <div class="transport-btns">
-              <button type="button" id="btnPrevStep" class="btn btn-icon btn-elev" aria-label="Bước trước" title="Bước trước (←)">
+          <!-- Flow Zone 3: Unified Bottom Playback Timeline Bar (#studioTimelineBar) -->
+          <div id="studioTimelineBar" class="studio-timeline-bar" role="toolbar" aria-label="Điều khiển diễn hoạt 3D">
+            <div class="timeline-nav-group">
+              <button type="button" id="btnStepPrev" class="btn btn-icon btn-elev" aria-label="Bước trước" title="Bước trước (←)">
                 <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-prev"/></svg>
               </button>
-              <button type="button" id="btnPlayPause" class="btn btn-elev-accent" title="Phát hoặc dừng diễn hoạt (Space)">
-                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-pause"/></svg>
-                <span>Dừng</span>
+              <button type="button" id="btnTimelinePlay" class="btn btn-elev timeline-play-btn" aria-pressed="false" title="Phát hoặc dừng diễn hoạt (Space)">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-play"/></svg>
+                <span>Phát</span>
               </button>
-              <button type="button" id="btnNextStep" class="btn btn-elev" title="Bước tiếp theo (→)">
-                <span>Tiếp</span>
+              <button type="button" id="btnStepNext" class="btn btn-icon btn-elev" aria-label="Bước kế tiếp" title="Bước tiếp theo (→)">
                 <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-next"/></svg>
               </button>
             </div>
 
             <div class="scrubber-wrap">
-              <input type="range" id="animProgressSlider" min="0" max="100" value="0" aria-label="Tiến trình diễn hoạt lắp ráp">
-              <span id="animProgressPct" class="scrubber-pct">0%</span>
+              <input type="range" id="animScrubber" min="0" max="100" value="100" aria-label="Thanh tua diễn hoạt lắp ráp">
+              <span id="animProgressPct" class="scrubber-pct">100%</span>
             </div>
 
-            <button type="button" id="btnCycleSpeed" class="btn btn-elev speed-cycle-btn" title="Bấm để đổi tốc độ diễn hoạt">1.0×</button>
-            <span id="stepCounterText" class="step-counter">1 / 96</span>
+            <span id="timelineSeqCounter" class="step-counter mono">SEQ 01 / 00</span>
 
-            <div class="transport-menu-anchor">
-              <button type="button" id="btnVideoExportMenu" class="btn btn-icon btn-elev" aria-label="Quay video .webm và tùy chọn phát lại" aria-haspopup="menu" aria-expanded="false" aria-controls="videoExportPopover" title="Quay & Tải Video (.webm) / Phát lại">
-                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-more"/></svg>
+            <button type="button" id="btnTimelineSpeed" class="btn btn-elev speed-cycle-btn" title="Đổi tốc độ phát">1.0×</button>
+
+            <div class="timeline-scope-seg" role="group" aria-label="Phạm vi phát hoạt ảnh">
+              <button type="button" class="tl-scope-btn is-active" data-playback-scope="step" aria-pressed="true">Bước này</button>
+              <button type="button" class="tl-scope-btn" data-playback-scope="full" aria-pressed="false">Toàn bộ</button>
+            </div>
+
+            <button type="button" id="btnTimelineRunnerCuts" class="btn btn-elev timeline-cut-btn is-active" data-cinema-runner-cuts="timeline" aria-pressed="true" aria-checked="true" title="Bật/tắt cảnh cắt vỉ nhựa 3D khi phát Toàn bộ">
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-scissors"/></svg>
+              <span>Cắt vỉ</span>
+            </button>
+
+            <button type="button" id="btnExportWebm" class="btn btn-elev timeline-export-btn" title="Quay và tải video .webm 30fps theo phạm vi đang chọn">
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-video"/></svg>
+              <span>.webm</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Sidebar: 3-Tier Clean Inspector (ZERO Duplicate Tab Links!) -->
+        <aside id="studioInspector" class="sidebar-right" aria-label="Chi tiết bước lắp đang chọn">
+          <div class="inspector-section tier-header-actions">
+            <div class="step-header-row">
+              <span id="stepCodeBadge" class="code-badge is-accent">SEQ 01</span>
+              <label class="check-inline">
+                <input type="checkbox" id="chkStepCompleted">
+                <span>Đã lắp</span>
+              </label>
+            </div>
+            <h2 id="stepTitleText" class="step-title">Đang tải bước lắp…</h2>
+            <p id="stepDescText" class="step-desc"></p>
+            <div id="lrWarningBanner" class="alert-inline" hidden>
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-alert"/></svg>
+              <span>Chú ý đối xứng Trái (L) / Phải (R) trước khi ép khớp.</span>
+            </div>
+
+            <button type="button" id="btnNextStep" class="btn btn-primary btn-complete-next" data-primary-cta="1" title="Đánh dấu hoàn thành bước này và chuyển ngay sang bước kế tiếp (phím Enter)">
+              <span class="btn-complete-next-left">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-check"/></svg>
+                <span id="btnNextStepLabel">Đã lắp &amp; Tiếp tục</span>
+              </span>
+              <kbd class="kbd-chip">Enter</kbd>
+            </button>
+          </div>
+
+          <div class="inspector-section tier-runners">
+            <div class="section-heading">
+              <span class="section-heading-left">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-scissors"/></svg>
+                <span>Vỉ Nhựa &amp; Mã Mảnh Bước Này</span>
+              </span>
+            </div>
+            <div id="stepRunnersBreakdown" class="step-runner-list"></div>
+          </div>
+
+          <div class="inspector-section tier-stepper">
+            <div class="section-heading">
+              <span class="section-heading-left">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-layers"/></svg>
+                <span>Trình Tự Ráp Chi Tiết ① → ② → ③</span>
+              </span>
+            </div>
+            <div id="studioMicroStepsBox"></div>
+          </div>
+
+          <div class="inspector-section tier-notes-footer">
+            <div class="section-heading">
+              <span class="section-heading-left">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-save"/></svg>
+                <span>Ghi Chú Cá Nhân</span>
+              </span>
+            </div>
+            <textarea id="builderNotesInput" name="builderNotes" class="notes-area" rows="2" autocomplete="off" aria-label="Ghi chú cá nhân cho bộ kit" placeholder="Ghi chú bước lắp, màu sơn, khớp cần lưu ý…"></textarea>
+            <div class="notes-autosave-hint">Tự động lưu cục bộ theo từng kit • Đồng bộ Cloud ở góc trên phải</div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- =================================================================
+           TAB 2: SÁCH 2D — SINGLE PART TRAY, SINGLE DECAL CONTROL, #origRefModal
+           ================================================================= -->
+      <section id="tab-2d" role="tabpanel" data-panel="manual2d" data-tab-panel="2d" hidden class="pdf-reader-shell">
+        <aside id="pdf2dOutlineDrawer" class="pdf-outline-sidebar" aria-label="Mục lục Sách 2D">
+          <div class="pdf-outline-header">
+            <div class="drawer-head-row">
+              <h2 id="pdf2dOutlineHeading">Sách 2D</h2>
+              <button type="button" class="paper-btn-outline mobile-only" data-close-drawer>
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg>
+                <span>Đóng</span>
               </button>
-              <div id="videoExportPopover" class="studio-popover is-upward" role="menu" aria-label="Xuất video .webm và phát lại">
-                <button type="button" id="btnReplayStep" class="studio-menu-item" role="menuitem">
-                  <span class="studio-menu-left">
-                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-replay"/></svg>
-                    <span>Phát lại bước này (R)</span>
-                  </span>
-                </button>
-                <div class="studio-menu-sep"></div>
-                <button type="button" id="btnQuickExportStepVideo" class="studio-menu-item" role="menuitem">
-                  <span class="studio-menu-left">
-                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-video"/></svg>
-                    <span class="studio-menu-stack">
-                      <span>Quay &amp; Tải Video Bước Này (.webm)</span>
-                      <span class="studio-menu-sub">Xuất 30fps kèm phụ đề pha cắt vỉ &amp; đóng khớp</span>
-                    </span>
-                  </span>
-                </button>
-                <button type="button" id="btnQuickExportFullVideo" class="studio-menu-item" role="menuitem">
-                  <span class="studio-menu-left">
-                    <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-video"/></svg>
-                    <span class="studio-menu-stack">
-                      <span>Quay &amp; Tải Phim Full 96 Bước (.webm)</span>
-                      <span class="studio-menu-sub">Ghi trọn bộ hành trình lắp ráp RX-93 1/100</span>
-                    </span>
-                  </span>
-                </button>
-              </div>
             </div>
+            <p id="pdf2dOutlineSub">Đồng bộ 1-1 với Xưởng 3D, khay mã mảnh thống nhất &amp; chế độ Decal.</p>
+          </div>
+          <div id="pdf2dOutlineList" class="pdf-outline-list"></div>
+        </aside>
+
+        <div class="pdf-main-column">
+          <div class="pdf-top-toolbar pdf-toolbar s2d-toolbar">
+            <div class="pdf-toolbar-left">
+              <button type="button" id="btnOpen2DOutline" class="paper-btn-outline mobile-only" data-open-drawer="pdf2dOutlineDrawer">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-menu"/></svg>
+                <span>Mục lục</span>
+              </button>
+              <span id="pdf2dPageIndicator" class="pdf-page-indicator">SEQ 01</span>
+              <select id="pdf2dPhaseJump" class="paper-select" aria-label="Nhảy nhanh tới giai đoạn"></select>
+              <button type="button" id="btnToolbarOrigRef" class="paper-btn-outline" data-open-orig-ref="" hidden aria-label="Ảnh gốc — Xem ảnh sách gốc đối chiếu" title="Xem ảnh sách gốc đối chiếu">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-scan"/></svg>
+                <span class="lbl-full">Ảnh gốc</span>
+              </button>
+              <button type="button" id="btnPrint2DPDF" class="paper-btn">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-printer"/></svg>
+                <span class="lbl-full">In PDF</span><span class="lbl-short">In</span>
+              </button>
+            </div>
+
+            <div class="pdf-toolbar-right">
+              <div id="s2dDecalControl" class="pdf-decal-bar" role="group" aria-label="Chế độ Decal Sách 2D">
+                <button type="button" class="paper-decal-btn is-active" data-decal-mode="step" aria-pressed="true">Có Decal</button>
+                <button type="button" class="paper-decal-btn" data-decal-mode="none" aria-pressed="false">Không Decal</button>
+                <button type="button" class="paper-decal-btn" data-decal-mode="batch_end" aria-pressed="false">Dán 1 Lượt</button>
+              </div>
+              <label class="pdf-zoom-control">
+                <span>Phóng</span>
+                <input type="range" id="pdf2dZoomSlider" min="75" max="125" value="100" aria-label="Phóng to thu nhỏ Sách 2D">
+                <strong id="pdf2dZoomVal">100%</strong>
+              </label>
+            </div>
+          </div>
+
+          <div id="pdf2dScrollViewport" class="pdf-scroll-viewport">
+            <div id="pdf2dPagesStack" class="pdf-pages-stack"></div>
           </div>
         </div>
       </section>
 
-      <aside class="sidebar-right">
-        <!-- TIER 1: STEP HEADER & PRIMARY ACTION -->
-        <div class="inspector-section tier-header-actions">
-          <div class="step-header-row">
-            <span id="stepCodeBadge" class="code-badge is-accent">#01 / 96 • BƯỚC 1-1</span>
-            <label class="check-inline">
-              <input type="checkbox" id="chkStepCompleted">
-              <span>Đã lắp</span>
-            </label>
-          </div>
-          <h2 id="stepTitleText" class="step-title">Lõi sọ độc lập &amp; cụm khuôn mặt cảm biến kép</h2>
-          <p id="stepDescText" class="step-desc"></p>
-          <div id="lrWarningBanner" class="alert-inline" hidden>
-            <svg class="ic" aria-hidden="true"><use href="#ic-alert"/></svg>
-            <span>Chú ý đối xứng Trái (L) / Phải (R) trước khi bóp khớp.</span>
-          </div>
+      <!-- =================================================================
+           TAB 3: KHO VỈ — SINGLE CHIP FILTER BAR & THEME-SYNCED GALLERY
+           ================================================================= -->
+      <section id="tab-runners" role="tabpanel" data-panel="runners" data-tab-panel="runners" hidden class="page-container">
+        <div class="page-container-inner">
+          <h2 id="runnersTabTitle" class="page-h2">Kho Vỉ &amp; Kiểm Hộp</h2>
+          <p id="runnersTabLead" class="page-lead">Đối chiếu từng vỉ nhựa và phụ kiện khi mở hộp; trạng thái kiểm hộp tách biệt hoàn toàn với tiến độ lắp ráp.</p>
 
-          <button type="button" id="btnCompleteAndNext" class="btn-complete-next" title="Đánh dấu hoàn thành bước này và nhảy ngay sang bước kế tiếp (phím Enter)">
-            <span class="btn-complete-next-left">
-              <svg class="ic" aria-hidden="true"><use href="#ic-check"/></svg>
-              <span id="btnCompleteAndNextLabel">Đã lắp &amp; Tiếp tục</span>
-            </span>
-            <kbd class="kbd-chip">Enter</kbd>
-          </button>
-
-          <div class="cross-links-row">
-            <button type="button" id="btnJumpTo2DPDF" class="btn btn-ghost" title="Mở nhanh bản vẽ 2D bước này ngay cạnh 3D mà không rời tab">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-book"/></svg>
-              <span>Sách 2D</span>
-            </button>
-            <button type="button" id="btnJumpToOrigScan" class="btn btn-ghost" title="Mở nhanh trang scan sách gốc của bước này ngay cạnh 3D">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-scan"/></svg>
-              <span>Sách Gốc</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- TIER 2: RUNNER & PART CHIPS -->
-        <div class="inspector-section tier-runners">
-          <div class="section-heading">
-            <span class="section-heading-left">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-scissors"/></svg>
-              <span>Vỉ Runner &amp; Mã Part Bước Này</span>
-            </span>
-          </div>
-          <div id="stepRunnersBreakdown" class="step-runner-list"></div>
-        </div>
-
-        <!-- TIER 3: VERTICAL STEPPER ① → ② → ③ -->
-        <div class="inspector-section tier-stepper">
-          <div class="section-heading">
-            <span class="section-heading-left">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-layers"/></svg>
-              <span>Trình Tự Ráp Chi Tiết ① → ② → ③</span>
-            </span>
-          </div>
-          <div id="studioMicroStepsBox"></div>
-        </div>
-
-        <!-- COMPACT AUTO-SAVE NOTES FOOTER (CLOUD SYNC HOUSED IN HEADER POPOVER) -->
-        <div class="inspector-section tier-notes-footer">
-          <div class="section-heading">
-            <span class="section-heading-left">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-save"/></svg>
-              <span>Ghi Chú Cá Nhân</span>
-            </span>
-          </div>
-          <textarea id="builderNotesInput" class="notes-area" rows="2" placeholder="Ghi chú bước lắp, màu sơn, khớp cần lưu ý..."></textarea>
-          <div class="notes-autosave-hint">Tự động lưu cục bộ • Đồng bộ Cloud ở góc trên phải</div>
-        </div>
-      </aside>
-    </main>
-
-    <!-- ===================================================================
-         TAB 2: SÁCH 2D — DECLUTTERED ABOVE-THE-FOLD BLUEPRINT + CHAPTER #97
-         =================================================================== -->
-    <section id="tab-2d" role="tabpanel" data-panel="manual2d" data-tab-panel="2d" hidden class="pdf-reader-shell">
-      <aside id="pdf2dOutlineDrawer" class="pdf-outline-sidebar" aria-label="Mục lục 96 Bước Tối Ưu Vỉ">
-        <div class="pdf-outline-header">
-          <div class="drawer-head-row">
-            <h2>Sách 2D — 96 Bước + Decal #97</h2>
-            <button type="button" class="paper-btn-outline mobile-only" data-close-drawer>
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg>
-              <span>Đóng</span>
-            </button>
-          </div>
-          <p>Đồng bộ 1-1 với Xưởng 3D, lược bỏ hộp tick lẻ để bản vẽ kỹ thuật 2D hiện ngay đầu trang.</p>
-        </div>
-        <div id="pdf2dOutlineList" class="pdf-outline-list"></div>
-      </aside>
-
-      <div class="pdf-main-column">
-        <div class="pdf-top-toolbar">
-          <div class="pdf-toolbar-left">
-            <button type="button" id="btnOpen2DOutline" class="paper-btn-outline mobile-only" data-open-drawer="pdf2dOutlineDrawer">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-menu"/></svg>
-              <span>Mục lục</span>
-            </button>
-            <span id="pdf2dPageIndicator" class="pdf-page-indicator">#01 / 96 • Bước 1-1</span>
-            <select id="pdf2dPhaseJump" class="paper-select" aria-label="Nhảy nhanh tới giai đoạn">
-              <option value="cover">Bìa & Cách Giữ Vỉ Liền Mạch</option>
-              <option value="era-1">Giai Đoạn 1: Đầu & Thân Trên (#01 → #27)</option>
-              <option value="era-2">Giai Đoạn 2: Eo & Đôi Chân (#28 → #51)</option>
-              <option value="era-3">Giai Đoạn 3: Vũ Khí, Khiên & Backpack (#52 → #86)</option>
-              <option value="era-4">Giai Đoạn 4: 12 Fin Funnel & Base (#87 → #96)</option>
-              <option value="master-decal">Phụ Lục #97: Dán Decal 1 Lượt (DZ-01 → DZ-10)</option>
-            </select>
-            <button type="button" id="btnJumpMasterDecal2D" class="paper-btn-outline" data-toc2d-jump="decalMasterPanel" title="Nhảy thẳng xuống Phụ Lục #97: 10 Trạm Dán Decal 1 Lượt">
-              <span>#97 Decal</span>
-            </button>
-            <button type="button" id="btnPrint2DPDF" class="paper-btn">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-printer"/></svg>
-              <span class="lbl-full">In PDF</span><span class="lbl-short">In</span>
-            </button>
-          </div>
-          <div class="pdf-toolbar-right">
-            <div class="pdf-decal-bar" role="group" aria-label="Chế độ Decal Sách 2D">
-              <button type="button" class="paper-decal-btn is-active" data-decal-mode="step" aria-pressed="true">Có Decal</button>
-              <button type="button" class="paper-decal-btn" data-decal-mode="none" aria-pressed="false">Không Decal</button>
-              <button type="button" class="paper-decal-btn" data-decal-mode="batch_end" aria-pressed="false">Dán 1 Lượt</button>
+          <div class="runner-toolbar-unified">
+            <div class="runner-toolbar-top-row">
+              <div class="runner-progress-block">
+                <div class="runner-progress-meta">
+                  <strong id="runnerInspectSummary" class="runner-inspect-summary">0 / 0 mục đã kiểm đủ</strong>
+                  <span id="runnerRetiredSummary" class="runner-retired-summary">Tiến độ lắp đã cắt hết &amp; vứt vỏ: 0/0 vỉ nhựa</span>
+                </div>
+                <div class="unbox-progress-track" aria-hidden="true">
+                  <div id="runnerInspectProgressFill" class="unbox-progress-fill"></div>
+                </div>
+              </div>
+              <div class="runner-toolbar-inputs">
+                <input type="search" id="runnerSearchInput" name="runnerSearch" class="field-input" autocomplete="off" spellcheck="false" aria-label="Tìm mã vỉ nhựa hoặc mã mảnh" placeholder="Tìm mã vỉ hoặc mã part (VD: A1, B1-12, SB-13, FA-CORE, H1)…">
+              </div>
             </div>
-            <label class="pdf-zoom-control">
-              <span>Phóng</span>
-              <input type="range" id="pdf2dZoomSlider" min="75" max="125" value="100">
-              <strong id="pdf2dZoomVal">100%</strong>
-            </label>
-          </div>
-        </div>
 
-        <div id="pdf2dScrollViewport" class="pdf-scroll-viewport">
-          <div id="pdf2dPagesStack" class="pdf-pages-stack"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         TAB 3: SÁCH GỐC SCAN (37 SCANNED PAGES)
-         =================================================================== -->
-    <section id="tab-manual" role="tabpanel" data-panel="original" data-tab-panel="manual" hidden class="pdf-reader-shell">
-      <aside id="pdfOrigOutlineDrawer" class="pdf-outline-sidebar" aria-label="Mục lục 37 trang sách gốc">
-        <div class="pdf-outline-header">
-          <div class="drawer-head-row">
-            <h2>Sách Gốc Scan (37 Trang)</h2>
-            <button type="button" class="paper-btn-outline mobile-only" data-close-drawer>
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg>
-              <span>Đóng</span>
-            </button>
-          </div>
-          <p>37 trang sách in gốc đã khử bóng, khôi phục đủ vỉ G3–G6, Photo-Etch A47 & Decal 1–181.</p>
-        </div>
-        <div id="pdfOrigOutlineList" class="pdf-outline-list"></div>
-      </aside>
-
-      <div class="pdf-main-column">
-        <div class="pdf-top-toolbar">
-          <div class="pdf-toolbar-left">
-            <button type="button" id="btnOpenOrigOutline" class="paper-btn-outline mobile-only" data-open-drawer="pdfOrigOutlineDrawer">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-menu"/></svg>
-              <span>Mục lục</span>
-            </button>
-            <span id="pdfOrigPageIndicator" class="pdf-page-indicator">Trang 01 / 37</span>
-            <select id="pdfOrigFilterSelect" class="paper-select" aria-label="Lọc nhóm trang">
-              <option value="all">Tất cả 37 trang Scan PDF</option>
-              <option value="runners">Bìa & Sơ Đồ Runner (5 trang)</option>
-              <option value="body">Mục 1 → 5: Cơ Thể Mobile Suit (15 trang)</option>
-              <option value="weapons">Mục 6 → 12: Backpack, Vũ Khí & 12 Funnel (17 trang)</option>
-            </select>
-          </div>
-          <div class="pdf-toolbar-right">
-            <label class="pdf-zoom-control">
-              <span>Phóng</span>
-              <input type="range" id="pdfOrigZoomSlider" min="70" max="140" value="100">
-              <strong id="pdfOrigZoomVal">100%</strong>
-            </label>
-            <button type="button" id="btnPrintOrigPDF" class="paper-btn">
-              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-printer"/></svg>
-              <span>In PDF</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="pdfOrigScrollViewport" class="pdf-scroll-viewport">
-          <div id="pdfOrigPagesStack" class="pdf-pages-stack"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         TAB 4: 37 RUNNER — VISUAL UNBOX INSPECTION STATION (40 CARDS)
-         =================================================================== -->
-    <section id="tab-runners" role="tabpanel" data-panel="runners" data-tab-panel="runners" hidden class="page-container">
-      <h2 class="page-h2">Trạm Kiểm Hộp: 37 Runner &amp; 3 Phụ Kiện (40 Mục)</h2>
-      <p class="page-lead" title="Đối chiếu ảnh từng vỉ nhựa (A1 → G6), Đế Bát Giác, Photo-Etch A47 và Tờ Decal 1–181 ngay khi khui hộp; tick kiểm đủ hoàn toàn độc lập với tiến độ vứt vỏ.">
-        Đối chiếu ảnh từng vỉ nhựa (A1 → G6), Đế Bát Giác, Photo-Etch A47 &amp; Tờ Decal 1–181 ngay khi khui hộp; tách riêng với tiến độ vứt vỏ.
-      </p>
-
-      <div class="runner-toolbar-unified">
-        <div class="runner-toolbar-top-row">
-          <div class="runner-progress-block">
-            <div class="runner-progress-meta">
-              <strong id="runnerInspectSummary" class="runner-inspect-summary">0 / 40 mục đã kiểm đủ khi mở hộp (0/37 vỉ nhựa • 0/3 phụ kiện)</strong>
-              <span id="runnerRetiredSummary" class="runner-retired-summary">Tiến độ lắp đã cắt hết &amp; vứt vỏ: 0/37 vỉ nhựa</span>
-            </div>
-            <div class="unbox-progress-track" aria-hidden="true">
-              <div id="runnerInspectProgressFill" class="unbox-progress-fill"></div>
-            </div>
+            <div id="runnerQuickFilters" class="runner-quick-filters" role="group" aria-label="Bộ lọc nhanh Kho Vỉ"></div>
           </div>
 
-          <div class="runner-toolbar-inputs">
-            <select id="runnerPhaseFilter" class="field-select" aria-label="Lọc danh mục Runner và phụ kiện">
-              <option value="all">Tất cả 40 mục (37 Runner + 3 Phụ kiện)</option>
-              <option value="runner">37 Vỉ Nhựa Runner (A1 → G6)</option>
-              <option value="accessory">3 Phụ Kiện Hộp (BASE, PE A47, DECAL)</option>
-              <option value="hub">Kệ Thường Trực (6 vỉ G1 → G6)</option>
-              <option value="1">Vứt vỏ Giai Đoạn 1 (ST-01 → ST-06)</option>
-              <option value="2">Vứt vỏ Giai Đoạn 2 (ST-07 → ST-12)</option>
-              <option value="3">Vứt vỏ Giai Đoạn 3 (ST-13 → ST-19)</option>
-              <option value="4">Vứt vỏ Giai Đoạn 4 (ST-20 → ST-21)</option>
-            </select>
-            <input type="search" id="runnerSearchInput" class="field-input" placeholder="Tìm mã vỉ hoặc mã part (VD: A1, B1-12, G1-26, PE_A47)...">
-          </div>
+          <div id="runnerPartSearchResults" class="runner-part-search-panel" hidden aria-live="polite"></div>
+          <div id="runnerCardsGrid" class="runner-insp-grid"></div>
+          <details id="runnerStrategyAccordion" class="workshop-accordion"></details>
         </div>
-
-        <div id="runnerQuickFilters" class="runner-quick-filters" role="group" aria-label="Bộ lọc nhanh 40 thẻ kiểm hộp">
-          <button type="button" class="mech-switch is-active" data-runner-filter="all" aria-pressed="true">Tất cả (40)</button>
-          <button type="button" class="mech-switch" data-runner-filter="runner" aria-pressed="false">37 Vỉ Nhựa</button>
-          <button type="button" class="mech-switch is-emerald" data-runner-filter="accessory" aria-pressed="false">3 Phụ Kiện</button>
-          <button type="button" class="mech-switch" data-runner-filter="hub" aria-pressed="false">Kệ G1–G6</button>
-          <button type="button" class="mech-switch" data-runner-filter="1" aria-pressed="false">GĐ 1</button>
-          <button type="button" class="mech-switch" data-runner-filter="2" aria-pressed="false">GĐ 2</button>
-          <button type="button" class="mech-switch" data-runner-filter="3" aria-pressed="false">GĐ 3</button>
-          <button type="button" class="mech-switch" data-runner-filter="4" aria-pressed="false">GĐ 4</button>
-        </div>
-      </div>
-
-      <div id="runnerPartSearchResults" class="runner-part-search-panel" hidden aria-live="polite"></div>
-
-      <div id="runnerCardsGrid" class="runner-insp-grid"></div>
-
-      <details class="workshop-accordion">
-        <summary>Phân Tích Chiến Lược Giảm 63.5% – 75.3% Lượt Lục Hộp 37 Vỉ Nhựa</summary>
-        <div class="strategy-grid">
-          <article class="strategy-card">
-            <div class="strategy-head"><span class="strategy-name">1. Theo Thứ Tự Sách Gốc</span></div>
-            <div class="stat-big stat-bad">271 lượt bốc</div>
-            <p class="strategy-desc">347 lần đổi vỉ qua lại giữa các bước nhỏ. Phải liên tục lục lại hộp 37 vỉ cho từng chi tiết lẻ, đặc biệt là 6 vỉ G1–G6.</p>
-          </article>
-          <article class="strategy-card is-recommended">
-            <div class="strategy-head">
-              <span class="strategy-name">2. 96 Bước Giữ Vỉ Liền Mạch + Kệ G1–G6</span>
-              <span class="rec-pill">KHUYÊN DÙNG</span>
-            </div>
-            <div class="stat-big stat-ok">99 lượt rút (-63.5%)</div>
-            <p class="strategy-desc">117 lần giữ thẳng vỉ trên tay sang bước kế tiếp (0s tìm) + 55 lần lấy ngay trên bàn, cắt bước nào ráp xong bước đó — 0% nhầm part.</p>
-          </article>
-          <article class="strategy-card">
-            <div class="strategy-head"><span class="strategy-name">3. Cắt 1 Lượt (12 Hộp Chia Ngăn)</span></div>
-            <div class="stat-big stat-warn">37 lượt rút (-86%)</div>
-            <p class="strategy-desc">Chỉ phù hợp khi bạn có sẵn 12 hộp có nắp dán nhãn từng bước và muốn cắt sạch toàn bộ 1.037 mảnh trước khi lắp.</p>
-          </article>
-        </div>
-        <div class="chart-panel">
-          <h3>So Sánh Lượt Lục Hộp 37 Vỉ & Đổi Runner (96 Bước Thật)</h3>
-          <div class="bar-row">
-            <div class="bar-row-head"><span>Sách gốc — chuyển khung qua lại giữa các hình vẽ</span><strong class="stat-bad">347 lần</strong></div>
-            <div class="bar-track"><div class="bar-fill" style="width:100%;background:#EF4444"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-row-head"><span>Sách gốc — gom theo từng bước (96 bước)</span><strong class="stat-warn">271 lượt bốc</strong></div>
-            <div class="bar-track"><div class="bar-fill" style="width:78.1%;background:#F08224"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-row-head"><span>Lộ trình 96 Bước Ít Đổi Vỉ — lượt rút hộp thực tế</span><strong class="stat-ok">99 lượt (-63.5%)</strong></div>
-            <div class="bar-track"><div class="bar-fill" style="width:28.5%;background:#10B981"></div></div>
-          </div>
-        </div>
-      </details>
-    </section>
+      </section>
+    </div>
   </div>
 
   <!-- =====================================================================
-       NATIVE LIGHT-DISMISS DIALOG MODALS
+       NATIVE LIGHT-DISMISS DIALOG MODALS (100% DUAL-THEME SYNCED)
        ===================================================================== -->
   <dialog id="runnerZoomModal" closedby="any" aria-labelledby="runnerZoomTitle">
     <div class="dialog-hdr">
-      <strong id="runnerZoomTitle">Soi Chi Tiết Vỉ Runner</strong>
+      <strong id="runnerZoomTitle">Soi Chi Tiết Vỉ Nhựa</strong>
       <button type="button" class="btn btn-sm" data-close-dialog aria-label="Đóng hộp thoại soi vỉ">
         <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg><span>Đóng</span>
       </button>
@@ -865,36 +680,44 @@
     <div id="runnerZoomBody" class="dialog-body"></div>
   </dialog>
 
-  <dialog id="runnerModal" closedby="any" aria-labelledby="runnerModalTitle">
-    <div class="dialog-hdr">
-      <strong id="runnerModalTitle">Chi tiết Runner</strong>
-      <button type="button" class="btn btn-sm" data-close-dialog aria-label="Đóng">
-        <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg><span>Đóng</span>
-      </button>
-    </div>
-    <div id="runnerModalBody" class="dialog-body"></div>
-  </dialog>
-
-  <dialog id="manualZoomModal" closedby="any" aria-labelledby="manualZoomTitle">
-    <div class="dialog-hdr">
-      <strong id="manualZoomTitle">Trang sách gốc scan</strong>
-      <button type="button" class="btn btn-sm" data-close-dialog aria-label="Đóng">
-        <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg><span>Đóng</span>
-      </button>
-    </div>
-    <div class="dialog-body">
-      <img id="manualZoomImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Ảnh phóng to trang sách gốc">
-    </div>
-  </dialog>
-
   <dialog id="svg2DZoomModal" closedby="any" aria-labelledby="svg2DZoomTitle">
     <div class="dialog-hdr">
       <strong id="svg2DZoomTitle">Bản vẽ kỹ thuật 2D</strong>
-      <button type="button" class="btn btn-sm" data-close-dialog aria-label="Đóng">
+      <button type="button" class="btn btn-sm" data-close-dialog aria-label="Đóng bản vẽ 2D">
         <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg><span>Đóng</span>
       </button>
     </div>
-    <div id="svg2DZoomBody" class="dialog-body" style="background:#FFFFFF;color:#111318"></div>
+    <div id="svg2DZoomBody" class="dialog-body"></div>
+  </dialog>
+
+  <dialog id="origRefModal" class="orig-ref-dialog" closedby="any" aria-labelledby="origRefTitle">
+    <div class="dialog-hdr">
+      <strong id="origRefTitle">Ảnh sách gốc đối chiếu</strong>
+      <button type="button" id="btnOrigRefClose" class="btn btn-sm" data-close-dialog aria-label="Đóng ảnh sách gốc">
+        <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-close"/></svg>
+        <span>Đóng</span>
+      </button>
+    </div>
+    <div class="orig-ref-toolbar">
+      <div class="orig-ref-nav">
+        <button type="button" id="btnOrigRefPrev" class="btn btn-sm" aria-label="Trang trước">← Trước</button>
+        <select id="origRefPageSelect" class="paper-select" aria-label="Chọn trang sách gốc"></select>
+        <button type="button" id="btnOrigRefNext" class="btn btn-sm" aria-label="Trang sau">Sau →</button>
+      </div>
+      <label class="orig-ref-zoom-control">
+        <span>Phóng</span>
+        <input type="range" id="origRefZoomRange" min="75" max="250" step="5" value="100" aria-label="Phóng to ảnh sách gốc">
+        <strong id="origRefZoomVal">100%</strong>
+      </label>
+    </div>
+    <div id="origRefBody" class="dialog-body orig-ref-body">
+      <div id="origRefStage" class="orig-ref-stage">
+        <img id="origRefImg" alt="Ảnh trang sách gốc đối chiếu" hidden>
+        <div id="origRefEmptyMsg" class="orig-ref-empty" hidden>
+          Bộ kit này sử dụng bản vẽ kỹ thuật 2D &amp; mô hình 3D trực tiếp, chưa có ảnh scan sách giấy.
+        </div>
+      </div>
+    </div>
   </dialog>
 
   <div id="mobileDrawerBackdrop" class="mobile-drawer-backdrop"></div>
@@ -903,6 +726,6 @@
     <span id="appToastMsg"></span>
   </div>
 
-  <script src="/bundle.js?v=16"></script>
+  <script src="/bundle.js?v=20"></script>
 </body>
 </html>
