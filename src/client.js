@@ -16,7 +16,8 @@ import {
 } from './kitLoader.js';
 import {
   buildKit3DModel,
-  disposeModelRoot
+  disposeModelRoot,
+  loadKitGLBUpgrade
 } from './kit3dRegistry.js';
 import {
   render2DAssemblyDiagramSVG,
@@ -2029,8 +2030,27 @@ function bootStudioApp() {
     }
   }
 
+  let glbLoadSeq = 0;
+  let activeModelInfo = {
+    source: 'procedural',
+    glbLoaded: false,
+    glbUrl: null,
+    glbMeshCount: 0,
+    glbReplacedGroups: 0,
+    glbTriangleCount: 0
+  };
+
   function rebuild3DModelForActiveKit() {
     if (!webglEngineInitialized || !activeKitCtx) return;
+    const loadToken = ++glbLoadSeq;
+    activeModelInfo = {
+      source: 'procedural',
+      glbLoaded: false,
+      glbUrl: activeKitCtx.kit?.modelUrl || null,
+      glbMeshCount: 0,
+      glbReplacedGroups: 0,
+      glbTriangleCount: 0
+    };
     if (guideArrowsRoot) disposeTransientGroup(guideArrowsRoot);
     if (stepSprueRoot) disposeTransientGroup(stepSprueRoot);
     activeStepSprue = null;
@@ -2048,7 +2068,8 @@ function bootStudioApp() {
     }
 
     try {
-      const built = buildKit3DModel(activeKitCtx.id, gundamRoot, activeKitCtx.kit);
+      const expectedKitId = activeKitCtx.id;
+      const built = buildKit3DModel(expectedKitId, gundamRoot, activeKitCtx.kit);
       activeKit3DBundle = built;
       gundamParts = built.parts || [];
       funnelUnits = built.funnelUnits || [];
@@ -2063,6 +2084,30 @@ function bootStudioApp() {
       sync3DColorAndXrayEngine();
       sync3DDecalEngine();
       hideWebGLStatus();
+
+      const modelUrl = activeKitCtx.kit?.modelUrl || activeKitCtx.catalogEntry?.modelUrl || null;
+      if (modelUrl && typeof fetch === 'function') {
+        loadKitGLBUpgrade(expectedKitId, modelUrl, gundamRoot, built, {
+          isStale: () => (
+            loadToken !== glbLoadSeq ||
+            !webglEngineInitialized ||
+            !webglReady ||
+            !activeKitCtx ||
+            activeKitCtx.id !== expectedKitId ||
+            activeKit3DBundle !== built
+          )
+        }).then((info) => {
+          if (!info || !info.glbLoaded) return;
+          if (loadToken !== glbLoadSeq || activeKit3DBundle !== built) return;
+          activeModelInfo = { ...info };
+          recomputeSectionFloorY();
+          sync3DColorAndXrayEngine();
+          sync3DDecalEngine();
+          update3DSceneFrame(performance.now() * 0.001);
+        }).catch(() => {
+          // Graceful fallback: keep the already-aligned procedural model with zero console crash
+        });
+      }
     } catch (err) {
       webglReady = false;
       webglError = (err && err.message) ? String(err.message) : '3D geometry build error';
@@ -2825,7 +2870,7 @@ function bootStudioApp() {
       }
     }
 
-    if (state.isolateStep && state.xrayMode === 'frame_only') {
+    if (state.isolateStep) {
       if (countVisibleRenderMeshes() === 0) {
         for (const p of gundamParts) {
           const pRank = activeTimelineStepRank.get(p.step) ?? 999;
@@ -2838,7 +2883,7 @@ function bootStudioApp() {
             }
           }
         }
-        if (countVisibleRenderMeshes() === 0) {
+        if (state.xrayMode === 'frame_only' && countVisibleRenderMeshes() === 0) {
           applyModelColorMode(gundamRoot, state.colorMode, { xrayMode: 'ghost' });
           xrayGhostEmergencyActive = true;
         }
@@ -6414,9 +6459,14 @@ function bootStudioApp() {
     };
   }
 
+  function getDebugModelInfo() {
+    return { ...activeModelInfo };
+  }
+
   const studioDebugApi = Object.freeze({
     getState: getDebugState,
     getKitInfo: getDebugKitInfo,
+    getModelInfo: getDebugModelInfo,
     getTheme: getDebugTheme,
     getCameraInfo: getDebugCameraInfo,
     getDecalStats: getDebugDecalStats,

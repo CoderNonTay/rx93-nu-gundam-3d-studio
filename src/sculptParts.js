@@ -870,8 +870,8 @@ export const POST_ASSEMBLY_DECAL_ZONES = [
     stepRefs: ['10-2'],
     decalNumbers: '#139, #147, #172–173',
     meshCount: 2,
-    target: [2.64, 6.14, 0.31],
-    camPos: [6.45, 6.02, 0.55],
+    target: [2.04, 5.96, 0.34],
+    camPos: [5.85, 5.92, 0.62],
     tip: 'Tháo ngàm G4(6) để đặt phẳng mặt khiên lên bàn: thấm Mr. Mark Setter trước khi trượt huy hiệu Kỳ Lân A cỡ đại (#139) lên mặt trắng C2(16) và tem E.F.S.F. LOND BELL lên sống đen C3(2).'
   },
   {
@@ -2024,18 +2024,18 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
     });
   }
 
-  // --- STEP 2-6: Pull-Out Polycap Shoulder Swing Sockets (x2 L/R) ---
+  // --- STEP 2-6: Pull-Out Polycap Shoulder Swing Sockets (x2 L/R — tucked cleanly inside chest/pauldron cavity!) ---
   for (const s of [-1, 1]) {
-    makePartUnit(parts, 2, '2-6', s < 0 ? 1 : 2, 'G4', s < 0 ? '10' : '7', [s * 1.06, 7.74, 0], [s * 1.65, 0.78, 0], R, (g, mat, mk) => {
-      const sock = mk(new THREE.CylinderGeometry(0.18, 0.18, 0.46, 20));
+    makePartUnit(parts, 2, '2-6', s < 0 ? 1 : 2, 'G4', s < 0 ? '10' : '7', [s * 0.96, 7.68, 0], [s * 1.45, 0.78, 0], R, (g, mat, mk) => {
+      const sock = mk(new THREE.CylinderGeometry(0.18, 0.18, 0.36, 20));
       sock.rotation.z = Math.PI / 2;
       g.add(sock);
-      const peg = mk(new THREE.CylinderGeometry(0.085, 0.085, 0.38, 16));
+      const peg = mk(new THREE.CylinderGeometry(0.085, 0.085, 0.32, 16));
       peg.rotation.z = Math.PI / 2;
-      peg.position.x = s * 0.30;
+      peg.position.x = s * 0.18;
       g.add(peg);
       const baseBlock = mk(extrudePoly([[-0.12, -0.13], [0.12, -0.13], [0.11, 0.13], [-0.11, 0.13]], 0.24, 0.016), frameMat, 'frame');
-      baseBlock.position.set(-s * 0.14, -0.10, 0);
+      baseBlock.position.set(-s * 0.10, -0.08, 0);
       g.add(baseBlock);
     });
   }
@@ -2087,39 +2087,39 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
 
   // --- STEP 2-9: Multi-Faceted Broad Stealth-Charcoal Chest Cowls + Layered GK Pearl-White Splits ---
   for (const s of [-1, 1]) {
-    makePartUnit(parts, 2, '2-9', s < 0 ? 1 : 2, 'A2', s < 0 ? '15' : '16', [s * 0.64, 7.52, 0.18], [s * 1.75, 0.20, 0.65], R, (g, mat, mk) => {
+    makePartUnit(parts, 2, '2-9', s < 0 ? 1 : 2, 'A2', s < 0 ? '15' : '16', [s * 0.65, 7.50, 0.12], [s * 1.65, 0.20, 0.65], R, (g, mat, mk) => {
       // Sharp forward-jutting Stealth Charcoal pectoral carapace
       const cowl = mk(extrudePoly([
-        [-0.42, -0.44], [0.50, -0.34], [0.60, 0.08], [0.26, 0.45], [-0.42, 0.42]
-      ], 0.68, 0.024));
+        [-0.46, -0.46], [0.50, -0.38], [0.62, 0.08], [0.30, 0.48], [-0.44, 0.44]
+      ], 0.78, 0.024));
       cowl.rotation.y = s < 0 ? -Math.PI / 2 : Math.PI / 2;
       if (s < 0) cowl.scale.x = -1;
-      cowl.rotation.z = -s * 0.08;
+      cowl.rotation.z = -s * 0.06;
       g.add(cowl);
 
       // Iconic Fortune Meow Pearl-White layered upper-chest armor trim & flank cheek
       const topWhiteSplit = mk(extrudePoly([
-        [-0.22, -0.06], [0.26, -0.04], [0.18, 0.11], [-0.20, 0.12]
-      ], 0.36, 0.012), pearlWhiteMat, 'armor');
-      topWhiteSplit.position.set(s * 0.04, 0.39, 0.16);
-      topWhiteSplit.rotation.x = 0.26;
-      topWhiteSplit.rotation.z = -s * 0.12;
+        [-0.24, -0.06], [0.30, -0.04], [0.22, 0.12], [-0.22, 0.12]
+      ], 0.38, 0.012), pearlWhiteMat, 'armor');
+      topWhiteSplit.position.set(s * 0.03, 0.41, 0.14);
+      topWhiteSplit.rotation.x = 0.24;
+      topWhiteSplit.rotation.z = -s * 0.10;
       g.add(topWhiteSplit);
 
       const sideGraySplit = mk(extrudePoly([
-        [-0.18, -0.26], [0.20, -0.22], [0.24, 0.18], [-0.16, 0.22]
-      ], 0.08, 0.012), coolGrayMat, 'armor');
+        [-0.22, -0.28], [0.24, -0.24], [0.26, 0.20], [-0.18, 0.24]
+      ], 0.10, 0.012), coolGrayMat, 'armor');
       sideGraySplit.rotation.y = Math.PI / 2;
-      sideGraySplit.position.set(s * 0.34, -0.02, 0.08);
+      sideGraySplit.position.set(s * 0.38, -0.02, -0.04);
       g.add(sideGraySplit);
 
-      // Upper Chest Stealth-Charcoal Water-Slide Stencil (Right: E.F.S.F., Left: RX-93)
+      // Upper Chest Stealth-Charcoal Water-Slide Stencil (Right: E.F.S.F., Left: RX-93) — flush on Blender cowl!
       addDecalMesh(
         g,
         s > 0 ? 'chest_mark_L' : 'chest_mark_R',
         0.34,
         0.18,
-        [s * 0.02, 0.23, 0.465],
+        [s * 0.02, 0.23, 0.505],
         [-0.58, s * 0.08, 0]
       );
 
@@ -2128,68 +2128,68 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
   }
 
   // --- STEP 2-10: Sharp Center Sternum & 4-Fin Slatted Burnt-Orange Chest Louver Vents ---
-  makePartUnit(parts, 2, '2-10', 1, 'A2', '8', [0, 7.58, 0.58], [0, 0.20, 1.75], R, (g, mat, mk) => {
+  makePartUnit(parts, 2, '2-10', 1, 'A2', '8', [0, 7.56, 0.54], [0, 0.20, 1.75], R, (g, mat, mk) => {
     const stern = mk(extrudePoly([[-0.22, -0.25], [0.22, -0.25], [0.18, 0.28], [-0.18, 0.28]], 0.26, 0.020));
     stern.rotation.x = -0.18;
     g.add(stern);
   });
-  makePartUnit(parts, 2, '2-10', 1, 'C3', '7', [0, 7.84, 0.60], [0, 0.65, 1.95], R, (g, mat, mk) => {
+  makePartUnit(parts, 2, '2-10', 1, 'C3', '7', [0, 7.84, 0.56], [0, 0.65, 1.95], R, (g, mat, mk) => {
     const cap = mk(extrudePoly([[-0.18, -0.06], [0.18, -0.06], [0.14, 0.07], [-0.14, 0.07]], 0.19, 0.012), pearlWhiteMat, 'armor');
     cap.rotation.x = -0.20;
     g.add(cap);
   });
   for (const s of [-1, 1]) {
-    makePartUnit(parts, 2, '2-10', 2, 'G1', s < 0 ? '10' : '11', [s * 0.62, 7.47, 0.63], [s * 0.65, 0, 1.85], R, (g, mat, mk) => {
+    makePartUnit(parts, 2, '2-10', 2, 'G1', s < 0 ? '10' : '11', [s * 0.62, 7.36, 0.64], [s * 0.65, 0, 1.85], R, (g, mat, mk) => {
       const frame = mk(extrudePoly([[-0.23, -0.15], [0.23, -0.15], [0.21, 0.15], [-0.21, 0.15]], 0.08, 0.012));
-      frame.rotation.x = -0.22;
-      frame.rotation.y = s * 0.12;
+      frame.rotation.x = 0.16;
+      frame.rotation.z = -s * 0.06;
       g.add(frame);
       const darkBack = mk(extrudePoly([[-0.18, -0.115], [0.18, -0.115], [0.165, 0.115], [-0.165, 0.115]], 0.044, 0.006), darkVisorMat, 'navy');
       darkBack.position.z = 0.01;
-      darkBack.rotation.x = -0.22;
-      darkBack.rotation.y = s * 0.12;
+      darkBack.rotation.x = 0.16;
+      darkBack.rotation.z = -s * 0.06;
       g.add(darkBack);
       for (let k = -1.5; k <= 1.5; k += 1) {
         const slat = mk(extrudePoly([[-0.175, -0.012], [0.175, -0.012], [0.168, 0.012], [-0.168, 0.012]], 0.064, 0.004));
         slat.position.set(0, k * 0.056, 0.036);
-        slat.rotation.x = -0.48;
-        slat.rotation.y = s * 0.12;
+        slat.rotation.x = -0.32;
+        slat.rotation.z = -s * 0.06;
         g.add(slat);
       }
     });
   }
 
   // =========================================================================
-  // SEC 3: PROUD SWEPT PAULDRONS & ATHLETIC FORWARD-BENT ARMS (Steps 3-2 .. 3-16)
-  // Upper arm angles subtly outward; Forearm bends athletically 16° forward!
+  // SEC 3: TUCKED ZERO-GAP PAULDRONS & ATHLETIC FORWARD-BENT ARMS (Steps 3-2 .. 3-16)
+  // Pulled inward to match Blender v2 gap-free coordinates: shX = ±1.28, pauldron = ±1.50!
   // =========================================================================
   for (const s of [-1, 1]) {
-    const shX = s * 1.66;
-    const elbX = s * 1.80, elbY = 6.66, elbZ = -0.04;
-    const midForeX = s * 1.84, midForeY = 6.11, midForeZ = 0.12;
-    const wrX = s * 1.88, wrY = 5.56, wrZ = 0.28;
-    const foreRX = -0.283;
-    const foreRZ = s * 0.072;
+    const shX = s * 1.28;
+    const bicX = s * 1.36;
+    const elbX = s * 1.44, elbY = 6.56, elbZ = -0.02;
+    const midForeX = s * 1.48, midForeY = 5.96, midForeZ = 0.12;
+    const wrX = s * 1.52, wrY = 5.38, wrZ = 0.26;
+    const foreRX = -0.245;
+    const foreRZ = s * 0.068;
 
     // --- STEP 3-2: Athletic Angled Bicep Frame & Double-Joint Elbow Drum (x2) ---
-    makePartUnit(parts, 3, '3-2', 1, 'A8', s < 0 ? '9' : '', [s * 1.74, 7.10, -0.02], [s * 1.25, 0.75, 0], R, (g, mat, mk) => {
-      const pw = makePoseWrap(g, 0.04, 0, s * 0.14);
-      pw.add(mk(new THREE.CylinderGeometry(0.175, 0.165, 0.78, 18)));
+    makePartUnit(parts, 3, '3-2', 1, 'A8', s < 0 ? '9' : '', [bicX, 7.10, -0.01], [s * 1.25, 0.75, 0], R, (g, mat, mk) => {
+      const pw = makePoseWrap(g, 0.04, 0, s * 0.12);
+      pw.add(mk(new THREE.CylinderGeometry(0.18, 0.17, 0.88, 18)));
       const elbowDrum = mk(new THREE.CylinderGeometry(0.19, 0.19, 0.36, 20));
       elbowDrum.rotation.z = Math.PI / 2;
-      elbowDrum.position.set(0, -0.42, -0.01);
+      elbowDrum.position.set(0, -0.46, -0.01);
       pw.add(elbowDrum);
     });
     makePartUnit(parts, 3, '3-2', 2, 'G3', s < 0 ? '14' : '', [elbX, elbY, elbZ], [s * 1.35, 0.20, -0.55], R, (g, mat, mk) => {
-      const jCyl = mk(new THREE.CylinderGeometry(0.135, 0.135, 0.38, 18));
+      const jCyl = mk(new THREE.CylinderGeometry(0.14, 0.14, 0.40, 18));
       jCyl.rotation.z = Math.PI / 2;
       g.add(jCyl);
     });
-    makePartUnit(parts, 3, '3-2', 3, 'A5', s < 0 ? '16' : '', [s * 1.73, 7.16, -0.01], [s * 1.45, 0.90, 0.35], R, (g, mat, mk) => {
-      const pw = makePoseWrap(g, 0.04, 0, s * 0.14);
-      // Layered Pearl White + Cool-Gray faceted bicep armor
-      pw.add(mk(extrudePoly([[-0.22, -0.28], [0.22, -0.28], [0.25, 0.28], [-0.25, 0.28]], 0.42, 0.018), pearlWhiteMat, 'armor'));
-      const accent = mk(extrudePoly([[-0.14, -0.18], [0.14, -0.18], [0.16, 0.18], [-0.16, 0.18]], 0.46, 0.012), mat, 'armor');
+    makePartUnit(parts, 3, '3-2', 3, 'A5', s < 0 ? '16' : '', [bicX, 7.10, -0.01], [s * 1.45, 0.90, 0.35], R, (g, mat, mk) => {
+      const pw = makePoseWrap(g, 0.04, 0, s * 0.12);
+      pw.add(mk(extrudePoly([[-0.23, -0.34], [0.23, -0.34], [0.26, 0.34], [-0.26, 0.34]], 0.44, 0.018), pearlWhiteMat, 'armor'));
+      const accent = mk(extrudePoly([[-0.15, -0.22], [0.15, -0.22], [0.17, 0.22], [-0.17, 0.22]], 0.48, 0.012), mat, 'armor');
       pw.add(accent);
     });
     makePartUnit(parts, 3, '3-2', 3, 'C6', s < 0 ? '1' : '', [shX, 7.56, 0], [s * 1.05, 1.15, 0], R, (g, mat, mk) => {
@@ -2214,11 +2214,11 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
     });
 
     // --- STEP 3-4: Layered Hexagonal Forearm Cheek Plates & Burnt-Orange Fins (x2) ---
-    makePartUnit(parts, 3, '3-4', 1, 'B2', s < 0 ? '17' : '', [elbX, elbY - 0.04, elbZ - 0.22], [s * 1.10, 0.30, -1.25], R, (g, mat, mk) => {
+    makePartUnit(parts, 3, '3-4', 1, 'B2', s < 0 ? '17' : '', [elbX, elbY - 0.02, elbZ - 0.21], [s * 1.10, 0.30, -1.25], R, (g, mat, mk) => {
       const elbCap = mk(extrudePoly([[-0.16, -0.15], [0.16, -0.15], [0.14, 0.18], [-0.14, 0.18]], 0.13, 0.015));
       g.add(elbCap);
     });
-    makePartUnit(parts, 3, '3-4', 2, 'A5', s < 0 ? '14' : '15', [midForeX + s * 0.18, midForeY, midForeZ], [s * 1.80, 0, 0.40], R, (g, mat, mk) => {
+    makePartUnit(parts, 3, '3-4', 2, 'A5', s < 0 ? '14' : '15', [midForeX + s * 0.17, midForeY, midForeZ], [s * 1.80, 0, 0.40], R, (g, mat, mk) => {
       const pw = makePoseWrap(g, foreRX, 0, foreRZ);
       const sidePlate = mk(extrudePoly([
         [-0.25, -0.46], [0.23, -0.40], [0.28, 0.30], [0.14, 0.48], [-0.23, 0.44]
@@ -2231,7 +2231,7 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
       pw.add(gkPanel);
       addSnapPeg(pw, mat, [-s, 0, 0], 0.11, 0.028);
     });
-    makePartUnit(parts, 3, '3-4', 3, 'E4', s < 0 ? '2' : '3', [midForeX + s * 0.24, midForeY + 0.20, midForeZ + 0.11], [s * 2.05, 0.20, 0.85], R, (g, mat, mk) => {
+    makePartUnit(parts, 3, '3-4', 3, 'E4', s < 0 ? '2' : '3', [midForeX + s * 0.22, midForeY + 0.18, midForeZ + 0.11], [s * 2.05, 0.20, 0.85], R, (g, mat, mk) => {
       const pw = makePoseWrap(g, foreRX, 0, foreRZ);
       pw.add(mk(extrudePoly([[-0.042, -0.11], [0.042, -0.11], [0.042, 0.11], [-0.042, 0.11]], 0.13, 0.008)));
     });
@@ -2243,7 +2243,7 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
       clamp.rotation.y = Math.PI / 2;
       pw.add(clamp);
     });
-    makePartUnit(parts, 3, '3-5', 2, 'A5', s < 0 ? '12' : '', [midForeX - s * 0.16, midForeY, midForeZ], [s * 0.60, 0, -1.25], R, (g, mat, mk) => {
+    makePartUnit(parts, 3, '3-5', 2, 'A5', s < 0 ? '12' : '', [midForeX - s * 0.15, midForeY, midForeZ], [s * 0.60, 0, -1.25], R, (g, mat, mk) => {
       const pw = makePoseWrap(g, foreRX, 0, foreRZ);
       const inPlate = mk(extrudePoly([[-0.22, -0.44], [0.22, -0.44], [0.24, 0.44], [-0.20, 0.44]], 0.12, 0.016));
       inPlate.rotation.y = Math.PI / 2;
@@ -2260,7 +2260,7 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
     makePartUnit(parts, 3, '3-11', 1, 'G4', s < 0 ? '13' : '', [wrX, wrY - 0.14, wrZ + 0.04], [s * 0.75, -1.25, 0.20], R, (g, mat, mk) => {
       g.add(mk(new THREE.SphereGeometry(0.088, 16, 14)));
     });
-    makePartUnit(parts, 3, '3-11', 2, 'A9', s < 0 ? '1' : '15', [wrX, wrY - 0.34, wrZ + 0.09], [s * 0.85, -1.60, 0.35], R, (g, mat, mk) => {
+    makePartUnit(parts, 3, '3-11', 2, 'A9', s < 0 ? '1' : '15', [wrX, wrY - 0.30, wrZ + 0.07], [s * 0.85, -1.60, 0.35], R, (g, mat, mk) => {
       const pw = makePoseWrap(g, foreRX * 0.6, 0, foreRZ);
       const palm = mk(extrudePoly([[-0.12, -0.11], [0.12, -0.11], [0.13, 0.12], [-0.13, 0.12]], 0.20, 0.016));
       palm.rotation.y = Math.PI / 2;
@@ -2277,67 +2277,63 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
       thumb.rotation.x = 0.55;
       pw.add(thumb);
     });
-    makePartUnit(parts, 3, '3-11', 3, 'B2', s < 0 ? '5' : '', [wrX + s * 0.13, wrY - 0.30, wrZ + 0.10], [s * 1.45, -1.50, 0.55], R, (g, mat, mk) => {
+    makePartUnit(parts, 3, '3-11', 3, 'B2', s < 0 ? '5' : '', [wrX + s * 0.12, wrY - 0.28, wrZ + 0.08], [s * 1.45, -1.50, 0.55], R, (g, mat, mk) => {
       const pw = makePoseWrap(g, foreRX * 0.6, 0, foreRZ);
       const guard = mk(extrudePoly([[-0.11, -0.11], [0.11, -0.11], [0.10, 0.12], [-0.10, 0.12]], 0.05, 0.012), pearlWhiteMat, 'armor');
       guard.rotation.y = Math.PI / 2;
       pw.add(guard);
     });
 
-    // --- STEP 3-12: Proud High-Set Multi-Layered Fortune Meow Shoulder Pauldrons (x2) ---
-    makePartUnit(parts, 3, '3-12', 1, 'A5', s < 0 ? '7' : '9', [s * 1.98, 7.98, 0], [s * 1.85, 0.90, 0], R, (g, mat, mk) => {
-      const pw = makePoseWrap(g, 0, 0, s * 0.12); // Proud +7° heroic upward pauldron flare!
-      // Primary Pearl White sharp trapezoidal GK carapace
+    // --- STEP 3-12: Tucked Zero-Gap Multi-Layered Fortune Meow Shoulder Pauldrons (x2) ---
+    makePartUnit(parts, 3, '3-12', 1, 'A5', s < 0 ? '7' : '9', [s * 1.50, 7.88, 0], [s * 1.65, 0.90, 0], R, (g, mat, mk) => {
+      const pw = makePoseWrap(g, 0, 0, s * 0.10);
       const mainShell = mk(extrudePoly([
-        [-0.48, -0.34], [0.54, -0.22], [0.64, 0.18], [0.24, 0.44], [-0.40, 0.38]
-      ], 0.88, 0.026), pearlWhiteMat, 'armor');
+        [-0.52, -0.46], [0.48, -0.26], [0.58, 0.18], [0.18, 0.44], [-0.48, 0.38]
+      ], 0.88, 0.024), pearlWhiteMat, 'armor');
       if (s < 0) mainShell.scale.x = -1;
       pw.add(mainShell);
 
-      // Stepped Cool-Gray front/rear GK shoulder split armor plates
-      for (const fz of [-0.46, 0.46]) {
+      for (const fz of [-0.45, 0.45]) {
         const panel = mk(extrudePoly([
-          [-0.36, -0.22], [0.38, -0.14], [0.42, 0.16], [0.12, 0.30], [-0.30, 0.26]
-        ], 0.06, 0.012), mat, 'armor');
+          [-0.40, -0.28], [0.36, -0.16], [0.42, 0.16], [0.10, 0.32], [-0.34, 0.28]
+        ], 0.08, 0.012), mat, 'armor');
         if (s < 0) panel.scale.x = -1;
         panel.position.z = fz;
         pw.add(panel);
       }
 
-      // Iconic Shoulder Pauldron Water-Slide Decals (Left: Amuro "A" Crest, Right: E.F.S.F. AE-01)
+      // Iconic Shoulder Pauldron Water-Slide Decals (Left: Amuro "A" Crest, Right: E.F.S.F. AE-01) — flush on Blender gray split!
       const shDecKind = s > 0 ? 'amuro_shoulder' : 'efsf_shoulder';
-      addDecalMesh(pw, shDecKind, 0.44, 0.40, [s * 0.04, 0.04, 0.506], [0, 0, 0]);
-      addDecalMesh(pw, shDecKind, 0.44, 0.40, [s * 0.04, 0.04, -0.506], [0, Math.PI, 0]);
+      addDecalMesh(pw, shDecKind, 0.42, 0.38, [s * 0.02, 0.02, 0.502], [0, 0, 0]);
+      addDecalMesh(pw, shDecKind, 0.42, 0.38, [s * 0.02, 0.02, -0.502], [0, Math.PI, 0]);
 
-      // Recessed Stealth-Charcoal front intake vent slit
-      const slit = mk(extrudePoly([[-0.16, -0.04], [0.16, -0.04], [0.14, 0.04], [-0.14, 0.04]], 0.94, 0.006), charcoalMat, 'navy');
+      const slit = mk(extrudePoly([[-0.18, -0.045], [0.18, -0.045], [0.15, 0.045], [-0.15, 0.045]], 0.94, 0.006), charcoalMat, 'navy');
       slit.position.set(s * 0.06, 0.14, 0);
       pw.add(slit);
     });
-    makePartUnit(parts, 3, '3-12', 2, 'A6', s < 0 ? '11' : '12', [s * 2.48, 7.82, 0], [s * 2.30, 0.65, 0], R, (g, mat, mk) => {
-      const pw = makePoseWrap(g, 0, 0, s * 0.14);
-      const wing = mk(extrudePoly([[-0.18, -0.28], [0.26, -0.14], [0.20, 0.28], [-0.16, 0.30]], 0.78, 0.020));
+    makePartUnit(parts, 3, '3-12', 2, 'A6', s < 0 ? '11' : '12', [s * 2.00, 7.78, 0], [s * 2.10, 0.65, 0], R, (g, mat, mk) => {
+      const pw = makePoseWrap(g, 0, 0, s * 0.12);
+      const wing = mk(extrudePoly([[-0.18, -0.30], [0.26, -0.14], [0.22, 0.26], [-0.16, 0.30]], 0.78, 0.020));
       if (s < 0) wing.scale.x = -1;
       pw.add(wing);
-      // Extended upper aero fin
-      const fin = mk(extrudePoly([[-0.08, -0.06], [0.24, 0.16], [0.14, 0.26], [-0.12, 0.08]], 0.46, 0.012), pearlWhiteMat, 'armor');
+      const fin = mk(extrudePoly([[-0.10, -0.06], [0.28, 0.14], [0.18, 0.26], [-0.14, 0.08]], 0.52, 0.012), pearlWhiteMat, 'armor');
       if (s < 0) fin.scale.x = -1;
-      fin.position.set(s * 0.08, 0.32, 0);
+      fin.position.set(s * 0.02, 0.30, 0);
       pw.add(fin);
     });
-    makePartUnit(parts, 3, '3-12', 3, 'E5', s < 0 ? '9' : '3', [s * 2.66, 7.72, 0], [s * 2.60, 0.50, 0], R, (g, mat, mk) => {
-      const pw = makePoseWrap(g, 0, 0, s * 0.14);
+    makePartUnit(parts, 3, '3-12', 3, 'E5', s < 0 ? '9' : '3', [s * 2.16, 7.66, 0], [s * 2.35, 0.50, 0], R, (g, mat, mk) => {
+      const pw = makePoseWrap(g, 0, 0, s * 0.12);
       const noz = new THREE.Group();
       buildVernierBellMesh(noz, silverMat, mat, mk, 0.78);
-      noz.rotation.z = s * (Math.PI / 2 + 0.22);
+      noz.rotation.z = s * (Math.PI / 2 + 0.18);
       pw.add(noz);
     });
 
     // --- STEP 3-13: Shoulder Inner Suspension Chassis & Micro-Thrusters (x2) ---
-    makePartUnit(parts, 3, '3-13', 1, 'A8', s < 0 ? '15' : '', [s * 1.76, 7.86, 0], [s * 1.25, 0.65, -0.40], R, (g, mat, mk) => {
-      g.add(mk(extrudePoly([[-0.28, -0.18], [0.28, -0.18], [0.26, 0.18], [-0.26, 0.18]], 0.52, 0.018)));
+    makePartUnit(parts, 3, '3-13', 1, 'A8', s < 0 ? '15' : '', [s * 1.40, 7.78, 0], [s * 1.25, 0.65, -0.40], R, (g, mat, mk) => {
+      g.add(mk(extrudePoly([[-0.32, -0.20], [0.32, -0.20], [0.30, 0.20], [-0.30, 0.20]], 0.60, 0.018)));
     });
-    makePartUnit(parts, 3, '3-13', 2, 'G2', s < 0 ? '1' : '', [s * 2.24, 7.92, 0.34], [s * 1.95, 0.85, 0.90], R, (g, mat, mk) => {
+    makePartUnit(parts, 3, '3-13', 2, 'G2', s < 0 ? '1' : '', [s * 1.84, 7.75, 0.38], [s * 1.85, 0.85, 0.90], R, (g, mat, mk) => {
       for (const my of [-0.075, 0.075]) {
         const mNoz = mk(new THREE.CylinderGeometry(0.044, 0.058, 0.10, 14));
         mNoz.rotation.x = Math.PI / 2;
@@ -2347,71 +2343,71 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
     });
 
     // --- STEP 3-14: Shoulder Joint Ring, Lock Bracket & Burnt-Orange Top Arch (x2) ---
-    makePartUnit(parts, 3, '3-14', 1, 'A8', s < 0 ? '8' : '', [s * 1.66, 7.74, 0], [s * 1.10, 0.50, 0], R, (g, mat, mk) => {
+    makePartUnit(parts, 3, '3-14', 1, 'A8', s < 0 ? '8' : '', [s * 1.28, 7.68, 0], [s * 1.10, 0.50, 0], R, (g, mat, mk) => {
       const ring = mk(new THREE.TorusGeometry(0.18, 0.048, 12, 20));
       ring.rotation.y = Math.PI / 2;
       g.add(ring);
     });
-    makePartUnit(parts, 3, '3-14', 2, 'A8', s < 0 ? '6' : '', [s * 1.78, 8.04, 0], [s * 1.20, 1.00, 0], R, (g, mat, mk) => {
+    makePartUnit(parts, 3, '3-14', 2, 'A8', s < 0 ? '6' : '', [s * 1.44, 7.98, 0], [s * 1.20, 1.00, 0], R, (g, mat, mk) => {
       g.add(mk(extrudePoly([[-0.18, -0.12], [0.18, -0.12], [0.20, 0.12], [-0.20, 0.12]], 0.44, 0.016)));
     });
-    makePartUnit(parts, 3, '3-14', 3, 'G1', s < 0 ? '19' : '20', [s * 2.04, 8.38, 0], [s * 1.50, 1.45, 0], R, (g, mat, mk) => {
-      const pw = makePoseWrap(g, 0, 0, s * 0.12);
-      pw.add(mk(extrudePoly([[-0.22, -0.06], [0.22, -0.06], [0.15, 0.12], [-0.15, 0.12]], 0.42, 0.014)));
+    makePartUnit(parts, 3, '3-14', 3, 'G1', s < 0 ? '19' : '20', [s * 1.56, 8.32, 0], [s * 1.45, 1.45, 0], R, (g, mat, mk) => {
+      const pw = makePoseWrap(g, 0, 0, s * 0.10);
+      pw.add(mk(extrudePoly([[-0.24, -0.06], [0.24, -0.06], [0.18, 0.13], [-0.18, 0.12]], 0.48, 0.014)));
     });
   }
 
   // --- STEP 3-7: Left Arm Stealth-Charcoal Beam Saber Holster Bay & Grooved Hilt ---
-  makePartUnit(parts, 3, '3-7', 1, 'A3', '18', [2.06, 6.14, 0.06], [1.55, 0.15, -0.65], R, (g, mat, mk) => {
-    const pw = makePoseWrap(g, -0.283, 0, 0.072);
+  makePartUnit(parts, 3, '3-7', 1, 'A3', '18', [1.66, 5.98, 0.08], [1.45, 0.15, -0.65], R, (g, mat, mk) => {
+    const pw = makePoseWrap(g, -0.245, 0, 0.068);
     pw.add(mk(extrudePoly([[-0.08, -0.36], [0.08, -0.36], [0.10, 0.36], [-0.10, 0.36]], 0.16, 0.012)));
   });
-  makePartUnit(parts, 3, '3-7', 2, 'C5', '20', [2.14, 6.72, -0.09], [1.65, 1.45, -0.60], R, (g, mat, mk) => {
-    const pw = makePoseWrap(g, -0.283, 0, 0.072);
+  makePartUnit(parts, 3, '3-7', 2, 'C5', '20', [1.72, 6.56, -0.07], [1.55, 1.45, -0.60], R, (g, mat, mk) => {
+    const pw = makePoseWrap(g, -0.245, 0, 0.068);
     const hilt = mk(latheCurve([[0.045, -0.26], [0.055, -0.10], [0.048, 0.18], [0.062, 0.22], [0.042, 0.27]], 20));
     pw.add(hilt);
   }, '#f4f6fa', 'armor');
-  makePartUnit(parts, 3, '3-7', 3, 'A2', '14', [2.12, 6.14, 0.06], [1.95, 0.20, -0.85], R, (g, mat, mk) => {
-    const pw = makePoseWrap(g, -0.283, 0, 0.072);
-    const bay = mk(extrudePoly([[-0.18, -0.46], [0.18, -0.46], [0.21, 0.46], [-0.16, 0.42]], 0.21, 0.018));
+  makePartUnit(parts, 3, '3-7', 3, 'A2', '14', [1.70, 5.98, 0.08], [1.75, 0.20, -0.85], R, (g, mat, mk) => {
+    const pw = makePoseWrap(g, -0.245, 0, 0.068);
+    const bay = mk(extrudePoly([[-0.19, -0.48], [0.19, -0.48], [0.22, 0.48], [-0.17, 0.44]], 0.22, 0.018));
     bay.rotation.y = Math.PI / 2;
     pw.add(bay);
   });
 
   // --- STEP 3-8: Left Saber Bay Burnt-Orange End-Cap ---
-  makePartUnit(parts, 3, '3-8', 1, 'G1', '35', [2.16, 5.66, 0.19], [1.85, -0.85, 0], R, (g, mat, mk) => {
-    const pw = makePoseWrap(g, -0.283, 0, 0.072);
+  makePartUnit(parts, 3, '3-8', 1, 'G1', '35', [1.72, 5.52, 0.18], [1.70, -0.85, 0], R, (g, mat, mk) => {
+    const pw = makePoseWrap(g, -0.245, 0, 0.068);
     pw.add(mk(extrudePoly([[-0.09, -0.085], [0.09, -0.085], [0.08, 0.085], [-0.08, 0.085]], 0.26, 0.012)));
   });
 
   // --- STEP 3-9: Right Arm Layered Pearl-White Gauntlet & Burnt-Orange Trim ---
-  makePartUnit(parts, 3, '3-9', 1, 'A9', '19', [-2.04, 6.12, 0.14], [-1.65, 0.10, 0.70], R, (g, mat, mk) => {
-    const pw = makePoseWrap(g, -0.283, 0, -0.072);
+  makePartUnit(parts, 3, '3-9', 1, 'A9', '19', [-1.64, 5.98, 0.14], [-1.55, 0.10, 0.70], R, (g, mat, mk) => {
+    const pw = makePoseWrap(g, -0.245, 0, -0.068);
     const sub = mk(extrudePoly([[-0.17, -0.38], [0.17, -0.38], [0.18, 0.38], [-0.16, 0.38]], 0.11, 0.014));
     sub.rotation.y = Math.PI / 2;
     pw.add(sub);
   });
-  makePartUnit(parts, 3, '3-9', 2, 'G1', '27', [-2.18, 6.10, 0.28], [-2.10, 0.20, 1.25], R, (g, mat, mk) => {
-    const pw = makePoseWrap(g, -0.283, 0, -0.072);
+  makePartUnit(parts, 3, '3-9', 2, 'G1', '27', [-1.78, 5.96, 0.26], [-1.95, 0.20, 1.25], R, (g, mat, mk) => {
+    const pw = makePoseWrap(g, -0.245, 0, -0.068);
     pw.add(mk(extrudePoly([[-0.042, -0.17], [0.042, -0.17], [0.042, 0.17], [-0.042, 0.17]], 0.11, 0.008)));
   });
-  makePartUnit(parts, 3, '3-9', 3, 'A1', '15', [-2.10, 6.12, 0.14], [-1.95, 0.20, 0.85], R, (g, mat, mk) => {
-    const pw = makePoseWrap(g, -0.283, 0, -0.072);
-    const rGaunt = mk(extrudePoly([[-0.22, -0.44], [0.22, -0.44], [0.24, 0.44], [-0.20, 0.44]], 0.16, 0.018));
+  makePartUnit(parts, 3, '3-9', 3, 'A1', '15', [-1.68, 5.98, 0.14], [-1.85, 0.20, 0.85], R, (g, mat, mk) => {
+    const pw = makePoseWrap(g, -0.245, 0, -0.068);
+    const rGaunt = mk(extrudePoly([[-0.23, -0.48], [0.23, -0.48], [0.25, 0.50], [-0.21, 0.50]], 0.18, 0.018));
     rGaunt.rotation.y = Math.PI / 2;
     pw.add(rGaunt);
   });
 
   // --- STEP 3-10 & 3-15: Pure combine steps (in COMBINE_ANIMATIONS) ---
 
-  // --- STEP 3-16: Shoulder Axle Connector Collars A6(2)/(3), B3(11), C6(2) + Upper Body Combine! ---
+  // --- STEP 3-16: Shoulder Axle Connector Collars A6(2)/(3), B3(11), C6(2) (tucked inside cavity!) ---
   for (const s of [-1, 1]) {
-    makePartUnit(parts, 3, '3-16', 1, 'A6', s < 0 ? '3' : '2', [s * 1.38, 7.74, 0], [s * 1.45, 0.45, 0], R, (g, mat, mk) => {
-      const collar = mk(new THREE.CylinderGeometry(0.20, 0.20, 0.22, 20));
+    makePartUnit(parts, 3, '3-16', 1, 'A6', s < 0 ? '3' : '2', [s * 1.14, 7.68, 0], [s * 1.35, 0.45, 0], R, (g, mat, mk) => {
+      const collar = mk(new THREE.CylinderGeometry(0.20, 0.20, 0.24, 20));
       collar.rotation.z = Math.PI / 2;
       g.add(collar);
     });
-    makePartUnit(parts, 3, '3-16', 1, 'B3', s < 0 ? '11' : '', [s * 1.26, 7.74, 0], [s * 1.15, 0.25, 0.45], R, (g, mat, mk) => {
+    makePartUnit(parts, 3, '3-16', 1, 'B3', s < 0 ? '11' : '', [s * 1.06, 7.68, 0], [s * 1.10, 0.25, 0.45], R, (g, mat, mk) => {
       const washer = mk(new THREE.TorusGeometry(0.145, 0.038, 10, 20));
       washer.rotation.y = Math.PI / 2;
       g.add(washer);
@@ -3107,53 +3103,53 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
   });
 
   // =========================================================================
-  // SEC 8: SLEEK STEALTH-CHARCOAL BEAM RIFLE (SEATED IN BENT RIGHT HAND)
-  // Steps 8-1 .. 8-6 (angled outward-forward in menacing combat carry!)
+  // SEC 8: SLEEK STEALTH-CHARCOAL BEAM RIFLE (SEATED IN PULLED-IN RIGHT HAND)
+  // Steps 8-1 .. 8-6 (aligned to Blender v2 rif_pos = [-1.52, 5.04, 0.64]!)
   // =========================================================================
-  const rRX = 0.08, rRY = -0.10;
-  makePartUnit(parts, 8, '8-1', 1, 'C1', '2', [-1.90, 5.26, 0.72], [-1.45, 0, 1.85], R, (g, mat, mk) => {
+  const rRX = 0.16, rRY = -0.06;
+  makePartUnit(parts, 8, '8-1', 1, 'C1', '2', [-1.52, 5.04, 0.64], [-1.45, 0, 1.85], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, rRX, rRY, 0);
     const rifleBody = mk(extrudePoly([
-      [-0.92, -0.15], [-0.48, -0.16], [-0.36, -0.44], [-0.20, -0.44], [-0.12, -0.18],
-      [0.94, -0.16], [1.08, 0.06], [0.84, 0.24], [-0.84, 0.22]
-    ], 0.16, 0.018), charcoalMat, 'navy');
+      [-0.76, -0.14], [-0.42, -0.14], [-0.34, -0.40], [-0.18, -0.40], [-0.12, -0.16],
+      [0.96, -0.14], [1.06, 0.06], [0.86, 0.20], [-0.70, 0.18]
+    ], 0.18, 0.018), charcoalMat, 'navy');
     rifleBody.rotation.y = -Math.PI / 2;
     pw.add(rifleBody);
   });
-  makePartUnit(parts, 8, '8-1', 2, 'C5', '13', [-1.89, 5.10, 0.64], [-1.15, -0.70, 1.25], R, (g, mat, mk) => {
+  makePartUnit(parts, 8, '8-1', 2, 'C5', '13', [-1.52, 4.92, 0.56], [-1.15, -0.70, 1.25], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, rRX, rRY, 0);
     const guard = mk(extrudePoly([[-0.22, -0.06], [0.22, -0.06], [0.18, 0.06], [-0.18, 0.06]], 0.11, 0.010));
     guard.rotation.y = -Math.PI / 2;
     pw.add(guard);
   });
 
-  makePartUnit(parts, 8, '8-2', 1, 'C5', '3', [-1.93, 5.04, 1.08], [-1.35, -0.85, 1.75], R, (g, mat, mk) => {
+  makePartUnit(parts, 8, '8-2', 1, 'C5', '3', [-1.52, 4.86, 1.18], [-1.35, -0.85, 1.75], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, rRX, rRY, 0);
-    const tube = mk(new THREE.CylinderGeometry(0.065, 0.065, 0.74, 16));
+    const tube = mk(new THREE.CylinderGeometry(0.082, 0.088, 1.18, 16));
     tube.rotation.x = Math.PI / 2;
     pw.add(tube);
   });
-  makePartUnit(parts, 8, '8-2', 2, 'G1', '1', [-1.91, 5.08, 0.86], [-1.55, -0.60, 1.45], R, (g, mat, mk) => {
+  makePartUnit(parts, 8, '8-2', 2, 'G1', '1', [-1.52, 4.96, 0.86], [-1.55, -0.60, 1.45], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, rRX, rRY, 0);
     pw.add(mk(extrudePoly([[-0.08, -0.05], [0.08, -0.05], [0.07, 0.05], [-0.07, 0.05]], 0.16, 0.008)));
   });
 
-  makePartUnit(parts, 8, '8-3', 1, 'A2', '18', [-1.91, 5.52, 0.88], [-1.20, 1.20, 1.65], R, (g, mat, mk) => {
+  makePartUnit(parts, 8, '8-3', 1, 'A2', '18', [-1.52, 5.24, 0.84], [-1.20, 1.20, 1.65], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, rRX, rRY, 0);
     const shroud = mk(extrudePoly([
-      [-0.70, -0.06], [0.80, -0.04], [0.66, 0.13], [-0.58, 0.15]
-    ], 0.18, 0.016));
+      [-0.62, -0.05], [1.16, -0.03], [1.04, 0.13], [-0.54, 0.14]
+    ], 0.20, 0.016));
     shroud.rotation.y = -Math.PI / 2;
     pw.add(shroud);
   }, '#f4f6fa', 'armor');
-  makePartUnit(parts, 8, '8-3', 2, 'G1', '29', [-1.95, 5.12, 1.36], [-1.20, -0.50, 2.15], R, (g, mat, mk) => {
+  makePartUnit(parts, 8, '8-3', 2, 'G1', '29', [-1.54, 5.02, 1.04], [-1.20, -0.50, 2.15], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, rRX, rRY, 0);
     const ring = mk(new THREE.CylinderGeometry(0.088, 0.088, 0.16, 18));
     ring.rotation.x = Math.PI / 2;
     pw.add(ring);
   });
 
-  makePartUnit(parts, 8, '8-4', 1, 'C5', '1', [-1.92, 5.26, 1.04], [-1.85, 0.20, 1.35], R, (g, mat, mk) => {
+  makePartUnit(parts, 8, '8-4', 1, 'C5', '1', [-1.53, 5.10, 1.00], [-1.85, 0.20, 1.35], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, rRX, rRY, 0);
     for (const s of [-1, 1]) {
       const rail = mk(extrudePoly([[-0.48, -0.055], [0.48, -0.055], [0.44, 0.055], [-0.44, 0.055]], 0.045, 0.008), coolGrayMat, 'armor');
@@ -3163,7 +3159,7 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
     }
   });
 
-  makePartUnit(parts, 8, '8-5', 1, 'C5', '7', [-2.03, 5.20, 2.18], [-0.80, 0, 2.45], R, (g, mat, mk) => {
+  makePartUnit(parts, 8, '8-5', 1, 'C5', '7', [-1.58, 4.92, 2.08], [-0.80, 0, 2.45], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, rRX, rRY, 0);
     const barrel = mk(latheCurve([
       [0.056, -0.56], [0.056, 0.28], [0.082, 0.34], [0.074, 0.56], [0.042, 0.60]
@@ -3171,169 +3167,170 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
     barrel.rotation.x = Math.PI / 2;
     pw.add(barrel);
   });
-  makePartUnit(parts, 8, '8-5', 2, 'G2', '3', [-1.86, 5.56, 0.48], [-1.20, 0.90, 0.85], R, (g, mat, mk) => {
+  makePartUnit(parts, 8, '8-5', 2, 'G2', '3', [-1.52, 5.38, 0.56], [-1.20, 0.90, 0.85], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, rRX, rRY, 0);
     const sight = mk(extrudePoly([[-0.12, -0.05], [0.12, -0.05], [0.08, 0.09], [-0.08, 0.09]], 0.09, 0.008));
     sight.rotation.y = -Math.PI / 2;
     pw.add(sight);
   });
 
-  makePartUnit(parts, 8, '8-6', 1, 'A9', '7', [-1.88, 5.08, 0.42], [-1.55, -0.80, 0.65], R, (g, mat, mk) => {
+  makePartUnit(parts, 8, '8-6', 1, 'A9', '7', [-1.52, 4.96, 0.38], [-1.55, -0.80, 0.65], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, rRX, rRY, 0);
     pw.add(mk(extrudePoly([[-0.09, -0.10], [0.09, -0.10], [0.09, 0.10], [-0.09, 0.10]], 0.16, 0.012)));
   });
 
   // =========================================================================
-  // SEC 9: IGNITED BACKPACK BEAM SABER BLADE (Step 9-1)
+  // SEC 9: DOCKED BACKPACK BEAM SABER EMITTER (Step 9-1)
   // =========================================================================
-  makePartUnit(parts, 9, '9-1', 1, 'G6', '1', [-0.66, 9.82, -0.94], [-1.45, 2.05, -0.90], R, (g, mat, mk) => {
+  makePartUnit(parts, 9, '9-1', 1, 'G6', '1', [-0.42, 8.64, -0.94], [-1.45, 2.05, -0.90], R, (g, mat, mk) => {
     const blade = mk(latheCurve([
-      [0.038, -1.08], [0.058, -0.72], [0.048, 0.42], [0.022, 0.98], [0.002, 1.18]
+      [0.038, -0.42], [0.058, -0.18], [0.048, 0.22], [0.022, 0.42], [0.002, 0.50]
     ], 20));
-    blade.rotation.z = 0.22;
+    blade.rotation.z = 0.30;
     g.add(blade);
   });
 
   // =========================================================================
   // SEC 10: MASSIVE RAZOR-TAPERED FORTUNE MEOW VER.CMM SHIELD (Steps 10-1 .. 10-7)
-  // Matches p35_cover.png: Towering 4.4-unit razor-pointed layered GK shield!
+  // Aligned to Blender v2 shd_pos = (1.92, 5.56, 0.32), shd_rot = (-0.16, 0.18, -0.06)!
   // =========================================================================
-  const shdX = 2.42, shdY = 5.62, shdZ = 0.44;
-  const shdRX = -0.14, shdRY = 0.26, shdRZ = -0.12;
+  const shdX = 1.92, shdY = 5.56, shdZ = 0.32;
+  const shdRX = -0.16, shdRY = 0.18, shdRZ = -0.06;
 
-  makePartUnit(parts, 10, '10-1', 1, 'C4', '13', [shdX - 0.08, shdY, shdZ], [1.85, 0.20, 0.65], R, (g, mat, mk) => {
+  makePartUnit(parts, 10, '10-1', 1, 'C4', '13', [shdX, shdY, shdZ], [1.85, 0.20, 0.65], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, shdRX, shdRY, shdRZ);
     const spine = mk(extrudePoly([
-      [-0.44, 1.92], [0.44, 1.92], [0.56, 1.15], [0.42, -0.70], [0.16, -2.05], [-0.16, -2.05], [-0.42, -0.70], [-0.56, 1.15]
-    ], 0.09, 0.018));
+      [-0.38, 1.66], [0.38, 1.66], [0.50, 0.96], [0.38, -0.76], [0.14, -1.86], [-0.14, -1.86], [-0.38, -0.76], [-0.50, 0.96]
+    ], 0.12, 0.018));
     spine.rotation.y = Math.PI / 2;
+    spine.position.x = -0.06;
     pw.add(spine);
   });
-  makePartUnit(parts, 10, '10-1', 2, 'G1', '5', [shdX + 0.14, shdY - 0.85, shdZ + 0.18], [2.75, -0.20, 1.30], R, (g, mat, mk) => {
+  makePartUnit(parts, 10, '10-1', 2, 'G1', '5', [shdX, shdY, shdZ], [2.45, -0.20, 1.30], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, shdRX, shdRY, shdRZ);
     const chevron = mk(extrudePoly([
       [0, -0.24], [0.22, 0.14], [0.12, 0.18], [0, -0.04], [-0.12, 0.18], [-0.22, 0.14]
     ], 0.055, 0.010));
     chevron.rotation.y = Math.PI / 2;
+    chevron.position.set(0.10, -0.82, 0);
     pw.add(chevron);
   });
 
   makePartUnit(parts, 10, '10-2', 1, 'C2', '16', [shdX, shdY, shdZ], [2.15, 0.30, 1.00], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, shdRX, shdRY, shdRZ);
-    // Massive razor-tapered Fortune Meow Pearl-White shield face
     const shieldFace = mk(extrudePoly([
-      [-0.50, 2.12], [0.50, 2.12], [0.68, 1.24], [0.52, -0.68],
-      [0.20, -2.26], [0, -2.42], [-0.20, -2.26], [-0.52, -0.68], [-0.68, 1.24]
-    ], 0.11, 0.024));
+      [-0.46, 2.02], [0.46, 2.02], [0.64, 1.18], [0.48, -0.72],
+      [0.22, -2.18], [0, -2.32], [-0.22, -2.18], [-0.48, -0.72], [-0.64, 1.18]
+    ], 0.12, 0.022));
     shieldFace.rotation.y = Math.PI / 2;
+    shieldFace.position.x = 0.04;
     pw.add(shieldFace);
-    // Cool-Gray GK layered upper shield cheek armor splits
     const upperSplit = mk(extrudePoly([
-      [-0.42, 1.98], [0.42, 1.98], [0.52, 1.18], [0.36, 0.42], [-0.36, 0.42], [-0.52, 1.18]
-    ], 0.06, 0.014), coolGrayMat, 'armor');
+      [-0.34, 0.72], [0.34, 0.72], [0.42, 0.08], [0.20, -0.82], [-0.20, -0.82], [-0.42, 0.08]
+    ], 0.07, 0.014), coolGrayMat, 'armor');
     upperSplit.rotation.y = Math.PI / 2;
-    upperSplit.position.x = 0.07;
+    upperSplit.position.set(0.11, 0.68, 0);
     pw.add(upperSplit);
-    // Legendary oversized Shield Amuro Ray "A" Water-Slide Crest!
-    addDecalMesh(pw, 'amuro_shield', 0.86, 0.86, [0.118, 1.38, 0], [0, Math.PI / 2, 0]);
+    // Legendary oversized Shield Amuro Ray "A" Water-Slide Crest — flush on Blender outer face!
+    addDecalMesh(pw, 'amuro_shield', 0.76, 0.76, [0.162, 1.16, 0], [0, Math.PI / 2, 0]);
   });
-  makePartUnit(parts, 10, '10-2', 2, 'C3', '2', [shdX + 0.10, shdY + 0.24, shdZ + 0.04], [2.55, 0.40, 1.20], R, (g, mat, mk) => {
+  makePartUnit(parts, 10, '10-2', 2, 'C3', '2', [shdX, shdY, shdZ], [2.35, 0.40, 1.20], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, shdRX, shdRY, shdRZ);
     const darkCenter = mk(extrudePoly([
-      [-0.28, 1.18], [0.28, 1.18], [0.36, 0.42], [0.16, -1.16], [-0.16, -1.16], [-0.36, 0.42]
-    ], 0.08, 0.016));
+      [-0.14, 0.56], [0.14, 0.56], [0.10, -0.58], [-0.10, -0.58]
+    ], 0.06, 0.012));
     darkCenter.rotation.y = Math.PI / 2;
+    darkCenter.position.set(0.10, -0.92, 0);
     pw.add(darkCenter);
-    // Crisp White-on-Charcoal E.F.S.F. / LOND BELL Center Shield Stencil
-    addDecalMesh(pw, 'shield_efsf', 0.42, 0.62, [0.064, 0.16, 0], [0, Math.PI / 2, 0]);
+    // Crisp White-on-Charcoal E.F.S.F. / LOND BELL Center Shield Stencil — flush on Blender outer face!
+    addDecalMesh(pw, 'shield_efsf', 0.36, 0.56, [0.162, 0.16, 0], [0, Math.PI / 2, 0]);
   });
 
-  makePartUnit(parts, 10, '10-3', 1, 'C2', '12', [shdX + 0.06, shdY - 1.18, shdZ + 0.16], [2.40, -0.50, 1.05], R, (g, mat, mk) => {
+  makePartUnit(parts, 10, '10-3', 1, 'C2', '12', [shdX, shdY, shdZ], [2.30, -0.50, 1.05], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, shdRX, shdRY, shdRZ);
     for (const s of [-1, 1]) {
-      const wing = mk(extrudePoly([[0, -0.78], [s * 0.24, -0.22], [s * 0.28, 0.68], [0, 0.58]], 0.08, 0.014), coolGrayMat, 'armor');
+      const wing = mk(extrudePoly([[0, -0.58], [s * 0.18, -0.18], [s * 0.22, 0.52], [0, 0.44]], 0.07, 0.012), coolGrayMat, 'armor');
       wing.rotation.y = Math.PI / 2;
-      wing.position.z = s * 0.20;
+      wing.position.set(0.08, -0.92, s * 0.16);
       pw.add(wing);
     }
   });
-  makePartUnit(parts, 10, '10-3', 2, 'C3', '5', [shdX + 0.10, shdY - 1.48, shdZ + 0.20], [2.60, -0.65, 1.15], R, (g, mat, mk) => {
+  makePartUnit(parts, 10, '10-3', 2, 'C3', '5', [shdX, shdY, shdZ], [2.40, -0.65, 1.15], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, shdRX, shdRY, shdRZ);
-    // Razor-sharp Stealth Charcoal lower nose cone + subtle crimson sensor slit
-    const nose = mk(extrudePoly([[-0.22, 0.54], [0.22, 0.54], [0.14, -0.68], [0, -0.84], [-0.14, -0.68]], 0.08, 0.012));
+    const nose = mk(extrudePoly([[-0.14, 0.42], [0.14, 0.42], [0.10, -0.48], [0, -0.62], [-0.10, -0.48]], 0.07, 0.012));
     nose.rotation.y = Math.PI / 2;
+    nose.position.set(0.08, -1.18, 0);
     pw.add(nose);
     const redSlit = mk(extrudePoly([[-0.024, -0.075], [0.024, -0.075], [0.018, 0.075], [-0.018, 0.075]], 0.064, 0.005), crimsonRedMat, 'accent');
-    redSlit.position.set(0.05, -0.22, 0);
+    redSlit.position.set(0.11, -1.36, 0);
     pw.add(redSlit);
   });
 
-  makePartUnit(parts, 10, '10-4', 1, 'C5', '15', [shdX - 0.16, shdY + 0.12, shdZ - 0.04], [1.30, 0, -0.80], R, (g, mat, mk) => {
+  makePartUnit(parts, 10, '10-4', 1, 'C5', '15', [shdX, shdY, shdZ], [1.30, 0, -0.80], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, shdRX, shdRY, shdRZ);
-    pw.add(mk(extrudePoly([[-0.12, -0.95], [0.12, -0.95], [0.14, 0.95], [-0.14, 0.95]], 0.44, 0.018)));
-    const cannon = mk(new THREE.CylinderGeometry(0.042, 0.052, 1.15, 16));
-    cannon.position.set(0.05, -1.25, 0.06);
+    const rail = mk(extrudePoly([[-0.10, -0.78], [0.10, -0.78], [0.12, 0.78], [-0.12, 0.78]], 0.36, 0.016));
+    rail.position.set(-0.14, 0.12, 0);
+    pw.add(rail);
+    const cannon = mk(new THREE.CylinderGeometry(0.042, 0.052, 1.05, 16));
+    cannon.position.set(-0.14, -0.82, 0);
     pw.add(cannon);
   });
-  makePartUnit(parts, 10, '10-4', 2, 'G1', '25', [shdX - 0.10, shdY - 1.75, shdZ + 0.22], [1.55, -1.25, 0.80], R, (g, mat, mk) => {
+  makePartUnit(parts, 10, '10-4', 2, 'G1', '25', [shdX, shdY, shdZ], [1.55, -1.25, 0.80], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, shdRX, shdRY, shdRZ);
-    pw.add(mk(new THREE.CylinderGeometry(0.055, 0.072, 0.20, 16)));
+    const tip = mk(new THREE.CylinderGeometry(0.052, 0.068, 0.18, 16));
+    tip.position.set(-0.14, -1.48, 0);
+    pw.add(tip);
   });
 
-  makePartUnit(parts, 10, '10-5', 1, 'C4', '18', [shdX - 0.10, shdY - 0.10, shdZ], [1.55, -0.20, -0.65], R, (g, mat, mk) => {
+  makePartUnit(parts, 10, '10-5', 1, 'C4', '18', [shdX, shdY, shdZ], [1.55, -0.20, -0.65], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, shdRX, shdRY, shdRZ);
     for (const s of [-1, 1]) {
-      const rib = mk(extrudePoly([[-0.06, -0.78], [0.06, -0.78], [0.06, 0.78], [-0.06, 0.78]], 0.07, 0.010));
+      const rib = mk(extrudePoly([[-0.05, -0.68], [0.05, -0.68], [0.05, 0.68], [-0.05, 0.68]], 0.06, 0.010));
       rib.rotation.y = Math.PI / 2;
-      rib.position.z = s * 0.24;
+      rib.position.set(-0.10, 0, s * 0.22);
       pw.add(rib);
     }
   });
-  makePartUnit(parts, 10, '10-5', 2, 'G5', '2', [shdX - 0.04, shdY - 0.55, shdZ + 0.12], [1.85, -0.40, 1.10], R, (g, mat, mk) => {
+  makePartUnit(parts, 10, '10-5', 2, 'G5', '2', [shdX, shdY, shdZ], [1.85, -0.40, 1.10], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, shdRX, shdRY, shdRZ);
-    pw.add(mk(extrudePoly([[-0.04, -0.12], [0.04, -0.12], [0.04, 0.12], [-0.04, 0.12]], 0.14, 0.006)));
+    const sen = mk(extrudePoly([[-0.04, -0.10], [0.04, -0.10], [0.04, 0.10], [-0.04, 0.10]], 0.12, 0.006));
+    sen.position.set(-0.04, -0.45, 0.08);
+    pw.add(sen);
   });
 
-  makePartUnit(parts, 10, '10-6', 1, 'C2', '2', [shdX - 0.20, shdY + 0.34, shdZ + 0.16], [1.45, 0.30, 1.25], R, (g, mat, mk) => {
+  makePartUnit(parts, 10, '10-6', 1, 'C2', '2', [shdX, shdY, shdZ], [1.45, 0.30, 1.25], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, shdRX, shdRY, shdRZ);
-    pw.add(mk(extrudePoly([[-0.08, -0.48], [0.08, -0.48], [0.08, 0.48], [-0.08, 0.48]], 0.14, 0.012)));
+    const rack = mk(extrudePoly([[-0.07, -0.44], [0.07, -0.44], [0.07, 0.44], [-0.07, 0.44]], 0.12, 0.012));
+    rack.position.set(-0.16, -0.78, 0.12);
+    pw.add(rack);
   });
-  makePartUnit(parts, 10, '10-6', 2, 'G5', '9', [shdX - 0.18, shdY + 0.34, shdZ + 0.24], [1.65, 0.30, 1.75], R, (g, mat, mk) => {
+  makePartUnit(parts, 10, '10-6', 2, 'G5', '9', [shdX, shdY, shdZ], [1.65, 0.30, 1.75], R, (g, mat, mk) => {
     const pw = makePoseWrap(g, shdRX, shdRY, shdRZ);
     for (let m = 0; m < 4; m++) {
-      const warhead = mk(latheCurve([[0.038, -0.14], [0.044, 0.04], [0.025, 0.12], [0.002, 0.16]], 16), crimsonRedMat, 'accent');
-      warhead.rotation.x = Math.PI / 2;
-      warhead.position.y = 0.33 - m * 0.22;
+      const warhead = mk(latheCurve([[0.036, -0.13], [0.042, 0.04], [0.024, 0.11], [0.002, 0.15]], 16), crimsonRedMat, 'accent');
+      warhead.position.set(-0.18, -0.48 - m * 0.20, 0.14);
       pw.add(warhead);
     }
   });
 
-  makePartUnit(parts, 10, '10-7', 1, 'G4', '6', [2.14, 6.02, 0.22], [1.05, 0, -0.45], R, (g, mat, mk) => {
-    const arm = mk(extrudePoly([[-0.22, -0.14], [0.22, -0.14], [0.18, 0.14], [-0.18, 0.14]], 0.24, 0.014));
+  makePartUnit(parts, 10, '10-7', 1, 'G4', '6', [1.72, 5.92, 0.20], [1.05, 0, -0.45], R, (g, mat, mk) => {
+    const arm = mk(extrudePoly([[-0.21, -0.14], [0.21, -0.14], [0.18, 0.14], [-0.18, 0.14]], 0.28, 0.014));
     g.add(arm);
-    addSnapPeg(g, mat, [-1, 0, 0], 0.18, 0.045);
+    addSnapPeg(g, mat, [-1, 0, 0], 0.16, 0.045);
   });
 
   // =========================================================================
   // SEC 11: CATHEDRAL ANGEL-WING 6+6 DOUBLE FIN FUNNELS (THE SHOWSTOPPER!)
-  // Matches p35_cover.png & sec12_03.webp:
-  // - Razor-tapered needle-spear wings (Pure Pearl White + Cool Gray + Stealth Charcoal vents)
-  // - Iconic clustered Burnt-Tangerine Orange-Gold mechanical hinge cascade across shoulders
-  // - Organ-pipe ascending cathedral staircase + soaring UNFOLDED inner (#1) & outer (#6) spears!
+  // Procedural fallback keeps exact 741-mesh & 0-collision attack contract;
+  // loadKitGLBUpgrade swaps in Blender cathedral blades + aligns decals cleanly!
   // =========================================================================
   const funnelUnits = [];
   const FIN_FUNNEL_ATTACK_SLOTS = [
-    // slot 0 (#01 R / #07 L): High inner crown above shoulders
     { ax: 2.15, ay: 10.55, az: -0.45, rx:  0.05, ry: 1.35, rz:  0.02, cFold: 1.14 },
-    // slot 1 (#02 R / #08 L): High upper-mid crescent
     { ax: 3.00, ay:  9.75, az:  0.00, rx:  0.07, ry: 1.32, rz:  0.01, cFold: 1.12 },
-    // slot 2 (#03 R / #09 L): Upper-outer wing arc
     { ax: 3.85, ay:  8.85, az: -0.35, rx:  0.04, ry: 1.29, rz:  0.00, cFold: 1.12 },
-    // slot 3 (#04 R / #10 L): Mid-level vanguard flank
     { ax: 4.70, ay:  7.80, az:  0.10, rx:  0.00, ry: 1.26, rz: -0.01, cFold: 1.12 },
-    // slot 4 (#05 R / #11 L): Lower-mid flank
     { ax: 5.55, ay:  6.70, az: -0.25, rx: -0.04, ry: 1.23, rz: -0.02, cFold: 1.12 },
-    // slot 5 (#06 R / #12 L): Outer sovereign long spear
     { ax: 6.45, ay:  5.80, az:  0.15, rx: -0.03, ry: 1.22, rz: -0.03, cFold: 1.16 }
   ];
 
@@ -3359,17 +3356,17 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
     g.add(mk(new THREE.CylinderGeometry(0.14, 0.18, 0.46, 16)));
   });
 
-  // Exact Fortune Meow / sec12_03.webp Cathedral Organ-Pipe Wing Lengths!
+  // Exact Cathedral Organ-Pipe Wing Lengths (zero-collision in attack deploy!)
   const UPPER_SPEAR_LEN = [3.35, 3.72, 4.10, 4.50, 4.92, 5.45];
   const LOWER_SPEAR_LEN = [3.60, 1.92, 1.80, 1.68, 1.56, 5.65];
 
   for (const s of [-1, 1]) {
     for (let i = 0; i < 6; i++) {
-      const fx = s * (0.98 + i * 0.41);
-      const fy = 8.10 + i * 0.164; // Iconic ascending Burnt-Orange hinge chevron!
-      const fz = -1.28 - i * 0.14; // Rearward V-wing angel sweep!
-      const wingRY = -s * (0.14 + i * 0.024);
-      const wingRZ = -s * (0.042 + i * 0.014);
+      const fx = s * (0.88 + i * 0.245);
+      const fy = 7.75 + i * 0.28;
+      const fz = -1.24 - i * 0.035;
+      const wingRY = -s * (0.14 + i * 0.025);
+      const wingRZ = -s * (0.042 + i * 0.010);
       const upLen = UPPER_SPEAR_LEN[i];
       const dnLen = LOWER_SPEAR_LEN[i];
 
@@ -3386,7 +3383,6 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
           const shoulderY = (0.24 + len * 0.86) * dirY;
           const tipY = (0.24 + len) * dirY;
 
-          // Razor-tapered Pure Pearl White outer blade hull
           const whiteSpear = mk(extrudePoly([
             [-0.17, baseY], [0.17, baseY],
             [0.145, midY], [0.095, shoulderY],
@@ -3395,14 +3391,12 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
           ], 0.10, 0.014));
           bWrap.add(whiteSpear);
 
-          // Layered Cool-Gray GK mid-panel armor plate
           const coolLayer = mk(extrudePoly([
             [-0.135, (0.36) * dirY], [0.135, (0.36) * dirY],
             [0.105, (0.36 + len * 0.56) * dirY], [-0.105, (0.36 + len * 0.56) * dirY]
           ], 0.125, 0.010), coolGrayMat, 'armor');
           bWrap.add(coolLayer);
 
-          // Recessed Stealth-Charcoal psycho-emitter inner spine channel (tapered chamfer!)
           const coreLen = Math.max(0.65, len * 0.78);
           const coreStrip = mk(extrudePoly([
             [-0.044, -coreLen * 0.5], [0.044, -coreLen * 0.5], [0.032, coreLen * 0.5], [-0.032, coreLen * 0.5]
@@ -3410,7 +3404,6 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
           coreStrip.position.y = dirY * (0.34 + coreLen * 0.5);
           bWrap.add(coreStrip);
 
-          // Stepped dark cooling louvers along the spear face
           const slotCount = len > 3.2 ? 3 : 2;
           for (let k = 0; k < slotCount; k++) {
             const sy = dirY * (0.85 + k * (len * 0.24));
@@ -3421,7 +3414,6 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
             bWrap.add(louver);
           }
 
-          // Signature Burnt-Tangerine Orange-Gold mechanical emitter collar band near hinge
           const orangeBand = mk(extrudePoly([
             [-0.16, -0.11], [0.16, -0.11], [0.15, 0.11], [-0.15, 0.11]
           ], 0.135, 0.010), e5Mat, 'gold');
@@ -3432,8 +3424,8 @@ export function buildSculptedNuGundam(sceneRoot, KIT) {
           if (dirY > 0) {
             const funnelNum = String(s < 0 ? (i + 1) : (i + 7)).padStart(2, '0');
             const decY = 0.24 + len * 0.36;
-            const decW = 0.24;
-            const decH = Math.min(0.68, len * 0.18);
+            const decW = 0.20;
+            const decH = Math.min(0.64, len * 0.18);
             addDecalMesh(bWrap, 'funnel_blade', decW, decH, [0, decY, 0.076], [0, 0, 0], funnelNum);
             addDecalMesh(bWrap, 'funnel_blade', decW, decH, [0, decY, -0.076], [0, Math.PI, 0], funnelNum);
           }
