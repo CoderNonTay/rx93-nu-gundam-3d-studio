@@ -743,3 +743,285 @@ def test_t3_p29_hangar_search_brand_filter_plus_vao_xuong_deep_link_and_back_han
         f"Expected RX-78 Hangar progress bar to reflect 1 / 24 after returning, got {card_txt!r}"
     )
     assert get_page_errors(page) == []
+
+
+# ===========================================================================
+# Round 7 Cross-Feature Pairwise Interactions (`test_t3_p30_*` .. `test_t3_p35_*`)
+# ===========================================================================
+
+from helpers import (
+    set_timeline_playback_scope,
+    toggle_timeline_play,
+)
+from test_tier1_r7_fidelity import (
+    assert_r7_callout_and_hud_integrity,
+    capture_webgl_grid_signature,
+    compute_webgl_grid_delta,
+    derive_rx93_kit_ground_truth,
+    extract_covered_physical_steps_count,
+    fetch_rx93_kit_json,
+    get_r7_model_info,
+    get_step_audit,
+    inspect_2d_step_blueprint,
+    pause_and_scrub_3d,
+    set_part_labels_3d,
+    wait_camera_settled,
+    wait_for_glb_upgrade,
+)
+
+
+@pytest.mark.tier3
+def test_t3_p30_r7_shoulder_3_12_three_substep_scrubber_times_callout_safe_area_and_ping_pills_at_1280_and_1440(
+    page: Page, base_url: str
+) -> None:
+    gt = derive_rx93_kit_ground_truth(fetch_rx93_kit_json(base_url))
+    expected_312 = set(gt["step_part_codes"]["3-12"])
+    wait_for_glb_upgrade(page)
+    set_part_labels_3d(page, True)
+    jump_to_step_3d(page, "3-12")
+
+    try:
+        for vp in ({"width": 1280, "height": 720}, {"width": 1440, "height": 900}):
+            page.set_viewport_size(vp)
+            wait_raf_frames(page, 3)
+            sigs = {}
+            for pct in (42, 68, 90, 100):
+                pause_and_scrub_3d(page, pct)
+                sigs[pct] = capture_webgl_grid_signature(page, stride=3)
+                assert_r7_callout_and_hud_integrity(
+                    page,
+                    context_label=f"p30 3-12 {vp['width']}x{vp['height']} pct={pct}",
+                    expected_codes=expected_312,
+                    max_area_px2=0.5,
+                )
+            assert compute_webgl_grid_delta(sigs[42], sigs[68])["changedPixels"] >= 10
+            assert compute_webgl_grid_delta(sigs[68], sigs[90])["changedPixels"] >= 10
+            assert compute_webgl_grid_delta(sigs[90], sigs[100])["changedPixels"] >= 10
+
+            # Click a previously-dead right-panel part pill (`A5:8`) at seated t=100
+            base_sig = capture_webgl_grid_signature(page, stride=3)
+            pill = page.locator('#stepRunnersBreakdown [data-ping-part="A5:8"]').first
+            pill.scroll_into_view_if_needed()
+            pill.click()
+            wait_raf_frames(page, 2)
+            pulse_1 = capture_webgl_grid_signature(page, stride=3)
+            page.wait_for_timeout(60)
+            wait_raf_frames(page, 1)
+            pulse_2 = capture_webgl_grid_signature(page, stride=3)
+            assert max(
+                compute_webgl_grid_delta(base_sig, pulse_1)["changedPixels"],
+                compute_webgl_grid_delta(base_sig, pulse_2)["changedPixels"],
+            ) > 0
+            assert_r7_callout_and_hud_integrity(
+                page,
+                context_label=f"p30 3-12 {vp['width']}x{vp['height']} post-ping",
+                expected_codes=expected_312,
+                max_area_px2=0.5,
+            )
+    finally:
+        page.set_viewport_size({"width": 1440, "height": 900})
+        pause_and_scrub_3d(page, 100)
+
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
+
+
+@pytest.mark.tier3
+def test_t3_p31_r7_sach2d_bp_callout_parity_and_3_15_zero_part_combine_times_light_dark_theme_and_zoom_modal(
+    page: Page, base_url: str
+) -> None:
+    gt = derive_rx93_kit_ground_truth(fetch_rx93_kit_json(base_url))
+    expected_312 = set(gt["step_part_codes"]["3-12"])
+
+    try:
+        for theme_name in ("light", "dark"):
+            set_theme(page, theme_name)
+            bp_312 = inspect_2d_step_blueprint(page, "3-12")
+            assert set(bp_312["codes"]) == expected_312
+            assert bp_312["labelOverlaps"] == []
+
+            if theme_name == "dark":
+                assert_no_glaring_white_in_dark_mode(
+                    page, selectors=("#tab-2d", "#pdf2d-step-3-12", "#pdf2d-step-3-12 .diagram-2d-box"), max_luminance=0.25
+                )
+                assert_svg_has_no_hardcoded_white_bg(page, "#pdf2d-step-3-12 .diagram-2d-box svg", max_luminance=0.25)
+
+            # Verify #svg2DZoomModal on 3-12 in both themes
+            box_312 = require_contract_selector(page, "#pdf2d-step-3-12 .diagram-2d-box", "p31 3-12 box").first
+            box_312.scroll_into_view_if_needed()
+            box_312.click()
+            wait_raf_frames(page, 2)
+            expect(page.locator("#svg2DZoomModal").first).to_be_visible()
+            zoom_codes = page.evaluate(
+                """() => Array.from(document.querySelectorAll('#svg2DZoomModal svg g.bp-callout'))
+                    .map(g => (g.getAttribute('data-part-code') || '').trim())"""
+            )
+            assert set(zoom_codes) == expected_312
+            close_zoom_modal(page, "svg2DZoomModal")
+
+            # Verify 0-part combine 3-15 has 0 phantom .bp-callout in both themes
+            bp_315 = inspect_2d_step_blueprint(page, "3-15")
+            assert bp_315["calloutCount"] == 0 and bp_315["codes"] == []
+            assert bp_315["hasDockingCue"] is True
+    finally:
+        close_zoom_modal(page, "svg2DZoomModal")
+        set_theme(page, "light")
+
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
+
+
+@pytest.mark.tier3
+def test_t3_p32_r7_ghost_and_frame_only_xray_times_gray_cad_verified_on_restored_steps_4_5_6_2_11_1_isolated(
+    page: Page,
+) -> None:
+    wait_for_glb_upgrade(page)
+    try:
+        for sid in ("4-5", "6-2", "11-1"):
+            jump_to_step_3d(page, sid)
+            set_isolate_step_3d(page, True)
+            pause_and_scrub_3d(page, 100)
+            audit = get_step_audit(page, sid)
+            assert audit.get("missingPartCodes") == [] and audit.get("emptyGroupCount") == 0
+
+            set_color_mode_3d(page, "verified")
+            set_xray_mode_3d(page, "off")
+            sig_ver_off = capture_webgl_grid_signature(page, stride=4)
+
+            set_color_mode_3d(page, "gray_cad")
+            set_xray_mode_3d(page, "ghost")
+            sig_cad_ghost = capture_webgl_grid_signature(page, stride=4)
+
+            set_xray_mode_3d(page, "frame_only")
+            sig_cad_frame = capture_webgl_grid_signature(page, stride=4)
+
+            assert sig_ver_off["nonZeroAlpha"] > 120
+            assert sig_cad_ghost["nonZeroAlpha"] > 100
+            assert sig_cad_frame["nonZeroAlpha"] > 80
+            assert compute_webgl_grid_delta(sig_ver_off, sig_cad_ghost)["changedPixels"] >= 10
+    finally:
+        set_isolate_step_3d(page, False)
+        set_xray_mode_3d(page, "off")
+        set_color_mode_3d(page, "verified")
+
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
+
+
+@pytest.mark.tier3
+def test_t3_p33_r7_twelve_fin_funnel_c_fold_attack_and_11_7_clip_hiding_times_ghost_xray_and_dz10_decal_pass(
+    page: Page,
+) -> None:
+    wait_for_glb_upgrade(page)
+    try:
+        # First verify 11-7 storage clips hide on funnelAttack while ghost X-Ray is enabled
+        jump_to_step_3d(page, "11-7")
+        set_isolate_step_3d(page, True)
+        set_xray_mode_3d(page, "ghost")
+        set_funnel_attack_3d(page, False)
+        pause_and_scrub_3d(page, 100)
+        sig_clips_stowed = capture_webgl_grid_signature(page, stride=3)
+        assert sig_clips_stowed["upperHalfNonZeroAlpha"] > 20
+
+        f_attack = set_funnel_attack_3d(page, True)
+        assert extract_funnel_deployed_count(f_attack) == 12
+        sig_clips_hidden = capture_webgl_grid_signature(page, stride=3)
+        assert compute_webgl_grid_delta(sig_clips_stowed, sig_clips_hidden)["changedPixels"] >= 12
+        set_isolate_step_3d(page, False)
+
+        # Enter decal_pass DZ-10 (24 Fin Funnel decals) with ghost X-Ray and verify 44/44 decals & 0 overlap
+        set_funnel_attack_3d(page, False)
+        set_decal_mode_3d(page, "batch_end")
+        set_stage_mode_3d(page, "decal_pass")
+        select_3d_decal_zone(page, "DZ-10")
+        wait_camera_settled(page)
+
+        dstats = call_studio_debug(page, "getDecalStats")
+        assert decal_visible_count(dstats) == 44
+        px = sample_webgl_canvas(page, patch_size=460)
+        assert px["nonZeroAlpha"] > 300
+        assert_zero_hud_overlaps(page, context_label="p33 DZ-10 ghost decal_pass")
+    finally:
+        set_funnel_attack_3d(page, False)
+        set_isolate_step_3d(page, False)
+        set_xray_mode_3d(page, "off")
+        set_stage_mode_3d(page, "assemble")
+        set_decal_mode_3d(page, "step")
+
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
+
+
+@pytest.mark.tier3
+def test_t3_p34_r7_glb_508_tuple_model_and_memory_stats_times_four_kit_switcher_roundtrip_zero_leak_reupgrade(
+    page: Page,
+) -> None:
+    info0 = wait_for_glb_upgrade(page, expected_kit_id=DEFAULT_KIT_ID)
+    assert info0.get("coveredPartCodesCount") == 508
+    assert info0.get("emptyPartGroups") == 0
+    g0 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
+
+    try:
+        for alt_kit in (KIT2_ID, "mnq-xh05-aobing", "snaa-yr04-lancelot"):
+            switch_kit_via_switcher(page, alt_kit)
+            alt_info = get_r7_model_info(page)
+            assert alt_info.get("upgradedFromGLB") is False
+            assert sample_webgl_canvas(page, patch_size=360)["nonZeroAlpha"] > 200
+    finally:
+        switch_kit_via_switcher(page, DEFAULT_KIT_ID)
+
+    info1 = wait_for_glb_upgrade(page, expected_kit_id=DEFAULT_KIT_ID)
+    assert info1.get("upgradedFromGLB") is True
+    assert info1.get("coveredPartCodesCount") == 508
+    assert extract_covered_physical_steps_count(info1) == 90
+    assert info1.get("phantomSteps") == []
+    audit_312 = get_step_audit(page, "3-12")
+    assert audit_312.get("missingPartCodes") == [] and sorted(audit_312.get("subOrdersPresent") or []) == [1, 2, 3]
+
+    g1 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
+    assert (g1 - g0) <= 40, f"WebGL geometries leaked +{g1 - g0} across 4-kit switcher roundtrip"
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
+
+
+@pytest.mark.tier3
+def test_t3_p35_r7_sprue_runner_100_percent_parity_on_3_12_and_6_7_times_timeline_runner_cuts_and_full_scope(
+    page: Page, base_url: str
+) -> None:
+    gt = derive_rx93_kit_ground_truth(fetch_rx93_kit_json(base_url))
+    wait_for_glb_upgrade(page)
+
+    try:
+        for sid in ("3-12", "6-7"):
+            exp_runners = gt["step_plastic_runners"][sid]
+            jump_to_step_3d(page, sid)
+            set_timeline_runner_cuts(page, True)
+            pause_and_scrub_3d(page, 10)
+
+            sprue_on = call_studio_debug(page, "getSprueStats")
+            assert bool(pick_first(sprue_on, "visible", "sprueVisible")) is True
+            assert int(pick_first(sprue_on, "runnerCount", "runners", default=0)) == len(exp_runners)
+            audit = get_step_audit(page, sid)
+            assert set(audit.get("sprueRunnerCodes") or []) == exp_runners
+
+            # Toggling #btnTimelineRunnerCuts OFF hides the 3D sprue rack during nip phase
+            set_timeline_runner_cuts(page, False)
+            wait_raf_frames(page, 2)
+            sprue_off = call_studio_debug(page, "getSprueStats")
+            assert bool(pick_first(sprue_off, "visible", "sprueVisible")) is False
+            set_timeline_runner_cuts(page, True)
+
+        # Activate full playback scope briefly on 3-12 with runner cuts ON and verify 0px² HUD overlap
+        jump_to_step_3d(page, "3-12")
+        set_timeline_playback_scope(page, "full")
+        toggle_timeline_play(page, True)
+        page.wait_for_timeout(180)
+        assert_zero_hud_overlaps(page, context_label="p35 full scope runner cuts playing")
+    finally:
+        toggle_timeline_play(page, False)
+        set_timeline_playback_scope(page, "step")
+        set_timeline_runner_cuts(page, True)
+        pause_and_scrub_3d(page, 100)
+
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []

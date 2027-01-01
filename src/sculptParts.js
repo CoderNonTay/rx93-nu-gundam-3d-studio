@@ -404,7 +404,9 @@ export function applyModelColorMode(gundamRoot, mode = 'verified', opts = {}) {
       const mType = obj.userData._matType || (origMat.userData && origMat.userData.matType) || 'armor';
       const isDS = origMat.side === THREE.DoubleSide;
       const baseMat = useCad ? getGrayCadMaterial(mType, isDS) : origMat;
-      const isOuterArmor = OUTER_ARMOR_MAT_TYPES.has(mType);
+      const isOuterArmor = typeof obj.userData.isOuterArmor === 'boolean'
+        ? obj.userData.isOuterArmor
+        : OUTER_ARMOR_MAT_TYPES.has(mType);
 
       if (isOuterArmor && xrayMode === 'frame_only') {
         obj.material = baseMat;
@@ -427,7 +429,9 @@ export function applyModelColorMode(gundamRoot, mode = 'verified', opts = {}) {
       const parentType = (obj.parent && obj.parent.userData && obj.parent.userData._matType)
         || (parentMat && parentMat.userData && parentMat.userData.matType)
         || 'armor';
-      const parentIsOuterArmor = OUTER_ARMOR_MAT_TYPES.has(parentType);
+      const parentIsOuterArmor = (obj.parent && typeof obj.parent.userData?.isOuterArmor === 'boolean')
+        ? obj.parent.userData.isOuterArmor
+        : OUTER_ARMOR_MAT_TYPES.has(parentType);
 
       if (parentIsOuterArmor && xrayMode === 'frame_only') {
         obj.material = useCad ? LINE_CAD_CHARCOAL : obj.userData._verifiedLineMat;
@@ -1240,7 +1244,7 @@ export const COMBINE_ANIMATIONS = {
   }
 };
 
-export function decorateMesh(mesh, matType) {
+export function decorateMesh(mesh, matType, opts = {}) {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   mesh.userData._verifiedMat = mesh.material;
@@ -1249,7 +1253,8 @@ export function decorateMesh(mesh, matType) {
   // Skip wireframe edge lines on curved/organic primitives & transparent parts so satin specular highlights stay silky
   const gType = mesh.geometry && mesh.geometry.type;
   const isOrganic = gType === 'SphereGeometry' || gType === 'CylinderGeometry' || gType === 'LatheGeometry' || gType === 'TorusGeometry' || gType === 'ConeGeometry';
-  if (!isOrganic && (!matType || !matType.startsWith('clear_'))) {
+  const skipEdges = Boolean(opts?.skipEdges || mesh.userData?.isCurved);
+  if (!isOrganic && !skipEdges && (!matType || !matType.startsWith('clear_'))) {
     // Whisper-subtle 48-degree structural crease lines (never boxy wireframe cartoons!)
     const edges = new THREE.EdgesGeometry(mesh.geometry, 48);
     const lineMat = matType === 'navy' || matType === 'frame' ? LINE_LIGHT : LINE_DARK;

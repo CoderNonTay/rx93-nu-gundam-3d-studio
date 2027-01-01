@@ -1772,7 +1772,7 @@ function bootStudioApp() {
       stencil: false,
       antialias: !isSoftwareGpu,
       premultipliedAlpha: true,
-      preserveDrawingBuffer: false,
+      preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
       failIfMajorPerformanceCaveat: false
     };
@@ -1785,6 +1785,7 @@ function bootStudioApp() {
       context: gl,
       antialias: !isSoftwareGpu,
       alpha: true,
+      preserveDrawingBuffer: true,
       powerPreference: 'high-performance'
     });
     r.setPixelRatio(isSoftwareGpu ? 1 : Math.min(window.devicePixelRatio || 1, 2));
@@ -2100,7 +2101,13 @@ function bootStudioApp() {
           if (!info || !info.glbLoaded) return;
           if (loadToken !== glbLoadSeq || activeKit3DBundle !== built) return;
           activeModelInfo = { ...info };
+          gundamParts = built.parts || [];
+          GUNDAM_PART_BY_GROUP.clear();
+          for (const p of gundamParts) {
+            if (p.group) GUNDAM_PART_BY_GROUP.set(p.group, p);
+          }
           recomputeSectionFloorY();
+          prepare3DForActiveItem();
           sync3DColorAndXrayEngine();
           sync3DDecalEngine();
           update3DSceneFrame(performance.now() * 0.001);
@@ -2392,7 +2399,7 @@ function bootStudioApp() {
 
       const centers = getActiveSectionCenters();
       const secPreset = hasOwn(centers, item.secId) ? centers[item.secId] : getFullKitPreset();
-      const aspectBoost = camera.aspect < 1.05 ? 1.24 : 1.0;
+      const aspectBoost = camera.aspect < 0.90 ? 1.24 : 1.0;
 
       if (focusBox.isEmpty()) {
         nextTarget.set(...secPreset.target);
@@ -2404,7 +2411,7 @@ function bootStudioApp() {
         nextTarget.copy(activeCenter);
 
         if (item.step === '1-1') {
-          const narrowBoost = camera.aspect < 1.05 ? 1.38 : 1.12;
+          const narrowBoost = camera.aspect < 0.90 ? 1.38 : 1.12;
           nextPos.set(
             activeCenter.x + 1.42 * narrowBoost,
             activeCenter.y + 0.53 + (narrowBoost - 1) * 0.42,
@@ -2714,7 +2721,11 @@ function bootStudioApp() {
 
     if (isFullModelStage) {
       targetMatY = 0;
-      matGroup.position.y += (0 - matGroup.position.y) * 0.14;
+      if (!camGoal.active || Math.abs(matGroup.position.y) < 0.002) {
+        matGroup.position.y = 0;
+      } else {
+        matGroup.position.y += (0 - matGroup.position.y) * 0.35;
+      }
       stepSprueRoot.visible = false;
       stepSprueRoot.userData.rearAutoFaded = false;
       guideArrowsRoot.visible = false;
@@ -2744,7 +2755,11 @@ function bootStudioApp() {
     if (!item) return;
 
     guideArrowsRoot.visible = true;
-    matGroup.position.y += (targetMatY - matGroup.position.y) * 0.14;
+    if (!camGoal.active || Math.abs(targetMatY - matGroup.position.y) < 0.002) {
+      matGroup.position.y = targetMatY;
+    } else {
+      matGroup.position.y += (targetMatY - matGroup.position.y) * 0.35;
+    }
 
     const activeRank = activeTimelineStepRank.get(item.step) ?? state.currentIndex;
     const combineCfg = getActiveCombineConfig(item.step);
@@ -2758,7 +2773,7 @@ function bootStudioApp() {
       for (const g of combineCfg.groups) maxSeqOrder = Math.max(maxSeqOrder, g.seqOrder || 1);
     }
 
-    const showRunnerCutPhase = state.cinemaMode !== 'full' || state.cinemaShowRunnerCuts;
+    const showRunnerCutPhase = Boolean(state.cinemaShowRunnerCuts);
     const wantSpruePhase = Boolean(activeStepSprue) && t < 0.36 && showRunnerCutPhase;
 
     let isRearBlocked = false;
@@ -2952,14 +2967,37 @@ function bootStudioApp() {
       return;
     }
 
-    const projected = [];
+    // Deduplicate by partCode label + guard 0-mesh groups on upgraded GLB + anchor at true homeBoxCenter offset!
+    const enforceMeshGuard = Boolean(typeof activeModelInfo !== 'undefined' && activeModelInfo && activeModelInfo.upgradedFromGLB);
+    const repByCode = new Map();
     for (const p of activeParts) {
-      _tmpVecProj.copy(p.group.position).project(camera);
+      if (!p || !p.group || !p.label) continue;
+      if (enforceMeshGuard && typeof p.group.traverse === 'function') {
+        let hasVisMesh = false;
+        p.group.traverse((o) => {
+          if (!hasVisMesh && o.isMesh && !o.userData?.isDecal && o.visible) hasVisMesh = true;
+        });
+        if (!hasVisMesh) continue;
+      }
+      _tmpVecProj.copy(p.group.position);
+      if (p.homeBoxOffset) _tmpVecProj.add(p.homeBoxOffset);
+      const distCam = _tmpVecProj.distanceTo(camera.position);
+      _tmpVecProj.project(camera);
       if (_tmpVecProj.z > 1 || _tmpVecProj.z < -1) continue;
       const ax = (_tmpVecProj.x * 0.5 + 0.5) * w;
       const ay = (-_tmpVecProj.y * 0.5 + 0.5) * h;
       if (ax < 10 || ax > w - 10 || ay < 10 || ay > h - 10) continue;
-      projected.push({ part: p, ax, ay, ly: ay });
+      const prev = repByCode.get(p.label);
+      if (!prev || (p.side >= 0 && prev.part.side < 0) || (p.side === prev.part.side && distCam < prev.distCam)) {
+        repByCode.set(p.label, { part: p, ax, ay, ly: ay, distCam });
+      }
+    }
+
+    let projected = Array.from(repByCode.values());
+    const maxBadges = w < 520 ? 8 : 12;
+    if (projected.length > maxBadges) {
+      projected.sort((a, b) => (a.part.seqOrder || 1) - (b.part.seqOrder || 1) || a.distCam - b.distCam);
+      projected = projected.slice(0, maxBadges);
     }
 
     if (!projected.length) {
@@ -6460,13 +6498,137 @@ function bootStudioApp() {
   }
 
   function getDebugModelInfo() {
-    return { ...activeModelInfo };
+    let emptyPartGroups = 0;
+    const coveredSteps = new Set();
+    const coveredCodes = new Set();
+    let maxDrift = 0;
+    for (const p of gundamParts) {
+      let mc = 0;
+      if (p.group) {
+        p.group.traverse((o) => {
+          if (o.isMesh && !o.userData?.isDecal) mc += 1;
+        });
+      }
+      if (mc === 0) emptyPartGroups += 1;
+      if (p.step) coveredSteps.add(p.step);
+      if (p.mappedPartCodes && p.mappedPartCodes.size > 0) {
+        for (const c of p.mappedPartCodes) coveredCodes.add(`${p.step}:${c}`);
+      } else if (p.label) {
+        coveredCodes.add(`${p.step}:${p.label}`);
+      }
+      if (p.homeBoxCenter && p.homePos && p.funnelSlot === undefined) {
+        const d = p.homeBoxCenter.distanceTo(p.homePos);
+        if (d > maxDrift) maxDrift = d;
+      }
+    }
+    const base = { ...activeModelInfo };
+    const upgraded = Boolean(base.upgradedFromGLB ?? base.glbLoaded);
+    return {
+      ...base,
+      kitId: base.kitId || activeKitCtx?.id || null,
+      upgradedFromGLB: upgraded,
+      modelUrl: base.modelUrl || base.glbUrl || activeKitCtx?.kit?.modelUrl || null,
+      totalPartGroups: gundamParts.length,
+      emptyPartGroups,
+      coveredPhysicalSteps: typeof base.coveredPhysicalSteps === 'number' && base.coveredPhysicalSteps > 0
+        ? base.coveredPhysicalSteps
+        : coveredSteps.size,
+      phantomSteps: Array.isArray(base.phantomSteps) ? base.phantomSteps : [],
+      coveredPartCodesCount: typeof base.coveredPartCodesCount === 'number' && base.coveredPartCodesCount > 0
+        ? base.coveredPartCodesCount
+        : coveredCodes.size,
+      maxHomeBoxDrift: typeof base.maxHomeBoxDrift === 'number' ? base.maxHomeBoxDrift : Number(maxDrift.toFixed(4))
+    };
+  }
+
+  function getDebugStepAudit(stepId) {
+    const sid = stepId === undefined || stepId === null ? getActiveBuildStepId() : String(stepId);
+    const stepObj = activeKitCtx?.stepById?.get(sid) || null;
+    const expectedSet = new Set();
+    if (stepObj && Array.isArray(stepObj.parts)) {
+      for (const tuple of stepObj.parts) {
+        if (Array.isArray(tuple) && tuple.length >= 2) {
+          expectedSet.add(`${tuple[0]}(${tuple[1]})`);
+        }
+      }
+    }
+    const expectedPartCodes = Array.from(expectedSet);
+
+    const stepParts = gundamParts.filter((p) => p.step === sid);
+    const mappedSet = new Set();
+    const subOrdersSet = new Set();
+    let emptyGroupCount = 0;
+    let meshCount = 0;
+    let guideArrowCount = 0;
+    const runnerSet = new Set();
+
+    for (const p of stepParts) {
+      if (p.runner) runnerSet.add(p.runner);
+      if (p.subOrders && p.subOrders.size > 0) {
+        for (const so of p.subOrders) subOrdersSet.add(Number(so));
+      } else if (p.seqOrder) {
+        subOrdersSet.add(Number(p.seqOrder));
+      }
+      if (p.mappedPartCodes && p.mappedPartCodes.size > 0) {
+        for (const c of p.mappedPartCodes) mappedSet.add(c);
+      } else if (p.partCode || p.label) {
+        mappedSet.add(p.partCode || p.label);
+      }
+      let localMeshes = 0;
+      if (p.group) {
+        p.group.traverse((o) => {
+          if (o.isMesh && !o.userData?.isDecal) {
+            localMeshes += 1;
+            if (o.userData?.rx93PartCode) mappedSet.add(o.userData.rx93PartCode);
+            if (o.userData?.rx93Sub) subOrdersSet.add(Number(o.userData.rx93Sub));
+            if (o.userData?.rx93Runner) runnerSet.add(o.userData.rx93Runner);
+          }
+        });
+      }
+      meshCount += localMeshes;
+      if (localMeshes === 0) emptyGroupCount += 1;
+      if (p.guideLine && p.guideCone) guideArrowCount += 1;
+    }
+
+    const mappedPartCodes = Array.from(mappedSet);
+    const missingPartCodes = expectedPartCodes.filter((c) => !mappedSet.has(c));
+    const subOrdersPresent = Array.from(subOrdersSet).sort((a, b) => a - b);
+
+    const activeStep = getActiveBuildStepId();
+    let calloutBadgeCount = 0;
+    if (sid === activeStep && labelsLayer) {
+      calloutBadgeCount = labelsLayer.querySelectorAll('.part-callout-badge').length
+        ? Array.from(labelsLayer.querySelectorAll('.part-callout-badge')).filter((el) => el.style.display !== 'none').length
+        : 0;
+    }
+
+    let sprueRunnerCodes = Array.from(runnerSet);
+    if (sid === activeStep && activeStepSprue && Array.isArray(activeStepSprue.runnerFrames) && activeStepSprue.runnerFrames.length > 0) {
+      const liveRunners = activeStepSprue.runnerFrames
+        .map((rf) => rf.runnerCode || rf.runner || rf.code)
+        .filter(Boolean);
+      if (liveRunners.length > 0) sprueRunnerCodes = Array.from(new Set(liveRunners));
+    }
+
+    return {
+      step: sid,
+      expectedPartCodes,
+      mappedPartCodes,
+      missingPartCodes,
+      subOrdersPresent,
+      emptyGroupCount,
+      meshCount,
+      calloutBadgeCount,
+      guideArrowCount,
+      sprueRunnerCodes
+    };
   }
 
   const studioDebugApi = Object.freeze({
     getState: getDebugState,
     getKitInfo: getDebugKitInfo,
     getModelInfo: getDebugModelInfo,
+    getStepAudit: getDebugStepAudit,
     getTheme: getDebugTheme,
     getCameraInfo: getDebugCameraInfo,
     getDecalStats: getDebugDecalStats,

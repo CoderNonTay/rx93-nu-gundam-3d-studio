@@ -37,3 +37,7 @@ coverage/
 /manual_pages_screenshots/
 /DESIGN_SPEC.md
 /PLATFORM_ROADMAP.md
+*.blend
+*.blend1
+*.blend2
+*.blend*

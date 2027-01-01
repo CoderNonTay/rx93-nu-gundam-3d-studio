@@ -3,3 +3,7 @@ node_modules/
 .env.*
 VID_20261226_211506.mp4
 video_info.json
+*.blend
+*.blend1
+*.blend2
+*.blend*

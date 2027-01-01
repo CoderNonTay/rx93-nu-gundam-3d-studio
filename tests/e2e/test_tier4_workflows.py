@@ -623,3 +623,205 @@ def test_t4_journey10_dual_theme_light_dark_workshop_2d_orig_ref_kho_vi_zero_clu
 
     assert get_console_errors(page) == []
     assert get_page_errors(page) == []
+
+
+# ===========================================================================
+# Round 7 End-User Multi-Step Workflows (`test_t4_journey11_*` .. `test_t4_journey12_*`)
+# ===========================================================================
+
+from test_tier1_r7_fidelity import (
+    assert_r7_callout_and_hud_integrity,
+    capture_webgl_grid_signature,
+    compute_webgl_grid_delta,
+    derive_rx93_kit_ground_truth,
+    extract_covered_physical_steps_count,
+    fetch_rx93_kit_json,
+    get_step_audit,
+    inspect_2d_step_blueprint,
+    pause_and_scrub_3d,
+    set_part_labels_3d,
+    wait_camera_settled,
+    wait_for_glb_upgrade,
+)
+
+
+@pytest.mark.tier4
+def test_t4_journey11_r7_multi_layer_gk_shoulder_and_upper_body_master_builder_audit_3_12_to_3_16(
+    page: Page, base_url: str
+) -> None:
+    gt = derive_rx93_kit_ground_truth(fetch_rx93_kit_json(base_url))
+    info = wait_for_glb_upgrade(page, expected_kit_id=DEFAULT_KIT_ID)
+    assert info.get("coveredPartCodesCount") == 508
+    assert extract_covered_physical_steps_count(info, expected_set=gt["physical_steps_set"]) == 90
+    assert info.get("emptyPartGroups") == 0 and info.get("phantomSteps") == []
+
+    # 1. Inspect 3-12 in Sách 2D (12 unique part callouts across ①, ②, ③) + #origRefModal sec3_12_15 scan
+    expected_312 = set(gt["step_part_codes"]["3-12"])
+    bp_312 = inspect_2d_step_blueprint(page, "3-12")
+    assert set(bp_312["codes"]) == expected_312 and bp_312["labelOverlaps"] == []
+
+    open_orig_ref_modal(page, step_id="3-12")
+    try:
+        sel_page = page.locator("#origRefPageSelect").input_value()
+        assert sel_page == "sec3_12_15", f"Expected 3-12 scan modal page 'sec3_12_15', got {sel_page!r}"
+        nw = int(page.evaluate("() => document.getElementById('origRefImg')?.naturalWidth || 0"))
+        assert nw > 400, f"Expected loaded sec3_12_15 WebP scan image naturalWidth > 400, got {nw}"
+    finally:
+        close_orig_ref_modal(page)
+
+    # 2. Switch to Xưởng 3D, audit 3-12 6-runner sprue bay, scrub ①→②→③→seated, and ping individual part pills
+    set_part_labels_3d(page, True)
+    jump_to_step_3d(page, "3-12")
+    pause_and_scrub_3d(page, 10)
+    audit_312 = get_step_audit(page, "3-12")
+    assert set(audit_312.get("sprueRunnerCodes") or []) == {"A5", "A6", "A8", "E5", "G1", "G2"}
+    assert sorted(audit_312.get("subOrdersPresent") or []) == [1, 2, 3]
+    assert audit_312.get("missingPartCodes") == []
+
+    sigs_312 = {}
+    for pct in (10, 42, 68, 90, 100):
+        pause_and_scrub_3d(page, pct)
+        sigs_312[pct] = capture_webgl_grid_signature(page, stride=3)
+    for a_pct, b_pct in ((10, 42), (42, 68), (68, 90), (90, 100)):
+        assert compute_webgl_grid_delta(sigs_312[a_pct], sigs_312[b_pct])["changedPixels"] >= 10
+
+    assert_r7_callout_and_hud_integrity(
+        page, context_label="journey11 3-12 seated", expected_codes=expected_312, max_area_px2=0.5
+    )
+
+    for ping_key in ("A5:8", "A8:14", "E5:9"):
+        pill = page.locator(f'#stepRunnersBreakdown [data-ping-part="{ping_key}"]').first
+        pill.scroll_into_view_if_needed()
+        pill.click()
+        wait_raf_frames(page, 2)
+
+    # 3. Step sequentially through 3-13 -> 3-14 -> 3-15 (0-part clamp) -> 3-16 (collar shroud joint seal) & complete
+    shoulder_sequence = ("3-12", "3-13", "3-14", "3-15", "3-16")
+    for sid in shoulder_sequence:
+        jump_to_step_3d(page, sid)
+        pause_and_scrub_3d(page, 100)
+        aud = get_step_audit(page, sid)
+        assert aud.get("missingPartCodes") == [] and aud.get("emptyGroupCount") == 0
+        if sid == "3-15":
+            assert aud.get("expectedPartCodes") == [] and aud.get("sprueRunnerCodes") == []
+            assert_r7_callout_and_hud_integrity(page, context_label="journey11 3-15", expected_codes=set())
+        else:
+            assert set(aud.get("expectedPartCodes") or []) == set(gt["step_part_codes"][sid])
+            assert_r7_callout_and_hud_integrity(
+                page, context_label=f"journey11 {sid}", expected_codes=set(gt["step_part_codes"][sid])
+            )
+
+        chk = page.locator("#chkStepCompleted").first
+        chk.scroll_into_view_if_needed()
+        if not chk.is_checked():
+            chk.click()
+            wait_raf_frames(page, 1)
+
+    bp_315 = inspect_2d_step_blueprint(page, "3-15")
+    assert bp_315["calloutCount"] == 0
+
+    # 4. Reload page, verify GLB re-upgrade, persisted completedSteps, and 9-key Firestore compliance
+    page.reload(wait_until="domcontentloaded")
+    wait_workshop_ready(page, expected_kit_id=DEFAULT_KIT_ID)
+    info_reloaded = wait_for_glb_upgrade(page, expected_kit_id=DEFAULT_KIT_ID)
+    assert info_reloaded.get("coveredPartCodesCount") == 508
+
+    st_after = call_studio_debug(page, "getState")
+    done_after = set(st_after.get("completedSteps") or [])
+    assert set(shoulder_sequence).issubset(done_after), (
+        f"Expected {shoulder_sequence} persisted in completedSteps across reload, got {sorted(done_after)}"
+    )
+    fs_payload = extract_firestore_session_payload(page, uid="r7_journey11_builder")
+    assert_valid_firestore_build_session(fs_payload, expected_uid="r7_journey11_builder")
+
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
+
+
+@pytest.mark.tier4
+def test_t4_journey12_r7_full_loadout_anatomical_xray_skeleton_12_funnel_attack_and_decal_pass_tour(
+    page: Page, base_url: str
+) -> None:
+    gt = derive_rx93_kit_ground_truth(fetch_rx93_kit_json(base_url))
+    wait_for_glb_upgrade(page, expected_kit_id=DEFAULT_KIT_ID)
+
+    try:
+        # 1. Enable batch_end Decal mode in Sách 2D: verify Step 1-1 #181 internal optic warning + 6 .bp-callouts
+        switch_main_tab(page, "2d")
+        set_decal_mode_2d(page, "batch_end")
+        bp_11 = inspect_2d_step_blueprint(page, "1-1")
+        assert set(bp_11["codes"]) == set(gt["step_part_codes"]["1-1"])
+        assert (
+            page.locator(
+                '#pdf2d-step-1-1 [data-internal-decal-warning="181"], '
+                '#pdf2d-step-1-1 .svg-decal-callout.is-internal-warning'
+            ).count()
+            >= 1
+        )
+
+        # 2. Switch to Xưởng 3D: inspect 1-1 & 1-2 optic/skull inner core in frame_only X-Ray
+        switch_main_tab(page, "3d")
+        jump_to_step_3d(page, "1-2")
+        pause_and_scrub_3d(page, 100)
+        set_xray_mode_3d(page, "frame_only")
+        px_12_frame = sample_webgl_canvas(page, patch_size=440)
+        assert px_12_frame["nonZeroAlpha"] > 150
+        set_xray_mode_3d(page, "off")
+
+        # 3. Audit restored physical steps across asymmetric waist, backpack engines, pink beam saber & floor dock
+        for sid in ("4-5", "4-6", "6-2", "6-5", "9-1", "11-1", "11-4"):
+            jump_to_step_3d(page, sid)
+            pause_and_scrub_3d(page, 100)
+            aud = get_step_audit(page, sid)
+            assert aud.get("missingPartCodes") == [] and aud.get("emptyGroupCount") == 0
+            assert int(aud.get("meshCount", 0)) >= len(gt["step_part_codes"][sid])
+
+        # 4. Verify 11-7 clips hide during 12-Funnel C-fold aerial attack and fullkit renders cleanly
+        jump_to_step_3d(page, "11-7")
+        set_isolate_step_3d(page, True)
+        set_funnel_attack_3d(page, False)
+        pause_and_scrub_3d(page, 100)
+        sig_11_7_stowed = capture_webgl_grid_signature(page, stride=3)
+        f_on = set_funnel_attack_3d(page, True)
+        assert extract_funnel_total_count(f_on) == 12 and extract_funnel_deployed_count(f_on) == 12
+        sig_11_7_attack = capture_webgl_grid_signature(page, stride=3)
+        assert compute_webgl_grid_delta(sig_11_7_stowed, sig_11_7_attack)["changedPixels"] >= 15
+        set_isolate_step_3d(page, False)
+
+        set_stage_mode_3d(page, "fullkit")
+        wait_camera_settled(page)
+        assert_zero_hud_overlaps(page, context_label="journey12 fullkit 12-funnel attack")
+        set_funnel_attack_3d(page, False)
+
+        # 5. Cross-tab jump from Sách 2D Master Decal DZ-03 into 3D decal_pass + DZ-10 + Graphite Dark check
+        panel = open_decal_master_panel_2d(page, ensure_batch_end=True)
+        btn_dz03 = panel.locator('[data-jump-3d-zone="DZ-03"]').first
+        btn_dz03.scroll_into_view_if_needed()
+        btn_dz03.click()
+        wait_raf_frames(page, 4)
+        wait_camera_settled(page)
+        assert call_studio_debug(page, "getState").get("stageMode") == "decal_pass"
+        assert decal_visible_count(call_studio_debug(page, "getDecalStats")) == 44
+
+        select_3d_decal_zone(page, "DZ-10")
+        wait_camera_settled(page)
+        assert decal_visible_count(call_studio_debug(page, "getDecalStats")) == 44
+
+        set_theme(page, "dark")
+        assert_zero_hud_overlaps(page, context_label="journey12 dark decal_pass DZ-10")
+        open_step_in_2d_manual(page, "3-12")
+        assert_no_glaring_white_in_dark_mode(
+            page, selectors=("#tab-2d", "#pdf2d-step-3-12", "#pdf2d-step-3-12 .diagram-2d-box"), max_luminance=0.25
+        )
+        assert_zero_forbidden_clutter(page, FORBIDDEN_CLUTTER_SELECTORS)
+    finally:
+        set_theme(page, "light")
+        switch_main_tab(page, "3d")
+        set_funnel_attack_3d(page, False)
+        set_isolate_step_3d(page, False)
+        set_xray_mode_3d(page, "off")
+        set_stage_mode_3d(page, "assemble")
+        set_decal_mode_3d(page, "step")
+
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
