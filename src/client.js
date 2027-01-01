@@ -1714,24 +1714,64 @@ function bootStudioApp() {
     orbitSign: 1
   };
 
+  function activeKitHas3DGLB(ctx = activeKitCtx) {
+    return Boolean(ctx && (ctx.kit?.modelUrl || ctx.catalogEntry?.modelUrl));
+  }
+
   function showWebGLStatus(mode, detailMsg = '', targetKit = null) {
     if (!elWebglOverlay) return;
     elWebglOverlay.hidden = false;
     const isErr = mode === 'error';
+    const is2DOnly = mode === '2d-only';
     const kitLabel = getKitDisplayName(targetKit || activeKitCtx?.kit);
     elWebglCard?.classList.toggle('is-error', isErr);
-    if (elWebglSpinner) elWebglSpinner.hidden = isErr;
+    elWebglCard?.classList.toggle('is-2d-only', is2DOnly);
+    if (elWebglSpinner) elWebglSpinner.hidden = isErr || is2DOnly;
     if (elWebglErrorIcon) elWebglErrorIcon.hidden = !isErr;
-    if (elWebglActions) elWebglActions.hidden = !isErr;
+    if (elWebglActions) {
+      elWebglActions.hidden = !(isErr || is2DOnly);
+      const retryBtn = document.getElementById('btnRetryWebGL');
+      if (retryBtn) retryBtn.hidden = is2DOnly;
+      let extra2DBox = elWebglActions.querySelector('[data-2d-only-actions]');
+      if (is2DOnly) {
+        if (!extra2DBox) {
+          extra2DBox = document.createElement('div');
+          extra2DBox.setAttribute('data-2d-only-actions', '1');
+          extra2DBox.className = 'webgl-2d-only-actions';
+          extra2DBox.innerHTML = `
+            <button type="button" class="btn btn-primary" data-action="open-2d-manual">Mở Sách 2D</button>
+            <button type="button" class="btn btn-elev" data-action="open-rx93-3d">Xem RX-93 3D (.glb)</button>
+          `;
+          extra2DBox.querySelector('[data-action="open-2d-manual"]')?.addEventListener('click', () => {
+            switchMainTab('manual2d');
+          });
+          extra2DBox.querySelector('[data-action="open-rx93-3d"]')?.addEventListener('click', () => {
+            navigateToKit('rx93-nu-verka', { pushHistory: true });
+          });
+          elWebglActions.appendChild(extra2DBox);
+        }
+        extra2DBox.hidden = false;
+      } else if (extra2DBox) {
+        extra2DBox.hidden = true;
+      }
+    }
     if (elWebglTitle) {
-      elWebglTitle.textContent = isErr
-        ? 'Không thể khởi tạo khung hình 3D (WebGL)'
-        : `Đang khởi tạo Xưởng 3D ${kitLabel}…`;
+      if (is2DOnly) {
+        elWebglTitle.textContent = `Chế độ 2D Only — ${kitLabel}`;
+      } else if (isErr) {
+        elWebglTitle.textContent = 'Không thể khởi tạo khung hình 3D (WebGL)';
+      } else {
+        elWebglTitle.textContent = `Đang khởi tạo Xưởng 3D ${kitLabel}…`;
+      }
     }
     if (elWebglDesc) {
-      elWebglDesc.textContent = isErr
-        ? `Trình duyệt hiện không tạo được ngữ cảnh đồ họa 3D (${detailMsg || 'WebGL bị tắt hoặc quá tải GPU'}). Bạn vẫn có thể mở xem Sách 2D và Kho Vỉ bình thường từ thanh trên.`
-        : `Đang dựng mô hình 3D kỹ thuật cho ${kitLabel}. Các tab Sách 2D và Kho Vỉ luôn sẵn sàng mở bất cứ lúc nào.`;
+      if (is2DOnly) {
+        elWebglDesc.textContent = `Bộ kit này chưa có tệp mô hình Blender .glb (đã tắt chế độ khối hộp procedural). Toàn bộ Sách 2D từng bước và Kho Vỉ kiểm hộp vẫn sẵn sàng sử dụng ngay.`;
+      } else if (isErr) {
+        elWebglDesc.textContent = `Trình duyệt hiện không tạo được ngữ cảnh đồ họa 3D (${detailMsg || 'WebGL bị tắt hoặc quá tải GPU'}). Bạn vẫn có thể mở xem Sách 2D và Kho Vỉ bình thường từ thanh trên.`;
+      } else {
+        elWebglDesc.textContent = `Đang dựng mô hình 3D kỹ thuật cho ${kitLabel}. Các tab Sách 2D và Kho Vỉ luôn sẵn sàng mở bất cứ lúc nào.`;
+      }
     }
   }
 
@@ -2060,6 +2100,23 @@ function bootStudioApp() {
     funnelUnits = [];
     activeKit3DBundle = null;
 
+    const modelUrl = activeKitCtx.kit?.modelUrl || activeKitCtx.catalogEntry?.modelUrl || null;
+    if (!modelUrl) {
+      if (gundamRoot && gundamRoot.children.length > 0) {
+        disposeModelRoot(gundamRoot);
+      }
+      activeModelInfo = {
+        source: '2d-only',
+        glbLoaded: false,
+        glbUrl: null,
+        glbMeshCount: 0,
+        glbReplacedGroups: 0,
+        glbTriangleCount: 0
+      };
+      showWebGLStatus('2d-only', '', activeKitCtx.kit);
+      return;
+    }
+
     if (!webglReady || !renderer) {
       if (gundamRoot && gundamRoot.children.length > 0) {
         disposeModelRoot(gundamRoot);
@@ -2086,7 +2143,6 @@ function bootStudioApp() {
       sync3DDecalEngine();
       hideWebGLStatus();
 
-      const modelUrl = activeKitCtx.kit?.modelUrl || activeKitCtx.catalogEntry?.modelUrl || null;
       if (modelUrl && typeof fetch === 'function') {
         loadKitGLBUpgrade(expectedKitId, modelUrl, gundamRoot, built, {
           isStale: () => (
@@ -6789,8 +6845,13 @@ function bootStudioApp() {
     if (!catalogIndex || !Array.isArray(catalogIndex.kits)) return;
     const entry = catalogIndex.kits.find((k) => k.id === currentKitId) || activeKitCtx?.kit || null;
     if (entry) {
+      const displayName = getKitDisplayName(entry);
+      const scalePart = entry.scale ? ` (${entry.scale})` : '';
       if (elKitSwitcherLabel) {
-        elKitSwitcherLabel.textContent = `${entry.brand || ''} • ${getKitDisplayName(entry)} (${entry.scale || ''})`.replace(/^•\s*/, '').trim();
+        elKitSwitcherLabel.textContent = `${displayName}${scalePart}`.trim();
+      }
+      if (elKitSwitcher) {
+        elKitSwitcher.title = `${entry.brand || ''} • ${displayName}${scalePart} — Nhấn để chuyển kit`.replace(/^•\s*/, '').trim();
       }
       if (elKitSwitcherDot) {
         elKitSwitcherDot.style.backgroundColor = sanitizeHexColor(entry.accentColor, '#E5482B');
@@ -6810,6 +6871,7 @@ function bootStudioApp() {
     elKitSwitcherPopover.innerHTML = indexData.kits
       .map((k) => {
         const active = k.id === currentKitId;
+        const has3D = Boolean(k.modelUrl);
         return `<button type="button" class="kit-switch-opt ${active ? 'is-active' : ''}" role="option" data-switch-kit="${escapeHtml(k.id)}" data-kit-option="${escapeHtml(k.id)}" aria-selected="${active}">
           <span class="kit-switch-opt-left">
             <span class="kit-switcher-dot" style="background-color:${sanitizeHexColor(k.accentColor, '#E5482B')}" aria-hidden="true"></span>
@@ -6818,7 +6880,10 @@ function bootStudioApp() {
               <span class="kit-switch-opt-sub">${escapeHtml(k.brand)} • ${escapeHtml(k.scale)}</span>
             </span>
           </span>
-          <span class="kit-switch-opt-steps">${escapeHtml(k.totalSteps)} bước</span>
+          <span class="kit-switch-opt-right">
+            <span class="kit-switch-opt-mode ${has3D ? 'is-glb' : 'is-2d'}">${has3D ? '3D GLB' : '2D Only'}</span>
+            <span class="kit-switch-opt-steps">${escapeHtml(k.totalSteps)} bước</span>
+          </span>
         </button>`;
       })
       .join('');
@@ -6889,7 +6954,7 @@ function bootStudioApp() {
       window.history.replaceState({ kitId: entry.id }, '', targetPath);
     }
 
-    showWebGLStatus('loading', '', entry);
+    showWebGLStatus(entry.modelUrl ? 'loading' : '2d-only', '', entry);
 
     let kitData;
     try {
@@ -6909,15 +6974,20 @@ function bootStudioApp() {
     const ctx = buildKitRuntimeContext(kitData);
     activeKitCtx = ctx;
 
-    // Reset active tab only when coming fresh from Hangar; preserve active tab when switching kits via Switcher!
+    // Reset active tab only when coming fresh from Hangar; route 2D-Only kits to Sách 2D by default!
     const prevTab = state.activeTab;
+    const has3DGLB = activeKitHas3DGLB(ctx);
     hydrateKitLocalState(ctx);
     disconnect2DObservers();
     if (elPdf2dStack) elPdf2dStack.innerHTML = '';
     if (elPdf2dOutline) elPdf2dOutline.innerHTML = '';
     if (elPdf2dIndicator) elPdf2dIndicator.textContent = '';
     state.active2DZoomStepId = null;
-    state.activeTab = prevTab || 'studio';
+    if (!has3DGLB) {
+      state.activeTab = prevTab === 'runners' ? 'runners' : 'manual2d';
+    } else {
+      state.activeTab = prevTab || 'studio';
+    }
     applyWorkshopUrlParams(ctx);
 
     // Update dynamic kit branding & titles (ZERO RX-93 leaks!)
@@ -6956,7 +7026,7 @@ function bootStudioApp() {
     // Ensure Steps Drawer starts collapsed on boot/kit enter
     setStepsDrawerOpen(false, { skipRender: true });
 
-    // Lazily initialize WebGL2 and build the active kit's 3D model
+    // Lazily initialize WebGL2 and build the active kit's 3D model (or 2D-Only guard)
     ensureWebGLEngineInitialized();
     rebuild3DModelForActiveKit();
     mountDebugHook();
@@ -6970,7 +7040,10 @@ function bootStudioApp() {
     syncWorkshopSwitchesUI();
     renderWorkshopExplainBar(state.explainTopic, { skipViewportSync: true });
 
-    if (webglReady && renderer) {
+    if (!has3DGLB) {
+      showWebGLStatus('2d-only', '', ctx.kit);
+      switchMainTab(state.activeTab, { skipAutoScroll: state.activeTab !== 'manual2d' });
+    } else if (webglReady && renderer) {
       handleResize();
       if (state.stageMode === 'decal_pass') {
         focusCameraOnDecalZone(state.activeDecalZone, true);
@@ -6988,8 +7061,15 @@ function bootStudioApp() {
     }
   }
 
-  function navigateToKit(kitId, { pushHistory = true } = {}) {
-    state.activeTab = activeRoute === 'workshop' ? state.activeTab : 'studio';
+  function navigateToKit(kitId, { pushHistory = true, targetTab = null } = {}) {
+    const entry = catalogIndex?.kits?.find((k) => k.id === kitId) || null;
+    if (targetTab) {
+      state.activeTab = targetTab;
+    } else if (entry && entry.modelUrl) {
+      state.activeTab = activeRoute === 'workshop' ? state.activeTab : 'studio';
+    } else {
+      state.activeTab = 'manual2d';
+    }
     return enterWorkshopForKit(kitId, { pushHistory });
   }
 

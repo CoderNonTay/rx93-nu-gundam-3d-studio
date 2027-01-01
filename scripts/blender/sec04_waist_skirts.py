@@ -394,13 +394,13 @@ def _build_rear_skirts(ctx: RX93BuildContext) -> None:
 
     ctx.spawn_part(
         step='4-5', runner='G1', part_id='17', side=-1,
-        pivot_pos=(-0.56, 4.94, -0.58), rot_three=rs_rot_r, from_dir=(-0.35, 0.20, -1.05),
+        pivot_pos=(-0.56, 4.94, -0.600), rot_three=rs_rot_r, from_dir=(-0.35, 0.20, -1.05),
         is_outer_armor=True, bm_fn=bm_rear_upper_vent_l, mesh_key='M_4_56_G1_17_18',
         mirror_x=True, explicit_sub=1, bevel_width=0.004,
     )
     ctx.spawn_part(
         step='4-5', runner='A4', part_id='4', side=-1,
-        pivot_pos=(-0.56, 4.94, -0.54), rot_three=rs_rot_r, from_dir=(-0.30, 0.15, -0.85),
+        pivot_pos=(-0.56, 4.94, -0.525), rot_three=rs_rot_r, from_dir=(-0.30, 0.15, -0.85),
         is_outer_armor=False, bm_fn=bm_rear_upper_back_l, mesh_key='M_4_56_A4_3_4',
         mirror_x=True, explicit_sub=1, bevel_width=0.005,
     )
@@ -444,13 +444,13 @@ def _build_rear_skirts(ctx: RX93BuildContext) -> None:
     )
     ctx.spawn_part(
         step='4-6', runner='A4', part_id='3', side=1,
-        pivot_pos=(0.56, 4.94, -0.54), rot_three=rs_rot_l, from_dir=(0.30, 0.15, -0.85),
+        pivot_pos=(0.56, 4.94, -0.525), rot_three=rs_rot_l, from_dir=(0.30, 0.15, -0.85),
         is_outer_armor=False, bm_fn=bm_rear_upper_back_l, mesh_key='M_4_56_A4_3_4',
         explicit_sub=1, bevel_width=0.005,
     )
     ctx.spawn_part(
         step='4-6', runner='G1', part_id='18', side=1,
-        pivot_pos=(0.56, 4.94, -0.58), rot_three=rs_rot_l, from_dir=(0.35, 0.20, -1.05),
+        pivot_pos=(0.56, 4.94, -0.600), rot_three=rs_rot_l, from_dir=(0.35, 0.20, -1.05),
         is_outer_armor=True, bm_fn=bm_rear_upper_vent_l, mesh_key='M_4_56_G1_17_18',
         explicit_sub=1, bevel_width=0.004,
     )
@@ -579,13 +579,13 @@ def _build_front_and_side_skirts(ctx: RX93BuildContext) -> None:
     # Right Front Skirt (sub=1, side=-1)
     ctx.spawn_part(
         step='4-8', runner='G1', part_id='6', side=-1,
-        pivot_pos=(-0.58, 5.10, 0.64), rot_three=fs_rot_r, from_dir=(-0.30, 0.25, 1.10),
+        pivot_pos=(-0.58, 5.10, 0.650), rot_three=fs_rot_r, from_dir=(-0.30, 0.25, 1.10),
         is_outer_armor=True, bm_fn=bm_4_8_yellow_louver, mesh_key='M_4_8_G1_6_7',
         explicit_sub=1, bevel_width=0.004,
     )
     ctx.spawn_part(
         step='4-8', runner='A4', part_id='6', side=-1,
-        pivot_pos=(-0.58, 5.09, 0.59), rot_three=fs_rot_r, from_dir=(-0.25, 0.20, 0.90),
+        pivot_pos=(-0.58, 5.09, 0.575), rot_three=fs_rot_r, from_dir=(-0.25, 0.20, 0.90),
         is_outer_armor=False, bm_fn=bm_4_8_dark_back, mesh_key='M_4_8_A4_5_6',
         explicit_sub=1, bevel_width=0.004,
     )
@@ -605,13 +605,13 @@ def _build_front_and_side_skirts(ctx: RX93BuildContext) -> None:
     # Left Front Skirt (sub=2, side=+1)
     ctx.spawn_part(
         step='4-8', runner='G1', part_id='7', side=1,
-        pivot_pos=(0.58, 5.10, 0.64), rot_three=fs_rot_l, from_dir=(0.30, 0.25, 1.10),
+        pivot_pos=(0.58, 5.10, 0.650), rot_three=fs_rot_l, from_dir=(0.30, 0.25, 1.10),
         is_outer_armor=True, bm_fn=bm_4_8_yellow_louver, mesh_key='M_4_8_G1_6_7',
         explicit_sub=2, bevel_width=0.004,
     )
     ctx.spawn_part(
         step='4-8', runner='A4', part_id='5', side=1,
-        pivot_pos=(0.58, 5.09, 0.59), rot_three=fs_rot_l, from_dir=(0.25, 0.20, 0.90),
+        pivot_pos=(0.58, 5.09, 0.575), rot_three=fs_rot_l, from_dir=(0.25, 0.20, 0.90),
         is_outer_armor=False, bm_fn=bm_4_8_dark_back, mesh_key='M_4_8_A4_5_6',
         explicit_sub=2, bevel_width=0.004,
     )

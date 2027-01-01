@@ -467,7 +467,7 @@ def _build_shanks_and_calves(ctx: RX93BuildContext) -> None:
 
     ctx.spawn_mirrored_pair(
         step='5-5', runner='G2', part_id_right='15', part_id_left=None,
-        pivot_left=(0.96, 2.34, 0.22), from_dir_left=(0.0, 0.15, 0.90),
+        pivot_left=(0.96, 2.34, 0.200), from_dir_left=(0.0, 0.15, 0.90),
         is_outer_armor=False, chiral=False, bm_left_fn=bm_5_5_front_insert,
         mesh_key='M_5_5_G2_15', explicit_sub_right=2, explicit_sub_left=2, bevel_width=0.004,
     )
@@ -479,7 +479,7 @@ def _build_shanks_and_calves(ctx: RX93BuildContext) -> None:
 
     ctx.spawn_mirrored_pair(
         step='5-5', runner='B4', part_id_right='2', part_id_left=None,
-        pivot_left=(0.96, 2.34, 0.26), from_dir_left=(0.0, 0.20, 1.00),
+        pivot_left=(0.96, 2.34, 0.275), from_dir_left=(0.0, 0.20, 1.00),
         is_outer_armor=False, chiral=False, bm_left_fn=bm_5_5_b4_2_sleeve,
         mesh_key='M_5_5_B4_2', explicit_sub_right=2, explicit_sub_left=2, bevel_width=0.005,
     )
@@ -551,7 +551,7 @@ def _build_shanks_and_calves(ctx: RX93BuildContext) -> None:
         )
         ctx.spawn_mirrored_pair(
             step='5-6', runner='B2', part_id_right='1', part_id_left=None,
-            pivot_left=(px + (0.04 if fx > 0 else -0.04), y_pos, 0.02), from_dir_left=(fx * 1.15, 0.0, 0.0),
+            pivot_left=(px + (0.075 if fx > 0 else -0.075), y_pos, 0.02), from_dir_left=(fx * 1.15, 0.0, 0.0),
             is_outer_armor=True, is_curved=True, chiral=False, bm_left_fn=bm_5_6_rotor_cap,
             mesh_key='M_5_6_B2_1', explicit_sub_right=2, explicit_sub_left=2, bevel_width=0.003,
         )
@@ -929,13 +929,13 @@ def _build_boots_and_ankles(ctx: RX93BuildContext) -> None:
 
     ctx.spawn_mirrored_pair(
         step='5-11', runner='B1', part_id_right='6', part_id_left=None,
-        pivot_left=(1.08, 0.10, 0.08), from_dir_left=(0.0, -0.75, 0.0),
+        pivot_left=(1.08, 0.145, 0.08), from_dir_left=(0.0, -0.75, 0.0),
         is_outer_armor=False, is_curved=True, chiral=False, bm_left_fn=bm_5_11_sole_bell,
         mesh_key='M_5_11_B1_6', explicit_sub_right=2, explicit_sub_left=2, bevel_width=0.003,
     )
     ctx.spawn_mirrored_pair(
         step='5-11', runner='G2', part_id_right='20', part_id_left=None,
-        pivot_left=(1.08, 0.09, 0.08), from_dir_left=(0.0, -0.95, 0.0),
+        pivot_left=(1.08, 0.075, 0.08), from_dir_left=(0.0, -0.95, 0.0),
         is_outer_armor=False, is_curved=True, chiral=False, bm_left_fn=bm_5_11_sole_core,
         mesh_key='M_5_11_G2_20', explicit_sub_right=2, explicit_sub_left=2, bevel_width=0.002,
     )

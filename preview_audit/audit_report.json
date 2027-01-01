@@ -1,0 +1,87 @@
+{
+  "passed": true,
+  "glb_path": "/home/antigravity/public/kits/rx93-nu-verka/model.glb",
+  "glb_bytes": 2744540,
+  "kit_path": "/home/antigravity/src/kit_complete.json",
+  "mm_per_unit": 25.0,
+  "total_meshes": 1037,
+  "expected_pieces": 1037,
+  "physical_steps": 90,
+  "combine_steps": 6,
+  "focus_steps": {
+    "1-1": {
+      "actual": 6,
+      "expected": 6,
+      "unique_codes": 6
+    },
+    "1-2": {
+      "actual": 4,
+      "expected": 4,
+      "unique_codes": 4
+    },
+    "1-3": {
+      "actual": 3,
+      "expected": 3,
+      "unique_codes": 3
+    },
+    "3-12": {
+      "actual": 26,
+      "expected": 26,
+      "unique_codes": 12
+    },
+    "3-13": {
+      "actual": 12,
+      "expected": 12,
+      "unique_codes": 5
+    },
+    "3-14": {
+      "actual": 18,
+      "expected": 18,
+      "unique_codes": 9
+    }
+  },
+  "head_cranium_excl_vfin_neck": {
+    "count": 11,
+    "min": [
+      -0.354,
+      8.1009,
+      -0.378
+    ],
+    "max": [
+      0.354,
+      8.7855,
+      0.398
+    ],
+    "width_u": 0.708,
+    "height_u": 0.6846,
+    "depth_u": 0.776,
+    "width_mm": 17.7,
+    "height_mm": 17.11,
+    "depth_mm": 19.4,
+    "ratio_hw": 0.9669
+  },
+  "head_cluster_excl_vfin": {
+    "count": 12,
+    "min": [
+      -0.354,
+      7.96,
+      -0.378
+    ],
+    "max": [
+      0.354,
+      8.7855,
+      0.398
+    ],
+    "width_u": 0.708,
+    "height_u": 0.8255,
+    "depth_u": 0.776,
+    "width_mm": 17.7,
+    "height_mm": 20.64,
+    "depth_mm": 19.4,
+    "ratio_hw": 1.166
+  },
+  "overlap_violations_count": 0,
+  "overlap_violations": [],
+  "close_pairs_under_1_5mm_total": 48,
+  "failures": []
+}

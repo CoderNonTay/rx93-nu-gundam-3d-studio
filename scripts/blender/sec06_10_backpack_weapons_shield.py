@@ -296,37 +296,37 @@ def _build_sec06_backpack(ctx: RX93BuildContext) -> None:
         rot_v = (0.34, 0.0, vside * 0.06)
         ctx.spawn_part(
             step='6-7', runner='G2', part_id='6', side=vside,
-            pivot_pos=(vx, vy, vz), from_dir=(vside * 0.25, -0.95, -0.65),
+            pivot_pos=(vx, vy - 0.06, vz - 0.02), from_dir=(vside * 0.25, -0.95, -0.65),
             rot_three=rot_v, is_outer_armor=False, is_curved=True,
             bm_fn=bm_6_7_v_pin, mesh_key='M_6_7_G2_6', explicit_sub=2, bevel_width=0.002,
         )
         ctx.spawn_part(
             step='6-7', runner='E4', part_id='1', side=vside,
-            pivot_pos=(vx, vy - 0.02, vz - 0.01), from_dir=(vside * 0.30, -1.05, -0.70),
+            pivot_pos=(vx, vy + 0.02, vz + 0.01), from_dir=(vside * 0.30, -1.05, -0.70),
             rot_three=rot_v, is_outer_armor=True, is_curved=True,
             bm_fn=bm_6_7_v_gold_inner, mesh_key='M_6_7_E4_1', explicit_sub=2, bevel_width=0.003,
         )
         ctx.spawn_part(
             step='6-7', runner='E4', part_id='4', side=vside,
-            pivot_pos=(vx, vy + 0.04, vz + 0.01), from_dir=(vside * 0.35, -0.85, -0.55),
+            pivot_pos=(vx, vy + 0.09, vz + 0.04), from_dir=(vside * 0.35, -0.85, -0.55),
             rot_three=rot_v, is_outer_armor=True, is_curved=True,
             bm_fn=bm_6_7_v_gold_mid, mesh_key='M_6_7_E4_4', explicit_sub=3, bevel_width=0.003,
         )
         ctx.spawn_part(
             step='6-7', runner='A5', part_id='4', side=vside,
-            pivot_pos=(vx, vy - 0.03, vz - 0.02), from_dir=(vside * 0.35, -1.15, -0.75),
+            pivot_pos=(vx, vy - 0.13, vz - 0.05), from_dir=(vside * 0.35, -1.15, -0.75),
             rot_three=rot_v, is_outer_armor=True, is_curved=True,
             bm_fn=bm_6_7_v_outer_a5, mesh_key='M_6_7_A5_4', explicit_sub=3, bevel_width=0.003,
         )
         ctx.spawn_part(
             step='6-7', runner='A5', part_id='5', side=vside,
-            pivot_pos=(vx, vy + 0.06, vz + 0.02), from_dir=(vside * 0.30, -0.75, -0.55),
+            pivot_pos=(vx, vy + 0.16, vz + 0.07), from_dir=(vside * 0.30, -0.75, -0.55),
             rot_three=rot_v, is_outer_armor=True, is_curved=True,
             bm_fn=bm_6_7_v_outer_collar, mesh_key='M_6_7_A5_5', explicit_sub=3, bevel_width=0.003,
         )
         ctx.spawn_part(
             step='6-7', runner='E4', part_id='8', side=vside,
-            pivot_pos=(vx, vy - 0.12, vz - 0.06), from_dir=(vside * 0.40, -1.30, -0.85),
+            pivot_pos=(vx, vy - 0.21, vz - 0.09), from_dir=(vside * 0.40, -1.30, -0.85),
             rot_three=rot_v, is_outer_armor=True, is_curved=True,
             bm_fn=bm_6_7_v_gold_lip, mesh_key='M_6_7_E4_8', explicit_sub=3, bevel_width=0.002,
         )
@@ -602,9 +602,9 @@ def _build_sec07_bazooka(ctx: RX93BuildContext) -> None:
     ctx.spawn_part(step='7-7', runner='D1', part_id='8', side=1, pivot_pos=(0.14, 7.64, BZ_Z + 0.16), from_dir=(0.65, 0.25, 0.75), is_outer_armor=False, bm_fn=lambda: bm_box(0.10, 0.26, 0.16), explicit_sub=2, bevel_width=0.004)
 
     # 7-8 (4 tuples / 4 pcs): Backpack Center Hanger Latch bridging BZ_Z=-1.46 directly into Backpack Z=-1.16!
-    ctx.spawn_part(step='7-8', runner='D1', part_id='18', side=0, pivot_pos=(0.0, 7.22, BZ_Z + 0.24), from_dir=(0.0, 0.15, 0.95), is_outer_armor=False, bm_fn=lambda: bm_oct(0.24, 0.36, 0.22, 0.03), explicit_sub=1, bevel_width=0.004)
-    ctx.spawn_part(step='7-8', runner='G3', part_id='1', side=0, pivot_pos=(0.0, 7.22, BZ_Z + 0.28), from_dir=(0.55, 0.15, 0.85), is_outer_armor=False, is_curved=True, bm_fn=lambda: bm_cyl(0.055, 0.055, 0.28, ax='X'), explicit_sub=1, bevel_width=0.002)
-    ctx.spawn_part(step='7-8', runner='D1', part_id='14', side=0, pivot_pos=(0.0, 7.22, BZ_Z + 0.32), from_dir=(0.0, 0.20, 1.05), is_outer_armor=True, bm_fn=lambda: bm_box(0.26, 0.32, 0.18), explicit_sub=1, bevel_width=0.004)
+    ctx.spawn_part(step='7-8', runner='D1', part_id='18', side=0, pivot_pos=(0.0, 7.22, BZ_Z + 0.18), from_dir=(0.0, 0.15, 0.95), is_outer_armor=False, bm_fn=lambda: bm_oct(0.24, 0.36, 0.22, 0.03), explicit_sub=1, bevel_width=0.004)
+    ctx.spawn_part(step='7-8', runner='G3', part_id='1', side=0, pivot_pos=(0.0, 7.22, BZ_Z + 0.26), from_dir=(0.55, 0.15, 0.85), is_outer_armor=False, is_curved=True, bm_fn=lambda: bm_cyl(0.055, 0.055, 0.28, ax='X'), explicit_sub=1, bevel_width=0.002)
+    ctx.spawn_part(step='7-8', runner='D1', part_id='14', side=0, pivot_pos=(0.0, 7.22, BZ_Z + 0.34), from_dir=(0.0, 0.20, 1.05), is_outer_armor=True, bm_fn=lambda: bm_box(0.26, 0.32, 0.18), explicit_sub=1, bevel_width=0.004)
     ctx.spawn_part(step='7-8', runner='D1', part_id='11', side=0, pivot_pos=(0.0, 7.36, BZ_Z + 0.34), from_dir=(0.0, 0.45, 1.15), is_outer_armor=True, bm_fn=lambda: bm_box(0.22, 0.24, 0.16), explicit_sub=1, bevel_width=0.004)
 
 

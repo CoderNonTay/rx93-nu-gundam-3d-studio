@@ -285,6 +285,11 @@ export function renderHangarCardInnerHTML(kit, progress, { featured = false } = 
   const total = Math.max(0, Math.floor(Number.isFinite(Number(progress?.total)) ? Number(progress.total) : (Number(kit.totalSteps) || 0)));
   const pct = Math.min(100, Math.max(0, Math.round(Number.isFinite(Number(progress?.percent)) ? Number(progress.percent) : 0)));
 
+  const has3DModel = Boolean(kit.modelUrl);
+  const modeBadgeHTML = has3DModel
+    ? `<span class="hangar-mode-tag is-glb">3D GLB</span>`
+    : `<span class="hangar-mode-tag is-2d-only">Chế độ 2D Only</span>`;
+
   let visualHTML = '';
   if (isSafeCoverUrl(kit.cover)) {
     const safeCover = escapeHtml(kit.cover.trim());
@@ -309,10 +314,13 @@ export function renderHangarCardInnerHTML(kit, progress, { featured = false } = 
     ${visualHTML}
 
     <div class="hangar-card-head">
-      <span class="hangar-card-code" translate="no">
-        <span class="hangar-accent-bar" style="background-color:${accent}" aria-hidden="true"></span>
-        <span>${escCode}</span>
-      </span>
+      <div class="hangar-card-code-row">
+        <span class="hangar-card-code" translate="no">
+          <span class="hangar-accent-bar" style="background-color:${accent}" aria-hidden="true"></span>
+          <span>${escCode}</span>
+        </span>
+        ${modeBadgeHTML}
+      </div>
       <h2 class="hangar-card-title">${escName}</h2>
       ${featured && escSummary ? `<p class="hangar-card-summary">${escSummary}</p>` : ''}
     </div>
@@ -343,7 +351,7 @@ export function renderHangarCardInnerHTML(kit, progress, { featured = false } = 
     </div>
 
     <button type="button" class="hangar-cta" data-enter-kit="${escId}" data-primary-cta="${featured ? 'featured' : 'grid'}">
-      <span>Vào Xưởng</span>
+      <span>${has3DModel ? 'Vào Xưởng 3D' : 'Mở Sách 2D'}</span>
     </button>
   `;
 }

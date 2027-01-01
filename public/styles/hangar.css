@@ -401,6 +401,13 @@
   flex-shrink: 0;
 }
 
+.hangar-card-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
 .hangar-scale-tag {
   font-family: var(--font-mono);
   font-size: 10.5px;
@@ -414,24 +421,47 @@
   flex-shrink: 0;
 }
 
+.hangar-mode-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hangar-mode-tag.is-glb {
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-text);
+}
+
+.hangar-mode-tag.is-2d-only {
+  background-color: var(--warn-soft, rgba(217, 138, 26, 0.12));
+  border: 1px solid var(--warn-border, rgba(217, 138, 26, 0.34));
+  color: var(--warn-text, #9A5B06);
+}
+
 /* Featured Visual & Procedural Blueprint SVG Frame */
 .hangar-featured-visual {
   position: relative;
-  height: 274px;
-  background-color: var(--bp-tray);
+  height: 288px;
+  background: radial-gradient(circle at 50% 42%, #232833 0%, #12151B 100%);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
-  padding: 10px;
-  display: grid;
-  place-items: center;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
 }
 
 .hangar-cover-img {
-  max-width: 100%;
-  max-height: 100%;
   width: auto;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
   display: block;
   border-radius: 3px;
@@ -458,6 +488,14 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
+}
+
+.hangar-card-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   min-width: 0;
 }
 

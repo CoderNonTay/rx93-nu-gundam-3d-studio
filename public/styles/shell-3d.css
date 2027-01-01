@@ -92,13 +92,13 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  flex: 0 1 280px;
+  flex: 0 1 360px;
 }
 
 .kit-switcher-btn {
   height: 32px;
-  max-width: 280px;
-  padding: 0 9px;
+  max-width: 360px;
+  padding: 0 10px;
   border-radius: var(--radius-mech);
   border: 1px solid var(--border-hairline);
   background-color: var(--bg-app);
@@ -145,7 +145,7 @@
   top: 56px;
   left: 10px;
   right: auto;
-  width: min(336px, calc(100vw - 20px));
+  width: min(360px, calc(100vw - 20px));
   max-height: min(70vh, 420px);
   padding: 6px;
   gap: 3px;
@@ -175,6 +175,34 @@
   background-color: var(--accent-soft);
   border-color: var(--accent-border);
   color: var(--ink);
+}
+
+.kit-switch-opt-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.kit-switch-opt-mode {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+
+.kit-switch-opt-mode.is-glb {
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-text);
+}
+
+.kit-switch-opt-mode.is-2d {
+  background-color: var(--warn-soft, rgba(217, 138, 26, 0.12));
+  border: 1px solid var(--warn-border, rgba(217, 138, 26, 0.34));
+  color: var(--warn-text, #9A5B06);
 }
 
 .kit-switch-opt-left {
@@ -559,15 +587,15 @@
 }
 
 .studio-grid.has-steps-drawer {
-  grid-template-columns: 340px minmax(0, 1fr) 316px;
+  grid-template-columns: 300px minmax(0, 1fr) 316px;
 }
 
 @media (min-width: 1025px) and (max-width: 1359px) {
   .studio-grid {
-    grid-template-columns: minmax(0, 1fr) 296px;
+    grid-template-columns: minmax(0, 1fr) 292px;
   }
   .studio-grid.has-steps-drawer {
-    grid-template-columns: 320px minmax(0, 1fr) 296px;
+    grid-template-columns: 272px minmax(0, 1fr) 292px;
   }
 }
 
@@ -1483,6 +1511,13 @@
   margin-top: 4px;
 }
 
+.webgl-2d-only-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
 /* Zone 3: Unified Bottom Playback Timeline Bar (#studioTimelineBar) */
 .studio-timeline-bar {
   flex: 0 0 auto;
@@ -1520,15 +1555,15 @@
 
 .scrubber-wrap {
   flex: 1 1 80px;
-  min-width: 84px;
+  min-width: 68px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 #animScrubber {
   flex: 1 1 0;
-  min-width: 48px;
+  min-width: 44px;
   accent-color: var(--accent);
   cursor: pointer;
 }
@@ -1619,27 +1654,48 @@
   animation: recPulse 1s ease-in-out infinite;
 }
 
-/* Mid-Desktop Safe Wrapping & Anti-Clip When #stepsDrawer Is Open (1025px..1399px) */
-@media (min-width: 1360px) and (max-width: 1399px) {
+/* Desktop Single-Row Timeline Guarantee When #stepsDrawer Is Open (>=1025px) */
+@media (min-width: 1025px) {
   .studio-grid.has-steps-drawer .studio-timeline-bar {
-    height: auto;
-    min-height: 48px;
-    flex-wrap: wrap;
-    padding: 5px 10px;
+    height: 48px;
+    flex-wrap: nowrap;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .studio-grid.has-steps-drawer .timeline-play-btn {
+    min-width: 56px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+  .studio-grid.has-steps-drawer .scrubber-wrap {
+    flex: 1 1 56px;
+    min-width: 52px;
+    gap: 4px;
+  }
+  .studio-grid.has-steps-drawer .scrubber-pct {
+    display: none;
+  }
+  .studio-grid.has-steps-drawer .step-counter {
+    font-size: 10.5px;
+    padding: 3px 5px;
+  }
+  .studio-grid.has-steps-drawer .speed-cycle-btn {
+    padding: 0 6px;
+    font-size: 10.5px;
+  }
+  .studio-grid.has-steps-drawer .tl-scope-btn {
+    padding: 0 6px;
+    font-size: 10.5px;
+  }
+  .studio-grid.has-steps-drawer .timeline-cut-btn,
+  .studio-grid.has-steps-drawer .timeline-export-btn {
+    padding: 0 6px;
+    font-size: 10.5px;
+    gap: 4px;
   }
 }
 
 @media (min-width: 1025px) and (max-width: 1359px) {
-  .studio-grid.has-steps-drawer .studio-timeline-bar {
-    height: auto;
-    min-height: 44px;
-    flex-wrap: wrap;
-    padding: 5px 8px;
-    gap: 4px;
-  }
-  .studio-grid.has-steps-drawer .scrubber-wrap {
-    min-width: 96px;
-  }
   .studio-grid.has-steps-drawer .phase-hint {
     bottom: 52px;
     max-width: calc(100% - 20px);

@@ -177,7 +177,7 @@ def _build_arms_and_hands(ctx: RX93BuildContext) -> None:
     ctx.spawn_mirrored_pair(
         step='3-2', runner='A6',
         part_id_right='6', part_id_left='7',
-        pivot_left=(1.440, 6.240, -0.015),
+        pivot_left=(1.420, 6.240, -0.015),
         from_dir_left=(1.25, 0.10, 0.25),
         rot_left=bicep_rot_l,
         is_outer_armor=True, is_curved=False,
@@ -190,7 +190,7 @@ def _build_arms_and_hands(ctx: RX93BuildContext) -> None:
     )
     ctx.spawn_mirrored_pair(
         step='3-2', runner='B3', part_id_right='14',
-        pivot_left=(1.455, 6.240, -0.015),
+        pivot_left=(1.495, 6.240, -0.015),
         from_dir_left=(1.35, 0.10, 0.0),
         rot_left=bicep_rot_l,
         is_outer_armor=False, is_curved=True,
@@ -201,7 +201,7 @@ def _build_arms_and_hands(ctx: RX93BuildContext) -> None:
     )
     ctx.spawn_mirrored_pair(
         step='3-2', runner='C6', part_id_right='1',
-        pivot_left=(1.555, 6.240, -0.015),
+        pivot_left=(1.580, 6.240, -0.015),
         from_dir_left=(1.50, 0.10, 0.0),
         rot_left=bicep_rot_l,
         is_outer_armor=False, is_curved=True,
@@ -1430,7 +1430,7 @@ def _build_shoulders_and_collar_seals(ctx: RX93BuildContext) -> None:
 
     ctx.spawn_mirrored_pair(
         step='3-14', runner='G3', part_id_right='16',
-        pivot_left=(1.220, 7.360, 0.0),
+        pivot_left=(1.195, 7.360, 0.0),
         from_dir_left=(0.75, 0.35, 0.0),
         is_outer_armor=False, is_curved=True,
         chiral=False,
@@ -1440,7 +1440,7 @@ def _build_shoulders_and_collar_seals(ctx: RX93BuildContext) -> None:
     )
     ctx.spawn_mirrored_pair(
         step='3-14', runner='A8', part_id_right='2',
-        pivot_left=(1.260, 7.360, 0.0),
+        pivot_left=(1.280, 7.360, 0.0),
         from_dir_left=(0.85, 0.35, 0.25),
         is_outer_armor=False, is_curved=True,
         chiral=False,
@@ -1450,7 +1450,7 @@ def _build_shoulders_and_collar_seals(ctx: RX93BuildContext) -> None:
     )
     ctx.spawn_mirrored_pair(
         step='3-14', runner='A8', part_id_right='1',
-        pivot_left=(1.275, 7.360, -0.130),
+        pivot_left=(1.285, 7.365, -0.145),
         from_dir_left=(0.85, 0.35, -0.45),
         is_outer_armor=False, is_curved=False,
         chiral=True,
@@ -1461,7 +1461,7 @@ def _build_shoulders_and_collar_seals(ctx: RX93BuildContext) -> None:
     )
     ctx.spawn_mirrored_pair(
         step='3-14', runner='A8', part_id_right='8',
-        pivot_left=(1.310, 7.280, 0.0),
+        pivot_left=(1.350, 7.280, 0.0),
         from_dir_left=(0.90, -0.35, 0.0),
         is_outer_armor=False, is_curved=True,
         chiral=False,
@@ -1471,7 +1471,7 @@ def _build_shoulders_and_collar_seals(ctx: RX93BuildContext) -> None:
     )
     ctx.spawn_mirrored_pair(
         step='3-14', runner='A8', part_id_right='6',
-        pivot_left=(1.650, 7.580, 0.0),
+        pivot_left=(1.655, 7.580, 0.0),
         from_dir_left=(1.05, 0.65, 0.0),
         is_outer_armor=False, is_curved=False,
         chiral=True,

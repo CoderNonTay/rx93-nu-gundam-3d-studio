@@ -1310,71 +1310,70 @@ def bm_add_ellipsoid_dome(
 
 def bm_add_gundam_face_mask(
     bm: bmesh.types.BMesh,
-    w: float = 0.23,
-    h: float = 0.21,
-    d: float = 0.14,
+    w: float = 0.246,
+    h: float = 0.192,
+    d: float = 0.148,
 ) -> list[bmesh.types.BMVert]:
     """
-    Build the chiseled Katoki/GK RX-93 Gundam face mask (`1-1 A1(7)`) centered around (0, 0, 0):
+    Build the chiseled MG RX-93 Ver.Ka / GK Gundam face mask (`1-1 A1(7)`) centered around (0, 0, 0):
     - Angular V-chevron muzzle with sharp central nose ridge & swept cheek planes
-    - 3 crisp horizontal recessed mouth-vent slots carved into the front chevron (`06_sec1.png` & `image.png`)
-    - Distinct faceted lower chin guard block underneath the jaw lip
-    - Top bounded strictly at `y_local <= +0.098` so twin eyes `G5(6)` remain 100% unobstructed!
+    - Authentic 2 crisp horizontal recessed mouth-vent breather slits carved across the front chevron
+    - Sharp chiseled pentagonal lower chin guard underneath the jaw lip
+    - Top bounded strictly at `y_local <= +0.092` so twin eyes `G5(6)` remain 100% unobstructed!
     """
     created: list[bmesh.types.BMVert] = []
     hw = w * 0.5
     # Backing core block anchoring into skull
     created.extend(bm_add_tapered_box(
-        bm, w * 0.84, h * 0.84, d * 0.52,
-        top_scale=(1.05, 1.0),
-        center=(0.0, 0.005, -d * 0.20),
+        bm, w * 0.86, h * 0.82, d * 0.50,
+        top_scale=(1.06, 1.0),
+        center=(0.0, 0.004, -d * 0.20),
     ))
 
-    # Recessed dark-shadowed vent spine behind the 4 muzzle bars (creates the 3 deep mouth-vent slots!)
+    # Recessed shadowed breather spine behind the 3 chevron muzzle plates (creates 2 deep crisp vent slits!)
     created.extend(bm_add_tapered_box(
-        bm, w * 0.72, h * 0.64, d * 0.36,
-        front_scale=(0.56, 0.96),
-        center=(0.0, 0.008, d * 0.02),
+        bm, w * 0.72, h * 0.58, d * 0.34,
+        front_scale=(0.54, 0.94),
+        center=(0.0, 0.010, d * 0.015),
     ))
 
-    # 4 raised chevron muzzle bars -> forms THREE crisp horizontal recessed mouth-vent slots between them!
-    bar_ys = (0.056, 0.024, -0.008, -0.040)
-    bar_ws = (w * 0.94, w * 0.88, w * 0.80, w * 0.70)
-    for idx, (by, bw) in enumerate(zip(bar_ys, bar_ws)):
+    # 3 raised chevron muzzle plates -> forms TWO unmistakable horizontal recessed breather slits!
+    bar_ys = (0.056, 0.016, -0.024)
+    bar_ws = (w * 0.96, w * 0.86, w * 0.74)
+    bar_ths = (0.026, 0.022, 0.022)
+    for idx, (by, bw, bth) in enumerate(zip(bar_ys, bar_ws, bar_ths)):
         b_hw = bw * 0.5
-        z_prow = d * (0.48 - idx * 0.035)
+        z_prow = d * (0.52 - idx * 0.045)
         z_cheek = d * 0.06
-        # Horizontal XZ chevron cross-section extruded vertically (`plane='XZ'`, thickness 0.017 -> 0.015u vent slits!)
         pts_xz = [
             (-b_hw, -z_cheek),
             (0.0, -z_prow),
             (b_hw, -z_cheek),
-            (b_hw * 0.82, d * 0.08),
-            (-b_hw * 0.82, d * 0.08),
+            (b_hw * 0.84, d * 0.08),
+            (-b_hw * 0.84, d * 0.08),
         ]
-        bar_th = 0.020 if idx == 0 else 0.017
-        created.extend(bm_add_polygon_plate(bm, pts_xz, by - bar_th * 0.5, by + bar_th * 0.5, plane='XZ'))
+        created.extend(bm_add_polygon_plate(bm, pts_xz, by - bth * 0.5, by + bth * 0.5, plane='XZ'))
 
-    # Swept lateral cheek framing walls flanking the 3 mouth-vent slots
+    # Swept lateral cheek framing walls flanking the 2 breather slits
     for s in (-1.0, 1.0):
         created.extend(bm_add_tapered_box(
-            bm, w * 0.16, h * 0.66, d * 0.44,
+            bm, w * 0.16, h * 0.64, d * 0.44,
             top_scale=(1.15, 1.05),
-            center=(s * hw * 0.82, 0.012, d * 0.02),
+            center=(s * hw * 0.84, 0.010, d * 0.02),
             rot=(0.0, -s * 0.36, -s * 0.12),
         ))
 
-    # Distinct chiseled pentagonal lower chin guard (`y_local in [-0.112, -0.054]`)
+    # Sharp chiseled pentagonal lower chin guard (`y_local in [-0.104, -0.042]`)
     chin_pts = [
-        (-w * 0.19, -0.088),
-        (0.0, -0.114),
-        (w * 0.19, -0.088),
-        (w * 0.23, -0.052),
-        (-w * 0.23, -0.052),
+        (-w * 0.16, -0.078),
+        (0.0, -0.104),
+        (w * 0.16, -0.078),
+        (w * 0.21, -0.042),
+        (-w * 0.21, -0.042),
     ]
     created.extend(bm_add_polygon_plate(
-        bm, chin_pts, -d * 0.04, d * 0.39,
-        plane='XY', front_chamfer=0.016, front_scale=0.78,
+        bm, chin_pts, -d * 0.04, d * 0.42,
+        plane='XY', front_chamfer=0.015, front_scale=0.72,
     ))
     return created
 

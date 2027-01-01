@@ -50,7 +50,7 @@ def _build_sec11_dock_and_funnels(ctx: RX93BuildContext) -> None:
         return bm
 
     # 11-1: 6 cradles C6(3)x6 + 12 cheek clamps E3(4)x12 (3 on left rail, 3 on right rail)
-    cradle_xs = [DX - 0.62, DX - 0.38, DX - 0.14, DX + 0.14, DX + 0.38, DX + 0.62]
+    cradle_xs = [DX - 0.66, DX - 0.40, DX - 0.14, DX + 0.14, DX + 0.40, DX + 0.66]
     for ci, cx in enumerate(cradle_xs):
         cside = -1 if ci < 3 else 1
         ctx.spawn_part(
@@ -184,22 +184,22 @@ def _build_sec11_dock_and_funnels(ctx: RX93BuildContext) -> None:
     # Shared hinge component builders (11-6)
     def bm_fn_e3_3() -> bmesh.types.BMesh:
         bm = bm_new()
-        bm_add_oct_plate(bm, 0.17, 0.34, 0.34, chamfer=0.03)
+        bm_add_oct_plate(bm, 0.17, 0.34, 0.20, chamfer=0.025)
         return bm
 
     def bm_fn_e6_2() -> bmesh.types.BMesh:
         bm = bm_new()
-        bm_add_oct_plate(bm, 0.15, 0.38, 0.28, chamfer=0.025)
+        bm_add_oct_plate(bm, 0.15, 0.38, 0.20, chamfer=0.022)
         return bm
 
     def bm_fn_e4_6() -> bmesh.types.BMesh:
         bm = bm_new()
-        bm_add_tapered_box(bm, 0.19, 0.22, 0.36, top_scale=(0.88, 0.88))
+        bm_add_tapered_box(bm, 0.19, 0.22, 0.22, top_scale=(0.88, 0.88))
         return bm
 
     def bm_fn_e3_2() -> bmesh.types.BMesh:
         bm = bm_new()
-        bm_add_oct_plate(bm, 0.17, 0.34, 0.34, chamfer=0.03)
+        bm_add_oct_plate(bm, 0.17, 0.34, 0.20, chamfer=0.025)
         return bm
 
     def bm_fn_e3_5_6_endcap() -> bmesh.types.BMesh:
@@ -246,11 +246,11 @@ def _build_sec11_dock_and_funnels(ctx: RX93BuildContext) -> None:
                 ctx.spawn_part(step='11-5', runner='E5', part_id='1', side=wing_side, pivot_pos=(hx, by + b_dir * 0.56, hz + 0.04), from_dir=(wing_side * 0.65, b_dir * 0.85, 0.55), rot_three=b_rot, is_outer_armor=True, bm_fn=bm_fn_e5_1_gold_plate, mesh_key='M_FN_E5_1', explicit_sub=3, funnel_slot=slot, funnel_part=fpart, bevel_width=0.003)
                 ctx.spawn_part(step='11-5', runner='E4', part_id='7', side=wing_side, pivot_pos=(hx, by + b_dir * 0.82, hz + 0.04), from_dir=(wing_side * 0.70, b_dir * 1.15, 0.55), rot_three=b_rot, is_outer_armor=True, bm_fn=bm_fn_e4_7_gold_lock, mesh_key='M_FN_E4_7', explicit_sub=3, funnel_slot=slot, funnel_part=fpart, bevel_width=0.003)
 
-            # 11-6: Central 6-Piece C-Fold Hinge (12 x 6 = 72 pcs)
-            ctx.spawn_part(step='11-6', runner='E3', part_id='3', side=wing_side, pivot_pos=(hx, hy, hz + 0.05), from_dir=(wing_side * 0.45, 0.0, 0.65), is_outer_armor=True, bm_fn=bm_fn_e3_3, mesh_key='M_FN_E3_3', explicit_sub=1, funnel_slot=slot, funnel_part='hinge', bevel_width=0.004)
-            ctx.spawn_part(step='11-6', runner='E6', part_id='2', side=wing_side, pivot_pos=(hx, hy, hz), from_dir=(wing_side * 0.55, 0.0, -0.55), is_outer_armor=False, bm_fn=bm_fn_e6_2, mesh_key='M_FN_E6_2', explicit_sub=1, funnel_slot=slot, funnel_part='hinge', bevel_width=0.004)
-            ctx.spawn_part(step='11-6', runner='E4', part_id='6', side=wing_side, pivot_pos=(hx, hy, hz), from_dir=(wing_side * 0.75, 0.0, -0.75), is_outer_armor=True, bm_fn=bm_fn_e4_6, mesh_key='M_FN_E4_6', explicit_sub=1, funnel_slot=slot, funnel_part='hinge', bevel_width=0.003)
-            ctx.spawn_part(step='11-6', runner='E3', part_id='2', side=wing_side, pivot_pos=(hx, hy, hz - 0.05), from_dir=(wing_side * 0.45, 0.0, -0.85), is_outer_armor=True, bm_fn=bm_fn_e3_2, mesh_key='M_FN_E3_2', explicit_sub=1, funnel_slot=slot, funnel_part='hinge', bevel_width=0.004)
+            # 11-6: Central 6-Piece C-Fold Hinge (12 x 6 = 72 pcs; cleanly stepped >=1.75mm along Z)
+            ctx.spawn_part(step='11-6', runner='E3', part_id='3', side=wing_side, pivot_pos=(hx, hy, hz + 0.105), from_dir=(wing_side * 0.45, 0.0, 0.65), is_outer_armor=True, bm_fn=bm_fn_e3_3, mesh_key='M_FN_E3_3', explicit_sub=1, funnel_slot=slot, funnel_part='hinge', bevel_width=0.004)
+            ctx.spawn_part(step='11-6', runner='E6', part_id='2', side=wing_side, pivot_pos=(hx, hy, hz + 0.030), from_dir=(wing_side * 0.55, 0.0, -0.55), is_outer_armor=False, bm_fn=bm_fn_e6_2, mesh_key='M_FN_E6_2', explicit_sub=1, funnel_slot=slot, funnel_part='hinge', bevel_width=0.004)
+            ctx.spawn_part(step='11-6', runner='E4', part_id='6', side=wing_side, pivot_pos=(hx, hy, hz - 0.045), from_dir=(wing_side * 0.75, 0.0, -0.75), is_outer_armor=True, bm_fn=bm_fn_e4_6, mesh_key='M_FN_E4_6', explicit_sub=1, funnel_slot=slot, funnel_part='hinge', bevel_width=0.003)
+            ctx.spawn_part(step='11-6', runner='E3', part_id='2', side=wing_side, pivot_pos=(hx, hy, hz - 0.120), from_dir=(wing_side * 0.45, 0.0, -0.85), is_outer_armor=True, bm_fn=bm_fn_e3_2, mesh_key='M_FN_E3_2', explicit_sub=1, funnel_slot=slot, funnel_part='hinge', bevel_width=0.004)
             ctx.spawn_part(step='11-6', runner='E3', part_id='5', side=wing_side, pivot_pos=(hx, hy + 0.18, hz), from_dir=(wing_side * 0.45, 0.55, -0.65), is_outer_armor=True, bm_fn=bm_fn_e3_5_6_endcap, mesh_key='M_FN_E3_56', explicit_sub=2, funnel_slot=slot, funnel_part='hinge', bevel_width=0.003)
             ctx.spawn_part(step='11-6', runner='E3', part_id='6', side=wing_side, pivot_pos=(hx, hy - 0.18, hz), from_dir=(wing_side * 0.45, -0.55, -0.65), is_outer_armor=True, bm_fn=bm_fn_e3_5_6_endcap, mesh_key='M_FN_E3_56', explicit_sub=2, funnel_slot=slot, funnel_part='hinge', bevel_width=0.003)
 

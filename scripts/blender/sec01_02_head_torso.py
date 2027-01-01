@@ -83,15 +83,15 @@ def _build_sec01_head(ctx: RX93BuildContext) -> None:
         explicit_sub=1,
     )
 
-    # sub=2: A1(7) chiseled Katoki/GK face mask w/ 3 recessed horizontal mouth-vent slots & sculpted chin (Y_max <= 8.308)
+    # sub=2: A1(7) chiseled MG Ver.Ka face mask w/ 2 crisp horizontal mouth-vent slots & sharp chin (Y_max <= 8.308)
     def bm_1_1_a1_7() -> bmesh.types.BMesh:
         bm = bm_new()
-        bm_add_gundam_face_mask(bm, w=0.222, h=0.200, d=0.142)
+        bm_add_gundam_face_mask(bm, w=0.246, h=0.192, d=0.148)
         return bm
 
     ctx.spawn_part(
         step='1-1', runner='A1', part_id='7', side=0,
-        pivot_pos=(0.0, 8.202, 0.252),
+        pivot_pos=(0.0, 8.210, 0.252),
         from_dir=(0.0, -0.10, 1.18),
         is_outer_armor=True, is_curved=False,
         bevel_width=0.003,
@@ -103,28 +103,28 @@ def _build_sec01_head(ctx: RX93BuildContext) -> None:
     def bm_1_1_a2_skull_left() -> bmesh.types.BMesh:
         bm = bm_new()
         skull_pts = [
-            (-0.18, -0.16),
-            (0.14, -0.14),
+            (-0.18, -0.15),
+            (0.14, -0.13),
             (0.17, 0.04),
-            (0.10, 0.18),
-            (-0.10, 0.19),
-            (-0.20, 0.05),
+            (0.10, 0.17),
+            (-0.10, 0.18),
+            (-0.20, 0.04),
         ]
         bm_add_polygon_plate(
-            bm, skull_pts, -0.055, 0.055,
+            bm, skull_pts, -0.058, 0.062,
             plane='ZY', front_chamfer=0.018, front_scale=0.86,
             center=(0.0, 0.0, 0.0),
         )
-        bm_add_cylinder(bm, 0.062, 0.056, 0.060, segs=16, axis='X', center=(0.048, -0.015, -0.015))
-        bm_add_annular_ring(bm, 0.024, 0.012, 0.095, segs=12, axis='Z', center=(0.036, 0.115, 0.135))
-        bm_add_tapered_box(bm, 0.11, 0.085, 0.15, center=(-0.055, -0.155, -0.010))
+        bm_add_cylinder(bm, 0.066, 0.058, 0.072, segs=16, axis='X', center=(0.054, -0.012, -0.012))
+        bm_add_annular_ring(bm, 0.025, 0.012, 0.095, segs=12, axis='Z', center=(0.044, 0.112, 0.135))
+        bm_add_tapered_box(bm, 0.12, 0.082, 0.15, center=(-0.055, -0.145, -0.010))
         return bm
 
     ctx.spawn_mirrored_pair(
         step='1-1', runner='A2',
         part_id_right='7', part_id_left='6',
-        pivot_left=(0.130, 8.330, -0.030),
-        from_dir_left=(0.96, 0.12, -0.25),
+        pivot_left=(0.145, 8.330, -0.030),
+        from_dir_left=(0.98, 0.12, -0.25),
         is_outer_armor=False, is_curved=True,
         chiral=True,
         mesh_key='M_1_1_A2_SkullHalf',
@@ -137,23 +137,23 @@ def _build_sec01_head(ctx: RX93BuildContext) -> None:
     def bm_1_1_c3_8() -> bmesh.types.BMesh:
         bm = bm_new()
         u_pts = [
-            (-0.19, 0.14),
-            (-0.16, -0.20),
+            (-0.21, 0.14),
+            (-0.18, -0.20),
             (0.0, -0.245),
-            (0.16, -0.20),
-            (0.19, 0.14),
-            (0.13, 0.14),
-            (0.10, -0.15),
+            (0.18, -0.20),
+            (0.21, 0.14),
+            (0.14, 0.14),
+            (0.11, -0.15),
             (0.0, -0.180),
-            (-0.10, -0.15),
-            (-0.13, 0.14),
+            (-0.11, -0.15),
+            (-0.14, 0.14),
         ]
-        bm_add_polygon_plate(bm, u_pts, -0.028, 0.030, plane='XZ')
+        bm_add_polygon_plate(bm, u_pts, -0.026, 0.028, plane='XZ')
         return bm
 
     ctx.spawn_part(
         step='1-1', runner='C3', part_id='8', side=0,
-        pivot_pos=(0.0, 8.405, 0.025),
+        pivot_pos=(0.0, 8.402, 0.025),
         from_dir=(0.0, 0.78, -0.55),
         is_outer_armor=False, is_curved=False,
         bevel_width=0.004,
@@ -166,17 +166,17 @@ def _build_sec01_head(ctx: RX93BuildContext) -> None:
     def bm_1_2_g6_8() -> bmesh.types.BMesh:
         bm = bm_new()
         pts = [
-            (-0.18, -0.036),
-            (0.19, -0.028),
-            (0.16, 0.042),
-            (-0.15, 0.040),
+            (-0.18, -0.032),
+            (0.19, -0.026),
+            (0.16, 0.038),
+            (-0.15, 0.036),
         ]
-        bm_add_polygon_plate(bm, pts, -0.042, 0.042, plane='ZY', front_chamfer=0.006, front_scale=0.92)
+        bm_add_polygon_plate(bm, pts, -0.044, 0.044, plane='ZY', front_chamfer=0.006, front_scale=0.92)
         return bm
 
     ctx.spawn_part(
         step='1-2', runner='G6', part_id='8', side=0,
-        pivot_pos=(0.0, 8.660, 0.035),
+        pivot_pos=(0.0, 8.645, 0.035),
         from_dir=(0.0, 1.12, 0.22),
         is_outer_armor=False, is_curved=False,
         bevel_width=0.003,
@@ -184,81 +184,105 @@ def _build_sec01_head(ctx: RX93BuildContext) -> None:
         explicit_sub=1,
     )
 
-    # sub=1 (Right A1(13)) & sub=3 (Left A1(14)): Sculpted GK vulcan clamshell helmet halves
-    # Closes sagittal seam at X=±0.003, sweeps fierce V-scowl brow at Y>=8.386 above G5(6) eyes,
-    # and flares into angled Katoki occipital cheek & rear neck skirts!
+    # sub=1 (Right A1(13)) & sub=3 (Left A1(14)): Low-slung, wide MG Ver.Ka layered clamshell helmet halves
+    # Distinct front crown / rear occipital tier / flared lateral ear-pod & cheek guard (`X_world reaches ±0.354`, W=0.708!)
     def bm_1_2_a1_helmet_left() -> bmesh.types.BMesh:
         bm = bm_new()
-        # Main cranial shell (`pivot_left.x = +0.150` -> `w0 = -0.147` closes sagittal seam at X_world = +0.003!)
-        upper_side_pts = [
-            (-0.24, -0.02),   # front brow edge (Z_world = +0.23, Y_world = 8.386 -> fierce brow scowl!)
-            (0.26, -0.26),    # rear occipital flared skirt (Z_world = -0.27, Y_world = 8.10)
-            (0.32, 0.00),     # rear helmet tail (Z_world = -0.33, Y_world = 8.36)
-            (0.20, 0.25),     # rear crown
-            (-0.08, 0.29),    # top crown
-            (-0.26, 0.12),    # upper forehead
+        # Tier 1: Front-to-mid cranial helmet shell (`pivot_left.x = +0.162`, `w0 = -0.159` seals sagittal seam at X=+0.003)
+        front_crown_pts = [
+            (-0.25, -0.01),   # fierce front brow edge (Y_world = 8.382 above eyes!)
+            (0.06, -0.08),    # mid temple seam
+            (0.08, 0.23),     # mid crown ridge (lower sleek Ver.Ka profile!)
+            (-0.08, 0.26),    # upper crown peak (Y_world ~ 8.64)
+            (-0.27, 0.11),    # angled forehead slope
         ]
         bm_add_polygon_plate(
-            bm, upper_side_pts, -0.147, 0.135,
-            plane='ZY', front_chamfer=0.052, front_scale=0.76,
-            center=(0.0, 0.026, -0.010),
+            bm, front_crown_pts, -0.159, 0.148,
+            plane='ZY', front_chamfer=0.048, front_scale=0.78,
+            center=(0.0, 0.022, -0.010),
         )
-        # Fierce V-angled forehead brow visor hood (`Y_world >= 8.388`, leaving twin eyes 100% open!)
+        # Tier 2: Stepped rear occipital helmet cowl (cleanly layered behind temple seam!)
+        rear_cowl_pts = [
+            (0.03, -0.23),    # rear jaw skirt (Y_world = 8.13)
+            (0.28, -0.22),    # swept rear neck guard (Z_world = -0.29)
+            (0.34, 0.02),     # rear helmet tail
+            (0.22, 0.24),     # rear crown step
+            (0.04, 0.22),     # step meeting front crown
+        ]
+        bm_add_polygon_plate(
+            bm, rear_cowl_pts, -0.158, 0.164,
+            plane='ZY', front_chamfer=0.044, front_scale=0.80,
+            center=(0.0, 0.020, -0.010),
+        )
+        # Tier 3: Bold Katoki lateral ear-pod & flared side cheek armor (`X_world out to +0.354` -> heroic full-width head!)
+        ear_pod_pts = [
+            (-0.18, -0.22),
+            (0.18, -0.18),
+            (0.20, 0.05),
+            (0.04, 0.15),
+            (-0.15, 0.11),
+        ]
+        bm_add_polygon_plate(
+            bm, ear_pod_pts, 0.095, 0.192,
+            plane='ZY', front_chamfer=0.026, front_scale=0.78,
+            center=(0.0, -0.018, -0.015),
+        )
+        # Tier 4: Fierce V-angled forehead brow visor hood (`Y_world >= 8.384`, leaving twin eyes 100% unobstructed!)
         brow_pts = [
-            (-0.147, 0.028),
-            (0.115, 0.048),
-            (0.115, 0.145),
-            (-0.147, 0.135),
+            (-0.159, 0.026),
+            (0.128, 0.046),
+            (0.128, 0.138),
+            (-0.159, 0.128),
         ]
         bm_add_polygon_plate(
-            bm, brow_pts, 0.16, 0.285,
-            plane='XY', front_chamfer=0.018, front_scale=0.88,
+            bm, brow_pts, 0.155, 0.285,
+            plane='XY', front_chamfer=0.016, front_scale=0.88,
         )
-        # Swept forward cheek guard flanking face mask (`x_local in [+0.015, +0.125]` -> X_world in [+0.165, +0.275])
+        # Swept forward cheek guard & recessed intake duct flanking the 2-vent face mask
         cheek_pts = [
-            (-0.27, -0.28),
-            (-0.02, -0.24),
-            (0.04, 0.01),
-            (-0.19, 0.02),
+            (-0.275, -0.255),
+            (-0.015, -0.220),
+            (0.045, 0.005),
+            (-0.195, 0.018),
         ]
         bm_add_polygon_plate(
-            bm, cheek_pts, 0.015, 0.122,
+            bm, cheek_pts, 0.022, 0.148,
             plane='ZY', front_chamfer=0.022, front_scale=0.82,
-            rot=(0.0, -0.18, 0.0),
+            rot=(0.0, -0.16, 0.0),
         )
-        # Recessed cheek intake vent trim
+        # Crisp lateral cheek intake louver ridge
         bm_add_tapered_box(
-            bm, 0.030, 0.14, 0.085,
-            center=(0.112, -0.135, 0.150),
-            rot=(0.14, -0.22, -0.08),
+            bm, 0.036, 0.135, 0.090,
+            center=(0.146, -0.125, 0.152),
+            rot=(0.12, -0.20, -0.08),
         )
         return bm
 
     # Spawn A1(13) in sub=1, then G3(3) & A1(14) in sub=3 matching kit.json microSteps!
     ctx.spawn_part(
         step='1-2', runner='A1', part_id='13', side=-1,
-        pivot_pos=(-0.150, 8.360, -0.010),
+        pivot_pos=(-0.162, 8.355, -0.010),
         from_dir=(-1.28, 0.15, 0.0),
         is_outer_armor=True, is_curved=False,
         mesh_key='M_1_2_A1_HelmetHalf',
         bm_fn=bm_1_2_a1_helmet_left,
         mirror_x=True,
-        bevel_width=0.008,
+        bevel_width=0.007,
         explicit_sub=1,
     )
 
-    # sub=3: G3(3) articulated double-ball piston neck column w/ armored hydraulic shroud
+    # sub=3: G3(3) compact articulated double-ball neck column (Y in [7.935, 8.235], meets raised 2-4 collar at Y=7.955!)
     def bm_1_2_g3_3() -> bmesh.types.BMesh:
         bm = bm_new()
-        bm_add_ellipsoid_dome(bm, 0.112, 0.112, 0.112, segs_u=16, segs_v=10, center=(0.0, -0.170, 0.015))
-        bm_add_cylinder(bm, 0.115, 0.098, 0.28, segs=16, axis='Y', center=(0.0, 0.005, -0.005), rot=(0.14, 0.0, 0.0))
-        bm_add_oct_plate(bm, 0.22, 0.18, 0.22, chamfer=0.04, front_bevel=0.012, center=(0.0, -0.015, -0.010))
-        bm_add_ellipsoid_dome(bm, 0.095, 0.095, 0.095, segs_u=16, segs_v=10, center=(0.0, 0.200, -0.022))
+        bm_add_ellipsoid_dome(bm, 0.105, 0.088, 0.105, segs_u=16, segs_v=10, center=(0.0, -0.082, 0.012))
+        bm_add_cylinder(bm, 0.112, 0.096, 0.185, segs=16, axis='Y', center=(0.0, 0.015, -0.004), rot=(0.12, 0.0, 0.0))
+        bm_add_oct_plate(bm, 0.22, 0.135, 0.21, chamfer=0.036, front_bevel=0.010, center=(0.0, 0.005, -0.010))
+        bm_add_ellipsoid_dome(bm, 0.092, 0.085, 0.092, segs_u=16, segs_v=10, center=(0.0, 0.135, -0.020))
         return bm
 
     ctx.spawn_part(
         step='1-2', runner='G3', part_id='3', side=0,
-        pivot_pos=(0.0, 7.950, -0.015),
+        pivot_pos=(0.0, 8.130, -0.015),
         from_dir=(0.0, -0.96, 0.0),
         is_outer_armor=False, is_curved=True,
         bm_fn=bm_1_2_g3_3,
@@ -267,13 +291,13 @@ def _build_sec01_head(ctx: RX93BuildContext) -> None:
 
     ctx.spawn_part(
         step='1-2', runner='A1', part_id='14', side=1,
-        pivot_pos=(0.150, 8.360, -0.010),
+        pivot_pos=(0.162, 8.355, -0.010),
         from_dir=(1.28, 0.15, 0.0),
         is_outer_armor=True, is_curved=False,
         mesh_key='M_1_2_A1_HelmetHalf',
         bm_fn=bm_1_2_a1_helmet_left,
         mirror_x=False,
-        bevel_width=0.008,
+        bevel_width=0.007,
         explicit_sub=3,
     )
 
@@ -870,7 +894,7 @@ def _build_sec02_torso(ctx: RX93BuildContext) -> None:
             (0.23, 0.20),
         ]
         bm_add_polygon_plate(bm, pts_xz, -0.06, 0.07, plane='XZ', front_chamfer=0.018, front_scale=0.88)
-        bm_add_annular_ring(bm, 0.145, 0.092, 0.09, segs=18, axis='Y', center=(0.0, 0.04, -0.02))
+        bm_add_annular_ring(bm, 0.145, 0.092, 0.18, segs=18, axis='Y', center=(0.0, 0.115, -0.015))
         return bm
 
     ctx.spawn_part(
