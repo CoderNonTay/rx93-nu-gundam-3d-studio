@@ -70,6 +70,8 @@ let _indexCache = null;
 let _indexInFlight = null;
 const _kitDataCache = new Map();
 const _kitInFlight = new Map();
+const _kitDiagramsCache = new Map();
+const _kitDiagramsInFlight = new Map();
 
 function makeError(message, code, extra = {}) {
   const err = new Error(message);
@@ -79,7 +81,11 @@ function makeError(message, code, extra = {}) {
 }
 
 function isPlainObject(val) {
-  return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+  try {
+    return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+  } catch {
+    return false;
+  }
 }
 
 const CHECKED_2D_PART_RE = /^[A-Za-z0-9_-]{1,32}:[A-Za-z0-9_-]{1,24}:[A-Za-z0-9_-]{1,16}$/;
@@ -231,11 +237,15 @@ function validateDataPath(rawPath, kitId) {
     throw makeError(`Invalid dataPath for kit "${kitId}"`, 'INVALID_KIT_DATA_PATH', { kitId });
   }
   const trimmed = rawPath.trim();
+  const unsafeRe = /(?:^|\/|%2f)(?:\.|%2e)(?:\.|%2e)(?:\/|%2f|$)/i;
   if (
     !trimmed ||
     trimmed.startsWith('//') ||
     trimmed.includes('..') ||
     trimmed.includes('\\') ||
+    /%2e%2e/i.test(trimmed) ||
+    unsafeRe.test(trimmed) ||
+    /%5c/i.test(trimmed) ||
     (!trimmed.startsWith('/') && !/^https?:\/\//i.test(trimmed))
   ) {
     throw makeError(`Unsafe dataPath "${rawPath}" for kit "${kitId}"`, 'INVALID_KIT_DATA_PATH', {
@@ -243,7 +253,52 @@ function validateDataPath(rawPath, kitId) {
       dataPath: rawPath
     });
   }
+  const isHttpUrl = /^https?:\/\//i.test(trimmed);
+  let dec = trimmed;
+  for (let pass = 0; pass < 2; pass++) {
+    let next;
+    try {
+      next = decodeURIComponent(dec);
+    } catch {
+      throw makeError(`Unsafe dataPath "${rawPath}" for kit "${kitId}"`, 'INVALID_KIT_DATA_PATH', {
+        kitId,
+        dataPath: rawPath
+      });
+    }
+    if (next === dec) break;
+    dec = next;
+    if (
+      dec.includes('..') ||
+      dec.includes('\\') ||
+      /(?:^|\/)\.\.(?:\/|$)/.test(dec) ||
+      /%2e%2e/i.test(dec) ||
+      unsafeRe.test(dec) ||
+      /%5c/i.test(dec) ||
+      (dec.startsWith('//') && !isHttpUrl) ||
+      (!dec.startsWith('/') && !/^https?:\/\//i.test(dec))
+    ) {
+      throw makeError(`Unsafe dataPath "${rawPath}" for kit "${kitId}"`, 'INVALID_KIT_DATA_PATH', {
+        kitId,
+        dataPath: rawPath
+      });
+    }
+  }
   return trimmed;
+}
+
+function hasValidDiagramSteps(steps) {
+  try {
+    if (!isPlainObject(steps)) return false;
+    for (const k of Object.keys(steps)) {
+      const sk = typeof k === 'string' ? k.trim() : '';
+      if (!sk || isForbiddenMapKey(sk)) continue;
+      const v = steps[k];
+      if (isPlainObject(v)) return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 function isHtmlContentType(res) {
@@ -277,15 +332,19 @@ export function resetKitLoaderCache(kitId) {
     const key = typeof kitId === 'string' ? kitId.trim() : String(kitId);
     _kitDataCache.delete(key);
     _kitInFlight.delete(key);
+    _kitDiagramsCache.delete(key);
+    _kitDiagramsInFlight.delete(key);
     return;
   }
   _indexCache = null;
   _indexInFlight = null;
   _kitDataCache.clear();
   _kitInFlight.clear();
+  _kitDiagramsCache.clear();
+  _kitDiagramsInFlight.clear();
 }
 
-export function primeKitLoaderCache({ index, kits } = {}) {
+export function primeKitLoaderCache({ index, kits, diagrams } = {}) {
   if (index && isPlainObject(index) && Array.isArray(index.kits)) {
     _indexCache = index;
   }
@@ -294,6 +353,23 @@ export function primeKitLoaderCache({ index, kits } = {}) {
     for (const [id, data] of entries) {
       if (typeof id === 'string' && id.trim() && isPlainObject(data)) {
         _kitDataCache.set(id.trim(), data);
+      }
+    }
+  }
+  if (diagrams) {
+    let entries = [];
+    try {
+      entries = diagrams instanceof Map ? Array.from(diagrams.entries()) : Object.entries(diagrams);
+    } catch {
+      entries = [];
+    }
+    for (const [id, pack] of entries) {
+      try {
+        if (typeof id === 'string' && id.trim() && isPlainObject(pack) && hasValidDiagramSteps(pack.steps)) {
+          _kitDiagramsCache.set(id.trim(), pack);
+        }
+      } catch {
+        // Safely skip hostile Proxy or throwing-getter diagram entries
       }
     }
   }
@@ -538,7 +614,7 @@ export async function fetchKitData(kitId, indexEntry = null, opts = {}) {
         const backfillKeys = [
           'brand', 'origin', 'scale', 'grade',
           'name', 'shortName',
-          'accentColor', 'manualBasePath', 'modelType', 'code'
+          'accentColor', 'manualBasePath', 'modelType', 'code', 'diagramsPath'
         ];
         for (const k of backfillKeys) {
           if (normalized[k] === undefined && effectiveEntry[k] !== undefined) {
@@ -561,6 +637,118 @@ export async function fetchKitData(kitId, indexEntry = null, opts = {}) {
     _kitInFlight.set(id, promise);
   }
   return await raceWithSignal(promise, signal);
+}
+
+export async function fetchKit2DDiagrams(kitData, opts = {}) {
+  if (
+    !isPlainObject(kitData) ||
+    typeof kitData.diagramsPath !== 'string' ||
+    !kitData.diagramsPath.trim()
+  ) {
+    return null;
+  }
+
+  const {
+    baseUrl = '',
+    forceRefresh = false,
+    fetchImpl = globalThis.fetch,
+    signal,
+    registerFn = null
+  } = isPlainObject(opts) ? opts : {};
+
+  if (signal && signal.aborted) {
+    return null;
+  }
+
+  let id;
+  let validatedPath;
+  try {
+    id = normalizeKitId(kitData.id);
+    validatedPath = validateDataPath(kitData.diagramsPath, id);
+  } catch {
+    return null;
+  }
+
+  const maybeRegister = (pack) => {
+    if (pack && typeof registerFn === 'function') {
+      try {
+        registerFn(id, pack);
+      } catch {
+        // Non-fatal: caller retains graceful fallback
+      }
+    }
+  };
+
+  if (!forceRefresh && _kitDiagramsCache.has(id)) {
+    const cached = _kitDiagramsCache.get(id);
+    maybeRegister(cached);
+    return cached;
+  }
+
+  if (!forceRefresh && _kitDiagramsInFlight.has(id)) {
+    try {
+      const shared = await raceWithSignal(_kitDiagramsInFlight.get(id), signal);
+      maybeRegister(shared);
+      return shared;
+    } catch {
+      return null;
+    }
+  }
+
+  if (typeof fetchImpl !== 'function') {
+    return null;
+  }
+
+  const fullUrl = resolveRequestUrl(validatedPath, baseUrl);
+  const reqOpts = {
+    headers: { Accept: 'application/json' }
+  };
+
+  let settled = false;
+  let promise;
+  promise = (async () => {
+    try {
+      const res = await fetchImpl(fullUrl, reqOpts);
+      if (!res || !res.ok || isHtmlContentType(res)) {
+        return null;
+      }
+      let pack;
+      try {
+        pack = await res.json();
+      } catch {
+        return null;
+      }
+      if (!isPlainObject(pack) || !hasValidDiagramSteps(pack.steps)) {
+        return null;
+      }
+      if (pack.kitId !== undefined && pack.kitId !== null && pack.kitId !== '') {
+        if (typeof pack.kitId !== 'string' || pack.kitId.trim() !== id) {
+          return null;
+        }
+      }
+      _kitDiagramsCache.set(id, pack);
+      return pack;
+    } catch {
+      return null;
+    } finally {
+      settled = true;
+      if (_kitDiagramsInFlight.get(id) === promise) {
+        _kitDiagramsInFlight.delete(id);
+      }
+    }
+  })();
+
+  if (!settled) {
+    _kitDiagramsInFlight.set(id, promise);
+  }
+
+  try {
+    const result = await raceWithSignal(promise, signal);
+    maybeRegister(result);
+    return result;
+  } catch {
+    return null;
+  }
 }
 
 // ============================================================================
@@ -630,15 +818,23 @@ export function buildManualUrlMap(kitData) {
     }
   }
 
-  // Priority 3: sections[].steps[].pageKey references
+  // Priority 3: sections[].steps[].pageKey and extraPageKeys references
   if (Array.isArray(kitData.sections)) {
     for (const sec of kitData.sections) {
       if (!isPlainObject(sec) || !Array.isArray(sec.steps)) continue;
       for (const st of sec.steps) {
-        if (!isPlainObject(st) || typeof st.pageKey !== 'string') continue;
-        const pageKey = st.pageKey.trim();
-        if (!pageKey) continue;
-        setEntry(pageKey, keyToManualUrl(base, pageKey, defaultExt));
+        if (!isPlainObject(st)) continue;
+        if (typeof st.pageKey === 'string') {
+          const pageKey = st.pageKey.trim();
+          if (pageKey) setEntry(pageKey, keyToManualUrl(base, pageKey, defaultExt));
+        }
+        if (Array.isArray(st.extraPageKeys)) {
+          for (const extraKey of st.extraPageKeys) {
+            if (typeof extraKey !== 'string') continue;
+            const trimmed = extraKey.trim();
+            if (trimmed) setEntry(trimmed, keyToManualUrl(base, trimmed, defaultExt));
+          }
+        }
       }
     }
   }

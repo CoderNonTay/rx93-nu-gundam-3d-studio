@@ -7,6 +7,7 @@ import {
   STATE_STORAGE_PREFIX,
   fetchKitIndex,
   fetchKitData,
+  fetchKit2DDiagrams,
   buildManualUrlMap,
   loadKitLocalState,
   saveKitLocalState,
@@ -20,6 +21,7 @@ import {
   loadKitGLBUpgrade
 } from './kit3dRegistry.js';
 import {
+  registerKit2DArtwork,
   render2DAssemblyDiagramSVG,
   renderMasterDecalBlueprintSVG,
   renderRunnerVisualCardSVG,
@@ -1730,10 +1732,11 @@ function bootStudioApp() {
     if (elWebglErrorIcon) elWebglErrorIcon.hidden = !isErr;
     if (elWebglActions) {
       elWebglActions.hidden = !(isErr || is2DOnly);
-      const retryBtn = document.getElementById('btnRetryWebGL');
+      const canQueryActions = typeof elWebglActions.querySelector === 'function';
+      const retryBtn = canQueryActions ? elWebglActions.querySelector('#btnRetryWebGL') : null;
       if (retryBtn) retryBtn.hidden = is2DOnly;
-      let extra2DBox = elWebglActions.querySelector('[data-2d-only-actions]');
-      if (is2DOnly) {
+      let extra2DBox = canQueryActions ? elWebglActions.querySelector('[data-2d-only-actions]') : null;
+      if (is2DOnly && canQueryActions && typeof document !== 'undefined' && typeof document.createElement === 'function') {
         if (!extra2DBox) {
           extra2DBox = document.createElement('div');
           extra2DBox.setAttribute('data-2d-only-actions', '1');
@@ -1912,7 +1915,15 @@ function bootStudioApp() {
       }
       renderStudioImmediate();
       if (webglReady) {
-        hideWebGLStatus();
+        const is2DOnlyKit =
+          typeof activeKitHas3DGLB === 'function'
+            ? Boolean(activeKitCtx && !activeKitHas3DGLB(activeKitCtx))
+            : Boolean(activeKitCtx && activeKitCtx.kit && !activeKitCtx.kit.modelUrl && !activeKitCtx.catalogEntry?.modelUrl);
+        if (is2DOnlyKit) {
+          showWebGLStatus('2d-only', '', activeKitCtx && activeKitCtx.kit);
+        } else {
+          hideWebGLStatus();
+        }
       }
     } catch (err) {
       webglReady = false;
@@ -2105,6 +2116,7 @@ function bootStudioApp() {
       if (gundamRoot && gundamRoot.children.length > 0) {
         disposeModelRoot(gundamRoot);
       }
+      if (matGroup) matGroup.visible = false;
       activeModelInfo = {
         source: '2d-only',
         glbLoaded: false,
@@ -2113,6 +2125,10 @@ function bootStudioApp() {
         glbReplacedGroups: 0,
         glbTriangleCount: 0
       };
+      if (webglReady && renderer) {
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear(true, true, true);
+      }
       showWebGLStatus('2d-only', '', activeKitCtx.kit);
       return;
     }
@@ -2126,6 +2142,7 @@ function bootStudioApp() {
     }
 
     try {
+      if (matGroup) matGroup.visible = true;
       const expectedKitId = activeKitCtx.id;
       const built = buildKit3DModel(expectedKitId, gundamRoot, activeKitCtx.kit);
       activeKit3DBundle = built;
@@ -2163,9 +2180,11 @@ function bootStudioApp() {
             if (p.group) GUNDAM_PART_BY_GROUP.set(p.group, p);
           }
           recomputeSectionFloorY();
+          prewarmWebGLResourcesForKit();
           prepare3DForActiveItem();
           sync3DColorAndXrayEngine();
           sync3DDecalEngine();
+          handleResize();
           update3DSceneFrame(performance.now() * 0.001);
         }).catch(() => {
           // Graceful fallback: keep the already-aligned procedural model with zero console crash
@@ -2182,6 +2201,7 @@ function bootStudioApp() {
 
   function prewarmWebGLResourcesForKit() {
     if (!webglReady || !renderer || !scene || !activeKitCtx) return;
+    if (stepSprueRoot) disposeTransientGroup(stepSprueRoot);
     const firstStep = activeKitCtx.firstStepId || '1-1';
     const warmStepParts = gundamParts.filter((p) => p.step === firstStep);
     if (warmStepParts.length > 0) {
@@ -2211,8 +2231,13 @@ function bootStudioApp() {
       warmScene.add(m);
     }
 
+    const prevSize = new THREE.Vector2();
+    renderer.getSize(prevSize);
     renderer.setSize(16, 16, false);
     renderer.render(warmScene, warmCam);
+    if (prevSize.x > 16 && prevSize.y > 16) {
+      renderer.setSize(prevSize.x, prevSize.y, false);
+    }
 
     while (warmScene.children.length > 0) {
       warmScene.remove(warmScene.children[0]);
@@ -4226,8 +4251,11 @@ function bootStudioApp() {
     const partTrayHTML = renderStep2DPartTrayHTML(wfStep, stObj, activeKitCtx.runners, state.checked2DParts);
     const detailRows = extractDetailedSteps(stObj);
 
+    const extraPagesAttr = Array.isArray(stObj.extraPageKeys) && stObj.extraPageKeys.length > 0
+      ? ` data-orig-extra-pages="${escapeHtml(stObj.extraPageKeys.join(','))}"`
+      : '';
     const origRefBtnHTML = activeKitCtx.hasManualScans && stObj.pageKey
-      ? `<button type="button" class="paper-btn-outline" data-open-orig-ref="${escapeHtml(stObj.pageKey)}" data-orig-step="${escapeHtml(stObj.step)}" title="Mở trang sách scan gốc đối chiếu cho Bước ${escapeHtml(stObj.step)}">
+      ? `<button type="button" class="paper-btn-outline" data-open-orig-ref="${escapeHtml(stObj.pageKey)}" data-orig-step="${escapeHtml(stObj.step)}"${extraPagesAttr} title="Mở trang sách scan gốc đối chiếu cho Bước ${escapeHtml(stObj.step)}">
           ${ic('scan')}<span>Xem ảnh gốc đối chiếu</span>
         </button>`
       : '';
@@ -4769,6 +4797,7 @@ function bootStudioApp() {
     }
     if (elOrigRefPrev) elOrigRefPrev.disabled = activeOrigRefIdx <= 0;
     if (elOrigRefNext) elOrigRefNext.disabled = activeOrigRefIdx >= pages.length - 1;
+    if (typeof syncOrigRefStepPagesActive === 'function') syncOrigRefStepPagesActive(pg?.key);
   }
 
   function openOrigRefModal(pageKey = null, stepId = null) {
@@ -4792,6 +4821,7 @@ function bootStudioApp() {
         elOrigRefEmpty.textContent = ORIG_REF_DEFAULT_EMPTY_TEXT;
         elOrigRefEmpty.hidden = false;
       }
+      if (typeof syncOrigRefStepPagesBar === 'function') syncOrigRefStepPagesBar(null, null);
       if (!elOrigRefModal.open) elOrigRefModal.showModal();
       return;
     }
@@ -4815,7 +4845,84 @@ function bootStudioApp() {
 
     applyOrigRefZoom(100);
     renderOrigRefPageByIndex(idx);
+    if (typeof syncOrigRefStepPagesBar === 'function') {
+      syncOrigRefStepPagesBar(stepId, pages[activeOrigRefIdx]?.key || resolvedKey);
+    }
     if (!elOrigRefModal.open) elOrigRefModal.showModal();
+  }
+
+  function resolveStepOrigRefKeys(stepId, fallbackPageKey = null) {
+    if (!activeKitCtx || !Array.isArray(activeKitCtx.manualPages)) return [];
+    const stObj = stepId ? activeKitCtx.stepById.get(stepId) : null;
+    const rawKeys = [];
+    if (stObj?.pageKey) rawKeys.push(stObj.pageKey);
+    else if (fallbackPageKey) rawKeys.push(fallbackPageKey);
+    if (Array.isArray(stObj?.extraPageKeys)) {
+      for (const ek of stObj.extraPageKeys) {
+        if (typeof ek === 'string' && ek.trim()) rawKeys.push(ek.trim());
+      }
+    }
+    const validSet = new Set(activeKitCtx.manualPages.map((p) => p.key));
+    const unique = [];
+    for (const k of rawKeys) {
+      if (validSet.has(k) && !unique.includes(k)) unique.push(k);
+    }
+    return unique;
+  }
+
+  function syncOrigRefStepPagesActive(currentKey) {
+    if (!elOrigRefModal || typeof elOrigRefModal.querySelector !== 'function') return;
+    const bar = elOrigRefModal.querySelector('[data-orig-step-pages]');
+    if (!bar || bar.hidden) return;
+    bar.querySelectorAll('.orig-ref-page-chip').forEach((btn) => {
+      const isMatch = btn.getAttribute('data-orig-ref-key') === currentKey;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+    });
+  }
+
+  function syncOrigRefStepPagesBar(stepId, activeKey) {
+    if (!elOrigRefModal || typeof elOrigRefModal.querySelector !== 'function' || typeof document === 'undefined') return;
+    let bar = elOrigRefModal.querySelector('[data-orig-step-pages]');
+    const keys = stepId ? resolveStepOrigRefKeys(stepId, activeKey) : [];
+    if (keys.length <= 1) {
+      if (bar) {
+        bar.hidden = true;
+        bar.innerHTML = '';
+        delete bar.dataset.stepId;
+      }
+      return;
+    }
+    if (!bar) {
+      const toolbar = elOrigRefModal.querySelector('.orig-ref-toolbar');
+      if (!toolbar || typeof toolbar.insertAdjacentElement !== 'function') return;
+      bar = document.createElement('div');
+      bar.className = 'orig-ref-step-pages';
+      bar.setAttribute('data-orig-step-pages', '1');
+      bar.setAttribute('role', 'tablist');
+      bar.setAttribute('aria-label', 'Các trang sách gốc của bước này');
+      bar.addEventListener('click', (e) => {
+        const chip = e.target?.closest?.('.orig-ref-page-chip[data-orig-ref-key]');
+        if (!chip || !activeKitCtx) return;
+        const key = chip.getAttribute('data-orig-ref-key');
+        const targetIdx = activeKitCtx.manualPages.findIndex((p) => p.key === key);
+        if (targetIdx >= 0) renderOrigRefPageByIndex(targetIdx);
+      });
+      toolbar.insertAdjacentElement('afterend', bar);
+    }
+    const pages = activeKitCtx.manualPages;
+    bar.dataset.stepId = String(stepId);
+    bar.hidden = false;
+    const chipsHTML = keys
+      .map((key, i) => {
+        const pIdx = pages.findIndex((p) => p.key === key);
+        const pg = pIdx >= 0 ? pages[pIdx] : null;
+        const numStr = String(pg?.num || pIdx + 1).padStart(2, '0');
+        const isActive = key === activeKey;
+        return `<button type="button" class="btn btn-sm orig-ref-page-chip${isActive ? ' is-active' : ''}" data-orig-ref-key="${escapeHtml(key)}" role="tab" aria-selected="${isActive ? 'true' : 'false'}" title="${escapeHtml(pg?.title || key)}">Trang ${numStr} (${i + 1}/${keys.length})</button>`;
+      })
+      .join('');
+    bar.innerHTML = `<span class="orig-ref-step-pages-label">Bước ${escapeHtml(stepId)} trải dài ${keys.length} trang sách gốc:</span><div class="orig-ref-step-pages-chips">${chipsHTML}</div>`;
   }
 
   elOrigRefSelect?.addEventListener('change', (e) => {
@@ -6954,7 +7061,11 @@ function bootStudioApp() {
       window.history.replaceState({ kitId: entry.id }, '', targetPath);
     }
 
-    showWebGLStatus(entry.modelUrl ? 'loading' : '2d-only', '', entry);
+    if (entry.modelUrl) {
+      showWebGLStatus('loading', '', entry);
+    } else {
+      showWebGLStatus('2d-only', '', entry);
+    }
 
     let kitData;
     try {
@@ -6969,6 +7080,15 @@ function bootStudioApp() {
       return;
     }
     if (navToken !== routeNavSeq) return;
+
+    if (typeof kitData.diagramsPath === 'string' && kitData.diagramsPath.trim()) {
+      const diagramPack = await fetchKit2DDiagrams(kitData);
+      if (navToken !== routeNavSeq) return;
+      if (diagramPack) {
+        registerKit2DArtwork(kitData.id, diagramPack);
+      }
+    }
+
     pendingKitId = null;
 
     const ctx = buildKitRuntimeContext(kitData);

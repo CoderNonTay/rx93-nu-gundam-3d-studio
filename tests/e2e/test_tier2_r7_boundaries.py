@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from typing import Any, Dict, List, Set, Tuple
 
 import pytest
@@ -126,16 +127,70 @@ def test_t2_r7_req01_non_glb_procedural_kits_report_upgraded_false_and_kit_switc
     assert g0 > 0
 
     try:
-        for non_glb_kit in (KIT2_ID, "mnq-xh05-aobing"):
+        non_glb_specs = (
+            (KIT2_ID, ("BANDAI 2D BLUEPRINT", "RX-78-2", "A1①", "A2①")),
+            ("mnq-xh05-aobing", ("MOTOR NUCLEAR 2D BLUEPRINT", "LONG TƯỚNG", "C1①", "H2①")),
+        )
+        for non_glb_kit, expected_tokens in non_glb_specs:
             switch_kit_via_switcher(page, non_glb_kit)
             info_other = get_r7_model_info(page)
-            assert info_other.get("upgradedFromGLB") is False, (
-                f"[R7-REQ-1] Procedural kit {non_glb_kit} must report upgradedFromGLB === false, got {info_other}"
+            assert info_other.get("kitId") == non_glb_kit, info_other
+            assert info_other.get("source") == "2d-only", (
+                f"[Contract §3 — R7-REQ-1] Non-GLB kit {non_glb_kit} must report source='2d-only', got {info_other}"
             )
-            if "kitId" in info_other and info_other["kitId"] is not None:
-                assert info_other["kitId"] == non_glb_kit
+            assert info_other.get("modelUrl") in (None, "") and info_other.get("glbUrl") in (None, ""), info_other
+            assert info_other.get("upgradedFromGLB") is False and info_other.get("glbLoaded") is False, (
+                f"[Contract §3 — R7-REQ-1] Non-GLB kit {non_glb_kit} must report upgradedFromGLB === false, got {info_other}"
+            )
+            assert int(info_other.get("totalPartGroups", -1)) == 0 and int(info_other.get("glbMeshCount", -1)) == 0, (
+                f"[Contract §3 — R7-REQ-1] Non-GLB kit {non_glb_kit} must have 0 3D groups/meshes, got {info_other}"
+            )
+            st_other = call_studio_debug(page, "getState")
+            assert int(pick_first(st_other, "visiblePartCount", "visibleParts", default=-1)) == 0, st_other
+            sprue_other = call_studio_debug(page, "getSprueStats")
+            assert bool(pick_first(sprue_other, "visible", "sprueVisible")) is False, sprue_other
+            assert int(pick_first(sprue_other, "runnerCount", default=0)) == 0, sprue_other
+
+            # Immediate stale-framebuffer purge proof (zero stale RX-93 pixels even before clicking 3D tab!)
+            px_immediate = sample_webgl_canvas(page, patch_size=400)
+            assert px_immediate["hasWebGL2"] is True and px_immediate["nonZeroAlpha"] == 0, (
+                f"[Contract §3 STALE BUFFER] Non-GLB kit {non_glb_kit} retained stale RX-93 pixels: {px_immediate}"
+            )
+
+            # Default landing on Sách 2D (#tab-2d) with theme-synced SVG and zero RX-93 bleed
+            expect(page.locator("#tab-2d")).to_be_visible()
+            svg_other = get_2d_step_svg(page, "1-1")
+            svg_html = svg_other.evaluate("s => s.outerHTML || ''")
+            assert "var(--bp-" in svg_html, f"[Contract §3] Missing --bp-* tokens on {non_glb_kit} 1-1 SVG"
+            assert "#F8F7F4" not in svg_html.upper() and "#F8FAFC" not in svg_html.upper(), (
+                f"[Contract §3] Hardcoded light paper slab hex found on {non_glb_kit} 1-1 SVG"
+            )
+            sheet_txt = (page.locator('article.pdf-sheet[data-step-id="1-1"]').first.text_content() or "").upper()
+            assert "RX-93" not in sheet_txt and "FIN FUNNEL" not in sheet_txt, (
+                f"[Contract §3 BLEED] RX-93 leaked into {non_glb_kit} 1-1 sheet: {sheet_txt[:220]!r}"
+            )
+            for tok in expected_tokens:
+                assert tok.upper() in sheet_txt, (
+                    f"[Contract §3] Expected {tok!r} in {non_glb_kit} 1-1 sheet, got {sheet_txt[:240]!r}"
+                )
+
+            # Switching to 3D tab shows honest 2D-Only banner with #btnRetryWebGL hidden & 0 procedural pixels
+            switch_main_tab(page, "3d")
+            wait_raf_frames(page, 2)
+            expect(page.locator("#webglStatusOverlay")).to_be_visible()
+            card = page.locator("#webglStatusCard")
+            expect(card).to_be_visible()
+            assert bool(card.evaluate("el => el.classList.contains('is-2d-only')")), (
+                f"[Contract §3] #webglStatusCard missing .is-2d-only on {non_glb_kit}"
+            )
+            expect(page.locator("#webglStatusTitle")).to_contain_text(re.compile(r"2D\s*Only", re.I))
+            expect(page.locator("#btnRetryWebGL")).to_be_hidden()
+            expect(page.locator('[data-2d-only-actions] [data-action="open-2d-manual"]')).to_be_visible()
+            expect(page.locator('[data-2d-only-actions] [data-action="open-rx93-3d"]')).to_be_visible()
             px_other = sample_webgl_canvas(page, patch_size=400)
-            assert px_other["nonZeroAlpha"] > 250, f"Procedural kit {non_glb_kit} blank WebGL canvas: {px_other}"
+            assert px_other["hasWebGL2"] is True and px_other["nonZeroAlpha"] == 0, (
+                f"[Contract §3 VIOLATION] Non-GLB kit {non_glb_kit} rendered procedural 3D pixels: {px_other}"
+            )
     finally:
         switch_kit_via_switcher(page, DEFAULT_KIT_ID)
 
@@ -145,6 +200,14 @@ def test_t2_r7_req01_non_glb_procedural_kits_report_upgraded_false_and_kit_switc
     assert info_back.get("coveredPartCodesCount") == 508
     assert extract_covered_physical_steps_count(info_back) == 90
     assert info_back.get("phantomSteps") == []
+
+    switch_main_tab(page, "3d")
+    wait_raf_frames(page, 2)
+    expect(page.locator("#webglStatusOverlay")).to_be_hidden()
+    px_back = sample_webgl_canvas(page, patch_size=400)
+    assert px_back["hasWebGL2"] is True and px_back["nonZeroAlpha"] > 250, (
+        f"[R7-REQ-1] RX-93 failed live WebGL2 render after round-trip: {px_back}"
+    )
 
     g1 = int(pick_first(call_studio_debug(page, "getMemoryStats"), "geometries", "geometryCount", default=0))
     assert (g1 - g0) <= 40, (

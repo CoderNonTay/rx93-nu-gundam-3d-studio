@@ -412,17 +412,139 @@ def test_t2_r6_f03_browser_back_and_forward_popstate_between_hangar_and_two_kits
 # R6-F4 — Boundary & Corner Cases for Multi-Kit 3D Engine (5 tests)
 # ===========================================================================
 
+_NON_GLB_STEP1_TOKENS: dict[str, tuple[str, ...]] = {
+    "rx78-beyond-global": ("BANDAI 2D BLUEPRINT", "RX-78-2", "A1①", "A2①"),
+    "mnq-xh05-aobing": ("MOTOR NUCLEAR 2D BLUEPRINT", "LONG TƯỚNG", "C1①", "H2①"),
+    "inera-ruling-type01": ("IN ERA+ 2D BLUEPRINT", "C1①", "P1①"),
+    "snaa-yr04-lancelot": ("SNAA 2D BLUEPRINT", "E①", "H①"),
+    "koto-fa001-stylet-xf3": ("KOTOBUKIYA 2D BLUEPRINT", "FA-CORE①", "K①"),
+}
+
+
+def _assert_non_glb_2d_only_contract(
+    page: Page,
+    expected_kit_id: str,
+    expected_svg_tokens: tuple[str, ...],
+    *,
+    expect_default_2d_tab: bool = True,
+) -> None:
+    """
+    Strictly verify PROJECT.md Round 8 Binding Contract §3 (`Non-GLB Kit 2D-Only Policy`):
+    - `modelUrl`/`glbUrl` are null; `getModelInfo()` reports `source == '2d-only'`,
+      `upgradedFromGLB == False`, `glbLoaded == False`, `totalPartGroups == 0`, `glbMeshCount == 0`.
+    - `visiblePartCount == 0`, `sprue.visible == False`, `sprue.runnerCount == 0`.
+    - WebGL2 drawing buffer is purged immediately (`nonZeroAlpha == 0`, zero stale RX-93 pixels).
+    - Sách 2D (`#tab-2d`) renders theme-tokenized `--bp-*` kit-specific SVG with zero RX-93 bleed.
+    - Switching to `[data-tab="3d"]` displays honest `#webglStatusCard.is-2d-only` notice
+      (`#btnRetryWebGL` hidden, `[data-2d-only-actions]` visible) and `nonZeroAlpha == 0`.
+    """
+    info = get_kit_info(page)
+    assert info.get("id") == expected_kit_id, f"Expected kit {expected_kit_id!r}, got {info}"
+
+    minfo = call_studio_debug(page, "getModelInfo")
+    assert minfo.get("kitId") == expected_kit_id, minfo
+    assert minfo.get("source") == "2d-only", f"[Contract §3] Expected source='2d-only', got {minfo}"
+    assert minfo.get("modelUrl") in (None, "") and minfo.get("glbUrl") in (None, ""), minfo
+    assert minfo.get("upgradedFromGLB") is False and minfo.get("glbLoaded") is False, minfo
+    assert int(minfo.get("totalPartGroups", -1)) == 0 and int(minfo.get("glbMeshCount", -1)) == 0, minfo
+
+    st = call_studio_debug(page, "getState")
+    assert int(pick_first(st, "visiblePartCount", "visibleParts", default=-1)) == 0, st
+    sprue = call_studio_debug(page, "getSprueStats")
+    assert bool(pick_first(sprue, "visible", "sprueVisible")) is False, sprue
+    assert int(pick_first(sprue, "runnerCount", default=0)) == 0, sprue
+
+    # Immediate stale-framebuffer purge check (proves zero stale RX-93 pixels even before clicking 3D tab)
+    px_immediate = sample_webgl_canvas(page, patch_size=400)
+    assert px_immediate["hasWebGL2"] is True and px_immediate["nonZeroAlpha"] == 0, (
+        f"[Contract §3 STALE BUFFER] Non-GLB kit {expected_kit_id!r} retained WebGL pixels: {px_immediate}"
+    )
+
+    if expect_default_2d_tab:
+        expect(page.locator("#tab-2d")).to_be_visible()
+    else:
+        switch_main_tab(page, "2d")
+        expect(page.locator("#tab-2d")).to_be_visible()
+
+    svg = get_2d_step_svg(page, "1-1")
+    svg_info = svg.evaluate(
+        """(s) => ({
+            html: s.outerHTML || '',
+            primitives: s.querySelectorAll('path, rect, circle, ellipse, line, polygon, polyline').length,
+            viewBox: s.getAttribute('viewBox') || ''
+        })"""
+    )
+    assert svg_info["viewBox"] != "" and int(svg_info["primitives"]) >= 10, svg_info
+    assert "var(--bp-" in svg_info["html"], f"[Contract §3] Missing --bp-* tokens on {expected_kit_id} 1-1 SVG"
+    assert "#F8F7F4" not in svg_info["html"].upper() and "#F8FAFC" not in svg_info["html"].upper(), (
+        f"[Contract §3] Hardcoded light paper slab hex found on {expected_kit_id} 1-1 SVG"
+    )
+    sheet_txt = (page.locator('article.pdf-sheet[data-step-id="1-1"]').first.text_content() or "").upper()
+    assert "RX-93" not in sheet_txt and "FIN FUNNEL" not in sheet_txt, (
+        f"[Contract §3 BLEED] RX-93 leaked into {expected_kit_id} Sách 2D: {sheet_txt[:220]!r}"
+    )
+    for tok in expected_svg_tokens:
+        assert tok.upper() in sheet_txt, (
+            f"[Contract §3] Expected {tok!r} in {expected_kit_id} Step 1-1 sheet, got {sheet_txt[:240]!r}"
+        )
+
+    switch_main_tab(page, "3d")
+    wait_raf_frames(page, 2)
+    expect(page.locator("#webglStatusOverlay")).to_be_visible()
+    card = page.locator("#webglStatusCard")
+    expect(card).to_be_visible()
+    assert bool(card.evaluate("el => el.classList.contains('is-2d-only')")), (
+        f"[Contract §3] #webglStatusCard missing .is-2d-only on {expected_kit_id}"
+    )
+    expect(page.locator("#webglStatusTitle")).to_contain_text(re.compile(r"2D\s*Only", re.I))
+    expect(page.locator("#btnRetryWebGL")).to_be_hidden()
+    expect(page.locator('[data-2d-only-actions] [data-action="open-2d-manual"]')).to_be_visible()
+    expect(page.locator('[data-2d-only-actions] [data-action="open-rx93-3d"]')).to_be_visible()
+
+    px_3d = sample_webgl_canvas(page, patch_size=400)
+    assert px_3d["hasWebGL2"] is True and px_3d["nonZeroAlpha"] == 0, (
+        f"[Contract §3 VIOLATION] Non-GLB kit {expected_kit_id!r} rendered procedural 3D pixels: {px_3d}"
+    )
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
+
+
 def test_t2_r6_f04_switching_across_all_six_kits_in_sequence_zero_webgl_crash_or_console_error(
     page: Page,
 ) -> None:
-    for kid in REQUIRED_CATALOG_KIT_IDS:
-        if get_kit_info(page).get("id") != kid:
-            switch_kit_via_switcher(page, kid)
-        wait_raf_frames(page, 3)
-        px = sample_webgl_canvas(page, patch_size=160)
-        assert px["hasWebGL2"] is True and px["nonZeroAlpha"] > 300, (
-            f"WebGL2 failed on kit {kid!r}: {px}"
-        )
+    try:
+        for kid in REQUIRED_CATALOG_KIT_IDS:
+            if get_kit_info(page).get("id") != kid:
+                switch_kit_via_switcher(page, kid)
+            wait_raf_frames(page, 3)
+            if kid == DEFAULT_KIT_ID:
+                switch_main_tab(page, "3d")
+                wait_raf_frames(page, 2)
+                minfo = call_studio_debug(page, "getModelInfo")
+                assert minfo.get("source") in ("blender_glb", "glb", "procedural") and int(minfo.get("totalPartGroups", 0)) > 0, minfo
+                expect(page.locator("#webglStatusOverlay")).to_be_hidden()
+                px = sample_webgl_canvas(page, patch_size=160)
+                assert px["hasWebGL2"] is True and px["nonZeroAlpha"] > 300, (
+                    f"WebGL2 failed on GLB-backed kit {kid!r}: {px}"
+                )
+            else:
+                _assert_non_glb_2d_only_contract(
+                    page,
+                    kid,
+                    _NON_GLB_STEP1_TOKENS[kid],
+                    expect_default_2d_tab=True,
+                )
+    finally:
+        if get_kit_info(page).get("id") != DEFAULT_KIT_ID:
+            switch_kit_via_switcher(page, DEFAULT_KIT_ID)
+
+    switch_main_tab(page, "3d")
+    wait_raf_frames(page, 3)
+    expect(page.locator("#webglStatusOverlay")).to_be_hidden()
+    px_back = sample_webgl_canvas(page, patch_size=160)
+    assert px_back["hasWebGL2"] is True and px_back["nonZeroAlpha"] > 300, (
+        f"RX-93 WebGL2 recovery failed after 6-kit sweep: {px_back}"
+    )
     assert get_page_errors(page) == []
     assert get_console_errors(page) == []
 
@@ -430,12 +552,39 @@ def test_t2_r6_f04_switching_across_all_six_kits_in_sequence_zero_webgl_crash_or
 def test_t2_r6_f04_rx78_step_sprue_uses_kit_own_runner_colors_without_rx93_override_bleed(
     kit2_page: Page,
 ) -> None:
+    # Under Contract §3, scrubbing RX-78 stays strictly 2D-Only (zero procedural sprue / 3D boxes)
     set_step_anim_progress(kit2_page, 10)
+    minfo = call_studio_debug(kit2_page, "getModelInfo")
+    assert minfo.get("kitId") == KIT2_ID and minfo.get("source") == "2d-only", minfo
+    assert int(minfo.get("totalPartGroups", -1)) == 0, minfo
     sprue = call_studio_debug(kit2_page, "getSprueStats")
-    assert bool(pick_first(sprue, "visible", "sprueVisible")) is True
-    assert int(pick_first(sprue, "runnerCount", "runners", "frameCount", default=0)) >= 1
-    px = sample_webgl_canvas(kit2_page, patch_size=180)
-    assert px["nonZeroAlpha"] > 350 and px["quantizedColors"] >= 4
+    assert bool(pick_first(sprue, "visible", "sprueVisible")) is False, sprue
+    assert int(pick_first(sprue, "runnerCount", "runners", "frameCount", default=0)) == 0, sprue
+    expect(kit2_page.locator("#webglStatusCard")).to_be_visible()
+    assert bool(kit2_page.locator("#webglStatusCard").evaluate("el => el.classList.contains('is-2d-only')"))
+    px = sample_webgl_canvas(kit2_page, patch_size=400)
+    assert px["hasWebGL2"] is True and px["nonZeroAlpha"] == 0, px
+
+    # Verify RX-78's own runner palette (A2 red #dc2626, B1 blue #1d4ed8, SB-13 pink #fb7185) with zero RX-93 bleed
+    switch_main_tab(kit2_page, "runners")
+    wait_raf_frames(kit2_page, 2)
+    cards = kit2_page.locator(".runner-insp-card[data-runner-card]")
+    assert cards.count() == 7, f"Expected 7 RX-78 runner/accessory cards, got {cards.count()}"
+    card_codes = set(
+        cards.evaluate_all("els => els.map(e => (e.getAttribute('data-runner-card') || '').trim())")
+    )
+    assert {"A1", "A2", "B1", "C1", "D1", "SB-13"}.issubset(card_codes), card_codes
+    assert {"G5", "F3", "E5", "PE_A47"}.isdisjoint(card_codes), card_codes
+
+    a2_html = kit2_page.locator('.runner-insp-card[data-runner-card="A2"]').first.inner_html().lower()
+    b1_html = kit2_page.locator('.runner-insp-card[data-runner-card="B1"]').first.inner_html().lower()
+    sb13_html = kit2_page.locator('.runner-insp-card[data-runner-card="SB-13"]').first.inner_html().lower()
+    assert "#dc2626" in a2_html or "rgb(220, 38, 38)" in a2_html, a2_html[:260]
+    assert "#1d4ed8" in b1_html or "rgb(29, 78, 216)" in b1_html, b1_html[:260]
+    assert "#fb7185" in sb13_html or "rgb(251, 113, 133)" in sb13_html, sb13_html[:260]
+    runners_txt = (kit2_page.locator("#tab-runners").text_content() or "").upper()
+    assert "RX-93" not in runners_txt and "FIN FUNNEL" not in runners_txt, runners_txt[:260]
+    assert get_console_errors(kit2_page) == []
     assert get_page_errors(kit2_page) == []
 
 
@@ -445,6 +594,11 @@ def test_t2_r6_f04_non_funnel_kit_rx78_handles_special_deploy_and_decal_pass_gra
     set_stage_mode_3d(kit2_page, "fullkit")
     fstats = call_studio_debug(kit2_page, "getFunnelStats")
     assert isinstance(fstats, dict)
+    assert int(pick_first(fstats, "totalUnits", "total", "count", default=-1)) == 0, fstats
+    assert int(pick_first(fstats, "deployedCount", "deployed", default=-1)) == 0, fstats
+    assert bool(pick_first(fstats, "attackActive", "active", default=False)) is False, fstats
+    expect(kit2_page.locator("#btnToggleFunnel")).to_be_hidden()
+
     cam = call_studio_debug(kit2_page, "getCameraInfo")
     as_xyz(pick_first(cam, "position", "camPos"))
     as_xyz(pick_first(cam, "target", "pivot"))
@@ -453,27 +607,86 @@ def test_t2_r6_f04_non_funnel_kit_rx78_handles_special_deploy_and_decal_pass_gra
     if decal_btn.count() > 0 and decal_btn.first.is_visible() and decal_btn.first.is_enabled():
         decal_btn.first.click()
         wait_raf_frames(kit2_page, 2)
-    assert sample_webgl_canvas(kit2_page)["nonZeroAlpha"] > 300
+        hud = kit2_page.locator("#decalPassHudBar")
+        expect(hud).to_be_visible()
+        zone_ids = hud.locator("[data-3d-decal-zone]").evaluate_all(
+            "els => els.map(e => (e.getAttribute('data-3d-decal-zone') || '').trim())"
+        )
+        assert zone_ids == ["DZ-01", "DZ-02", "DZ-03", "DZ-04", "DZ-05"], zone_ids
+        hud_txt = (hud.text_content() or "").upper()
+        assert "FIN FUNNEL" not in hud_txt and "RX-93" not in hud_txt and "DZ-10" not in hud_txt, hud_txt
+
+    minfo = call_studio_debug(kit2_page, "getModelInfo")
+    assert minfo.get("kitId") == KIT2_ID and minfo.get("source") == "2d-only", minfo
+    assert int(minfo.get("totalPartGroups", -1)) == 0, minfo
+    expect(kit2_page.locator("#webglStatusCard")).to_be_visible()
+    assert bool(kit2_page.locator("#webglStatusCard").evaluate("el => el.classList.contains('is-2d-only')"))
+    expect(kit2_page.locator("#btnRetryWebGL")).to_be_hidden()
+    px = sample_webgl_canvas(kit2_page, patch_size=400)
+    assert px["hasWebGL2"] is True and px["nonZeroAlpha"] == 0, px
+    assert get_console_errors(kit2_page) == []
     assert get_page_errors(kit2_page) == []
 
 
 def test_t2_r6_f04_kit_switch_during_active_timeline_playback_stops_old_loop_cleanly(
     page: Page,
 ) -> None:
-    start_full_cinema(page)
-    assert is_timeline_playing(page) is True
-    switch_kit_via_switcher(page, KIT2_ID)
-    assert get_kit_info(page).get("id") == KIT2_ID
-    assert is_timeline_playing(page) is False, (
-        "[R6-F4] Switching kit mid-playback must cleanly stop the previous kit's playback loop"
-    )
-    assert sample_webgl_canvas(page)["nonZeroAlpha"] > 300
+    try:
+        start_full_cinema(page)
+        assert is_timeline_playing(page) is True
+        switch_kit_via_switcher(page, KIT2_ID)
+        assert get_kit_info(page).get("id") == KIT2_ID
+        assert is_timeline_playing(page) is False, (
+            "[R6-F4] Switching kit mid-playback must cleanly stop the previous kit's playback loop"
+        )
+        st = call_studio_debug(page, "getState")
+        assert st.get("cinemaMode") is None and st.get("stageMode") != "cinema", st
+
+        _assert_non_glb_2d_only_contract(
+            page,
+            KIT2_ID,
+            _NON_GLB_STEP1_TOKENS[KIT2_ID],
+            expect_default_2d_tab=True,
+        )
+    finally:
+        if get_kit_info(page).get("id") != DEFAULT_KIT_ID:
+            switch_kit_via_switcher(page, DEFAULT_KIT_ID)
+
+    switch_main_tab(page, "3d")
+    wait_raf_frames(page, 3)
+    assert is_timeline_playing(page) is False
+    expect(page.locator("#webglStatusOverlay")).to_be_hidden()
+    px_back = sample_webgl_canvas(page, patch_size=400)
+    assert px_back["hasWebGL2"] is True and px_back["nonZeroAlpha"] > 300, px_back
+    assert get_console_errors(page) == []
     assert get_page_errors(page) == []
 
 
 def test_t2_r6_f04_orbit_drag_and_camera_presets_work_cleanly_on_non_rx93_kit_rx78(
     kit2_page: Page,
 ) -> None:
+    # 1. On non-GLB RX-78, verify Contract §3 2D-Only overlay protects viewport & CTAs work cleanly
+    _assert_non_glb_2d_only_contract(
+        kit2_page,
+        KIT2_ID,
+        _NON_GLB_STEP1_TOKENS[KIT2_ID],
+        expect_default_2d_tab=False,
+    )
+    cam_rx78 = call_studio_debug(kit2_page, "getCameraInfo")
+    as_xyz(pick_first(cam_rx78, "position", "camPos"))
+    as_xyz(pick_first(cam_rx78, "target", "pivot"))
+
+    kit2_page.locator('[data-2d-only-actions] [data-action="open-2d-manual"]').click()
+    expect(kit2_page.locator("#tab-2d")).to_be_visible()
+
+    # 2. Clicking the 2D-Only banner's RX-93 3D CTA transitions cleanly to live GLB WebGL2 orbit + presets
+    switch_main_tab(kit2_page, "3d")
+    kit2_page.locator('[data-2d-only-actions] [data-action="open-rx93-3d"]').click()
+    wait_workshop_ready(kit2_page, expected_kit_id=DEFAULT_KIT_ID)
+    switch_main_tab(kit2_page, "3d")
+    wait_raf_frames(kit2_page, 3)
+    expect(kit2_page.locator("#webglStatusOverlay")).to_be_hidden()
+
     before = call_studio_debug(kit2_page, "getCameraInfo")
     p0 = as_xyz(pick_first(before, "position", "camPos"))
     orbit_drag_canvas(kit2_page, dx=150.0, dy=35.0, steps=8)
@@ -481,7 +694,7 @@ def test_t2_r6_f04_orbit_drag_and_camera_presets_work_cleanly_on_non_rx93_kit_rx
     p1 = as_xyz(pick_first(after, "position", "camPos"))
     assert vec_dist(p0, p1) > 0.25
 
-    dock = require_contract_selector(kit2_page, "#camPresetsDock", "R6-F4 RX-78 #camPresetsDock").first
+    dock = require_contract_selector(kit2_page, "#camPresetsDock", "R6-F4 RX-93 #camPresetsDock").first
     dock.locator('[data-cam-angle="front"]').first.click()
     kit2_page.wait_for_timeout(350)
     _, _, z_front = as_xyz(pick_first(call_studio_debug(kit2_page, "getCameraInfo"), "position", "camPos"))
@@ -489,6 +702,8 @@ def test_t2_r6_f04_orbit_drag_and_camera_presets_work_cleanly_on_non_rx93_kit_rx
     kit2_page.wait_for_timeout(350)
     _, _, z_back = as_xyz(pick_first(call_studio_debug(kit2_page, "getCameraInfo"), "position", "camPos"))
     assert z_front > 0 and z_back < 0
+    assert get_console_errors(kit2_page) == []
+    assert get_page_errors(kit2_page) == []
 
 
 # ===========================================================================

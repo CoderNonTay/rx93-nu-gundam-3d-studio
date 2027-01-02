@@ -57,45 +57,10 @@ function isForbiddenProtoKey(key) {
   return typeof key !== 'string' || !key || PROTO_FORBIDDEN_KEYS.has(key.toLowerCase());
 }
 
-const DEFAULT_RUNNERS_META = {
-  A1: { color: '#f1f5f9', name: 'Trắng Giáp Chính', mat: 'armor' },
-  A2: { color: '#1e293b', name: 'Xanh Đen Ngực', mat: 'navy' },
-  A3: { color: '#64748b', name: 'Xám Khung Thân', mat: 'frame' },
-  A4: { color: '#233047', name: 'Xanh Đen Eo', mat: 'navy' },
-  A5: { color: '#cbd5e1', name: 'Xám Sáng Phân Mảng', mat: 'armor' },
-  A6: { color: '#2c3a52', name: 'Xanh Đậm Viền Vai', mat: 'navy' },
-  A7: { color: '#1b2538', name: 'Xanh Đen Backpack', mat: 'navy' },
-  A8: { color: '#475569', name: 'Gunmetal Khung Tay', mat: 'frame' },
-  A9: { color: '#3f4957', name: 'Gunmetal Bàn Tay', mat: 'frame' },
-  B1: { color: '#f3f6fa', name: 'Trắng Giáp Chân', mat: 'armor' },
-  B2: { color: '#d5dde7', name: 'Xám Lạnh Giáp Đùi', mat: 'armor' },
-  B3: { color: '#4b5563', name: 'Gunmetal Khung Chân', mat: 'frame' },
-  B4: { color: '#1f2a3d', name: 'Xanh Đen Bàn Chân', mat: 'navy' },
-  C1: { color: '#434c59', name: 'Gunmetal Thân Súng', mat: 'frame' },
-  C2: { color: '#f1f5f9', name: 'Trắng Mặt Khiên', mat: 'armor' },
-  C3: { color: '#1e293b', name: 'Xanh Đen Giữa Khiên', mat: 'navy' },
-  C4: { color: '#24324a', name: 'Xanh Đen Hốc Đẩy', mat: 'navy' },
-  C5: { color: '#586374', name: 'Xám Chi Tiết Vũ Khí', mat: 'frame' },
-  C6: { color: '#525b69', name: 'Xám Khớp Vòng & Đế', mat: 'frame' },
-  D1: { color: '#424a57', name: 'Xám Đậm Thân Bazooka', mat: 'frame' },
-  D2: { color: '#e5eaf0', name: 'Trắng Nòng Bazooka', mat: 'armor' },
-  D3: { color: '#373f4b', name: 'Gunmetal Ống Phóng', mat: 'frame' },
-  E1: { color: '#38414e', name: 'Xám Lõi Fin Funnel', mat: 'frame' },
-  E2: { color: '#f4f7fb', name: 'Trắng Cánh Fin Funnel', mat: 'armor' },
-  E3: { color: '#555f6e', name: 'Xám Bản Lề Funnel', mat: 'frame' },
-  E4: { color: '#eab308', name: 'Vàng Cam Lõi Đẩy', mat: 'gold' },
-  E5: { color: '#f59e0b', name: 'Vàng Giáp Phản Lực', mat: 'gold' },
-  E6: { color: '#333b47', name: 'Đen Khóa Đầu Funnel', mat: 'frame' },
-  F1: { color: '#272e38', name: 'Đen Trụ Action Base', mat: 'navy' },
-  F2: { color: '#323a46', name: 'Đen Tay Đỡ Đế', mat: 'navy' },
-  F3: { color: '#7dd3fc', name: 'Trong Suốt Thanh Bay', mat: 'clear_cyan' },
-  G1: { color: '#facc15', name: 'Vàng V-Fin & Khe Gió', mat: 'gold' },
-  G2: { color: '#94a3b8', name: 'Bạc Kim Loại Vernier', mat: 'metal' },
-  G3: { color: '#52525b', name: 'Xám Khớp Trục Chịu Lực', mat: 'frame' },
-  G4: { color: '#64748b', name: 'Xám Khớp Cầu & Kẹp', mat: 'frame' },
-  G5: { color: '#10b981', name: 'Xanh Lục Psycho/Mắt', mat: 'clear_green' },
-  G6: { color: '#ec4899', name: 'Hồng Trong Beam Saber', mat: 'clear_pink' },
-};
+const DEFAULT_RUNNERS_META = Object.fromEntries(
+  'A1|#f1f5f9|armor|Trắng Giáp Chính\nA2|#1e293b|navy|Xanh Đen Ngực\nA3|#64748b|frame|Xám Khung Thân\nA4|#233047|navy|Xanh Đen Eo\nA5|#cbd5e1|armor|Xám Sáng Phân Mảng\nA6|#2c3a52|navy|Xanh Đậm Viền Vai\nA7|#1b2538|navy|Xanh Đen Backpack\nA8|#475569|frame|Gunmetal Khung Tay\nA9|#3f4957|frame|Gunmetal Bàn Tay\nB1|#f3f6fa|armor|Trắng Giáp Chân\nB2|#d5dde7|armor|Xám Lạnh Giáp Đùi\nB3|#4b5563|frame|Gunmetal Khung Chân\nB4|#1f2a3d|navy|Xanh Đen Bàn Chân\nC1|#434c59|frame|Gunmetal Thân Súng\nC2|#f1f5f9|armor|Trắng Mặt Khiên\nC3|#1e293b|navy|Xanh Đen Giữa Khiên\nC4|#24324a|navy|Xanh Đen Hốc Đẩy\nC5|#586374|frame|Xám Chi Tiết Vũ Khí\nC6|#525b69|frame|Xám Khớp Vòng & Đế\nD1|#424a57|frame|Xám Đậm Thân Bazooka\nD2|#e5eaf0|armor|Trắng Nòng Bazooka\nD3|#373f4b|frame|Gunmetal Ống Phóng\nE1|#38414e|frame|Xám Lõi Fin Funnel\nE2|#f4f7fb|armor|Trắng Cánh Fin Funnel\nE3|#555f6e|frame|Xám Bản Lề Funnel\nE4|#eab308|gold|Vàng Cam Lõi Đẩy\nE5|#f59e0b|gold|Vàng Giáp Phản Lực\nE6|#333b47|frame|Đen Khóa Đầu Funnel\nF1|#272e38|navy|Đen Trụ Action Base\nF2|#323a46|navy|Đen Tay Đỡ Đế\nF3|#7dd3fc|clear_cyan|Trong Suốt Thanh Bay\nG1|#facc15|gold|Vàng V-Fin & Khe Gió\nG2|#94a3b8|metal|Bạc Kim Loại Vernier\nG3|#52525b|frame|Xám Khớp Trục Chịu Lực\nG4|#64748b|frame|Xám Khớp Cầu & Kẹp\nG5|#10b981|clear_green|Xanh Lục Psycho/Mắt\nG6|#ec4899|clear_pink|Hồng Trong Beam Saber'
+    .split('\n').map((l) => { const [k, color, mat, name] = l.split('|'); return [k, { color, name, mat }]; })
+);
 
 const TRAY_PALETTE = [
   { stroke: '#0284c7', dot: '#0284c7' },
@@ -264,30 +229,9 @@ function circled(n) {
   return `(${safeStr(n)})`;
 }
 
-const SAFE_CSS_NAMED_COLORS = new Set([
-  'aliceblue', 'antiquewhite', 'aqua', 'aquamarine', 'azure', 'beige', 'bisque', 'black',
-  'blanchedalmond', 'blue', 'blueviolet', 'brown', 'burlywood', 'cadetblue', 'chartreuse',
-  'chocolate', 'coral', 'cornflowerblue', 'cornsilk', 'crimson', 'cyan', 'darkblue',
-  'darkcyan', 'darkgoldenrod', 'darkgray', 'darkgreen', 'darkgrey', 'darkkhaki', 'darkmagenta',
-  'darkolivegreen', 'darkorange', 'darkorchid', 'darkred', 'darksalmon', 'darkseagreen',
-  'darkslateblue', 'darkslategray', 'darkslategrey', 'darkturquoise', 'darkviolet', 'deeppink',
-  'deepskyblue', 'dimgray', 'dimgrey', 'dodgerblue', 'firebrick', 'floralwhite', 'forestgreen',
-  'fuchsia', 'gainsboro', 'ghostwhite', 'gold', 'goldenrod', 'gray', 'green', 'greenyellow',
-  'grey', 'honeydew', 'hotpink', 'indianred', 'indigo', 'ivory', 'khaki', 'lavender',
-  'lavenderblush', 'lawngreen', 'lemonchiffon', 'lightblue', 'lightcoral', 'lightcyan',
-  'lightgoldenrodyellow', 'lightgray', 'lightgreen', 'lightgrey', 'lightpink', 'lightsalmon',
-  'lightseagreen', 'lightskyblue', 'lightslategray', 'lightslategrey', 'lightsteelblue',
-  'lightyellow', 'lime', 'limegreen', 'linen', 'magenta', 'maroon', 'mediumaquamarine',
-  'mediumblue', 'mediumorchid', 'mediumpurple', 'mediumseagreen', 'mediumslateblue',
-  'mediumspringgreen', 'mediumturquoise', 'mediumvioletred', 'midnightblue', 'mintcream',
-  'mistyrose', 'moccasin', 'navajowhite', 'navy', 'oldlace', 'olive', 'olivedrab', 'orange',
-  'orangered', 'orchid', 'palegoldenrod', 'palegreen', 'paleturquoise', 'palevioletred',
-  'papayawhip', 'peachpuff', 'peru', 'pink', 'plum', 'powderblue', 'purple', 'rebeccapurple',
-  'red', 'rosybrown', 'royalblue', 'saddlebrown', 'salmon', 'sandybrown', 'seagreen',
-  'seashell', 'sienna', 'silver', 'skyblue', 'slateblue', 'slategray', 'slategrey', 'snow',
-  'springgreen', 'steelblue', 'tan', 'teal', 'thistle', 'tomato', 'transparent', 'turquoise',
-  'violet', 'wheat', 'white', 'whitesmoke', 'yellow', 'yellowgreen',
-]);
+const SAFE_CSS_NAMED_COLORS = new Set(
+  'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato transparent turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' ')
+);
 
 const RE_SAFE_HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const RE_SAFE_RGB_COMMA = /^rgba?\([ \t]*\d{1,3}(?:\.\d{1,4})?%?(?:[ \t]*,[ \t]*\d{1,3}(?:\.\d{1,4})?%?){2}(?:[ \t]*,[ \t]*(?:0|1|0?\.\d{1,4}|100%|\d{1,2}(?:\.\d{1,2})?%))?[ \t]*\)$/i;
@@ -398,6 +342,7 @@ function estimateTextPx(str, fontSize = 8) {
 function truncToPx(text, maxPx, fontSize = 8) {
   const s = safeStr(text);
   if (!s) return '';
+  if (s.length <= 512 && estimateTextPx(s, fontSize) <= maxPx) return s;
   const ellipsisW = fontSize * 0.85;
   const maxCps = 512;
   const out = [];
@@ -753,8 +698,8 @@ function commonDefs(uid) {
       <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.88"/>
       <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.55"/>
     </linearGradient>
-    <marker id="arrInk_${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${BP.ink}"/>
+    <marker id="arrInk_${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 1.2 1.8 L 8.8 5 L 1.2 8.2 z" fill="${BP.ink}" stroke="${BP.surface}" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"/>
     </marker>
     <marker id="arrSky_${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0284c7"/>
@@ -813,10 +758,18 @@ function calloutPill(x, y, runner, partNum, qty, runnersMeta, anchor = 'middle',
   if (opts && opts.leader && Number.isFinite(opts.leader.sx) && Number.isFinite(opts.leader.sy)) {
     const sx = opts.leader.sx;
     const sy = opts.leader.sy;
-    const px = Math.max(rx + 6, Math.min(rx + w - 6, Number.isFinite(opts.leader.px) ? opts.leader.px : (rx + w / 2)));
-    const pyEdge = sy < y ? ry : (ry + h);
-    const kneeY = pyEdge + (sy - pyEdge) * 0.46;
-    leaderSVG = `<polyline points="${px.toFixed(1)},${pyEdge.toFixed(1)} ${px.toFixed(1)},${kneeY.toFixed(1)} ${sx.toFixed(1)},${kneeY.toFixed(1)} ${sx.toFixed(1)},${sy.toFixed(1)}" fill="none" stroke="${BP.muted}" stroke-width="0.95" stroke-dasharray="2.5 1.8"/>
+    let pts;
+    if (sy >= ry && sy <= ry + h && (sx < rx || sx > rx + w)) {
+      const ex = sx < rx ? rx : (rx + w);
+      const mx = ex + (sx - ex) * 0.48;
+      pts = `${ex.toFixed(1)},${y.toFixed(1)} ${mx.toFixed(1)},${y.toFixed(1)} ${mx.toFixed(1)},${sy.toFixed(1)} ${sx.toFixed(1)},${sy.toFixed(1)}`;
+    } else {
+      const px = Math.max(rx + 6, Math.min(rx + w - 6, Number.isFinite(opts.leader.px) ? opts.leader.px : (rx + w / 2)));
+      const pyEdge = sy < y ? ry : (ry + h);
+      const kneeY = pyEdge + (sy - pyEdge) * 0.46;
+      pts = `${px.toFixed(1)},${pyEdge.toFixed(1)} ${px.toFixed(1)},${kneeY.toFixed(1)} ${sx.toFixed(1)},${kneeY.toFixed(1)} ${sx.toFixed(1)},${sy.toFixed(1)}`;
+    }
+    leaderSVG = `<polyline points="${pts}" fill="none" stroke="${BP.muted}" stroke-width="0.95" stroke-dasharray="2.5 1.8"/>
     <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2" fill="${BP.accent}"/>
     `;
   }
@@ -1303,6 +1256,25 @@ export function renderRunnerCutMapSVG(pickup = {}, runnersMeta = {}, options = {
 // 4. EXPORT 2: Multi-Kit 2D Isometric Exploded Assembly Blueprint Engine
 // ---------------------------------------------------------------------------
 
+const RX93_EXACT_KIND_MAP = (() => {
+  const m = Object.create(null);
+  const g = [
+    ['head_core', '1-1'], ['head_shell', '1-2'], ['head_vfin', '1-3'],
+    ['torso_spine', '2-1 2-6'], ['torso_core', '2-2 2-4'], ['torso_armor', '2-3 2-5 2-8 2-9'], ['torso_vents', '2-7 2-10'],
+    ['arm_frame', '3-2 3-3'], ['arm_gauntlet', '3-4 3-5 3-6 3-7 3-8 3-9 3-10'], ['arm_hands', '3-11'],
+    ['shoulder_pauldron', '3-12 3-13 3-14 3-15'], ['upper_combine', '3-16'],
+    ['waist_frame', '4-1 4-2 4-3 4-4'], ['waist_skirts', '4-5 4-6 4-7 4-8 4-9 4-10'],
+    ['leg_knee', '5-1'], ['leg_thigh', '5-2 5-3'], ['leg_calf', '5-4 5-5 5-6 5-7 5-8 5-9'], ['leg_foot', '5-10 5-11 5-12 5-13'], ['ms_combine', '5-14'],
+    ['backpack_core', '6-1 6-2 6-3 6-4 6-5 6-6'], ['backpack_verniers', '6-7 6-8'], ['backpack_hangers', '6-9 6-10 6-11 6-12'],
+    ['bazooka', '7-1 7-2 7-3 7-4 7-5 7-6 7-7 7-8'], ['rifle', '8-1 8-2 8-3 8-4 8-5 8-6'], ['saber', '9 9-1'],
+    ['shield', '10-1 10-2 10-3 10-4 10-5 10-6 10-7'],
+    ['funnel_dock', '11-1 11-2 11-3 11-4'], ['funnel_blade', '11-5'], ['funnel_hinge', '11-6'], ['funnel_stack', '11-7'],
+    ['action_base', '12-1 12-2'], ['final_loadout', '12-3'],
+  ];
+  for (const [k, s] of g) for (const c of s.split(' ')) m[c] = k;
+  return m;
+})();
+
 function resolveDiagramKind(stepObj = {}, isRx93 = true) {
   const step = asObj(stepObj);
   const rawDk = safeStr(ownProp(step, 'diagramKind', '')).trim();
@@ -1317,106 +1289,7 @@ function resolveDiagramKind(stepObj = {}, isRx93 = true) {
   }
   if (isRx93) {
     const code = safeStr(ownProp(step, 'step', '')).trim();
-    const exactMap = {
-      '1-1': 'head_core',
-      '1-2': 'head_shell',
-      '1-3': 'head_vfin',
-      '2-1': 'torso_spine',
-      '2-2': 'torso_core',
-      '2-3': 'torso_armor',
-      '2-4': 'torso_core',
-      '2-5': 'torso_armor',
-      '2-6': 'torso_spine',
-      '2-7': 'torso_vents',
-      '2-8': 'torso_armor',
-      '2-9': 'torso_armor',
-      '2-10': 'torso_vents',
-      '3-2': 'arm_frame',
-      '3-3': 'arm_frame',
-      '3-4': 'arm_gauntlet',
-      '3-5': 'arm_gauntlet',
-      '3-6': 'arm_gauntlet',
-      '3-7': 'arm_gauntlet',
-      '3-8': 'arm_gauntlet',
-      '3-9': 'arm_gauntlet',
-      '3-10': 'arm_gauntlet',
-      '3-11': 'arm_hands',
-      '3-12': 'shoulder_pauldron',
-      '3-13': 'shoulder_pauldron',
-      '3-14': 'shoulder_pauldron',
-      '3-15': 'shoulder_pauldron',
-      '3-16': 'upper_combine',
-      '4-1': 'waist_frame',
-      '4-2': 'waist_frame',
-      '4-3': 'waist_frame',
-      '4-4': 'waist_frame',
-      '4-5': 'waist_skirts',
-      '4-6': 'waist_skirts',
-      '4-7': 'waist_skirts',
-      '4-8': 'waist_skirts',
-      '4-9': 'waist_skirts',
-      '4-10': 'waist_skirts',
-      '5-1': 'leg_knee',
-      '5-2': 'leg_thigh',
-      '5-3': 'leg_thigh',
-      '5-4': 'leg_calf',
-      '5-5': 'leg_calf',
-      '5-6': 'leg_calf',
-      '5-7': 'leg_calf',
-      '5-8': 'leg_calf',
-      '5-9': 'leg_calf',
-      '5-10': 'leg_foot',
-      '5-11': 'leg_foot',
-      '5-12': 'leg_foot',
-      '5-13': 'leg_foot',
-      '5-14': 'ms_combine',
-      '6-1': 'backpack_core',
-      '6-2': 'backpack_core',
-      '6-3': 'backpack_core',
-      '6-4': 'backpack_core',
-      '6-5': 'backpack_core',
-      '6-6': 'backpack_core',
-      '6-7': 'backpack_verniers',
-      '6-8': 'backpack_verniers',
-      '6-9': 'backpack_hangers',
-      '6-10': 'backpack_hangers',
-      '6-11': 'backpack_hangers',
-      '6-12': 'backpack_hangers',
-      '7-1': 'bazooka',
-      '7-2': 'bazooka',
-      '7-3': 'bazooka',
-      '7-4': 'bazooka',
-      '7-5': 'bazooka',
-      '7-6': 'bazooka',
-      '7-7': 'bazooka',
-      '7-8': 'bazooka',
-      '8-1': 'rifle',
-      '8-2': 'rifle',
-      '8-3': 'rifle',
-      '8-4': 'rifle',
-      '8-5': 'rifle',
-      '8-6': 'rifle',
-      '9': 'saber',
-      '9-1': 'saber',
-      '10-1': 'shield',
-      '10-2': 'shield',
-      '10-3': 'shield',
-      '10-4': 'shield',
-      '10-5': 'shield',
-      '10-6': 'shield',
-      '10-7': 'shield',
-      '11-1': 'funnel_dock',
-      '11-2': 'funnel_dock',
-      '11-3': 'funnel_dock',
-      '11-4': 'funnel_dock',
-      '11-5': 'funnel_blade',
-      '11-6': 'funnel_hinge',
-      '11-7': 'funnel_stack',
-      '12-1': 'action_base',
-      '12-2': 'action_base',
-      '12-3': 'final_loadout',
-    };
-    if (hasOwn(exactMap, code)) return exactMap[code];
+    if (hasOwn(RX93_EXACT_KIND_MAP, code)) return RX93_EXACT_KIND_MAP[code];
   }
 
   const zone = safeStr(ownProp(step, 'zone', '')).trim().toLowerCase();
@@ -1480,8 +1353,28 @@ function panelBadge(x, y, text) {
 
 // --- 2D ISOMETRIC TECHNICAL BLUEPRINT SCENES (32 ANATOMICAL DRAWERS) ---
 
+function _lx(u, rm, rx) {
+  const m = {
+    '~W': `fill="url(#gWhite_${u})"`, '~N': `fill="url(#gNavy_${u})"`,
+    '~F': `fill="url(#gFrame_${u})"`, '~G': `fill="url(#gGold_${u})"`,
+    '~E': `fill="url(#gEmerald_${u})"`, '~R': `fill="url(#gRed_${u})"`,
+    '~S': `stroke="${BP.ink}" stroke-width="`,
+    '~P': '<polygon points="', '~K': '<rect x="', '~L': '<line x1="',
+    '~C': '<circle cx="', '~H': '<path d="', '~w': 'stroke-width="', '~f': 'fill="',
+  };
+  const _ = (s, ...v) => {
+    let o = '';
+    for (let i = 0; i < s.length; i++) {
+      o += s[i].replace(/~[WNFGERSPKLCHwf]/g, (k) => m[k]);
+      if (i < v.length) o += v[i];
+    }
+    return o;
+  };
+  return [_, (x, y, p) => optCallout(x, y, p, rm, 'middle', rx), (a, b, c, d, n, k) => axisArrow(a, b, c, d, u, n, k)];
+}
 function drawHeadCore(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const decalMode = ctx.decalMode || 'step';
   const stepCode = safeStr(ctx.stepCode || (isRx93 ? '1-1' : '')).trim();
@@ -1506,476 +1399,141 @@ function drawHeadCore(uid, parts, rm, ctx = {}) {
       const chipW = Math.max(36, Math.ceil(estimateTextPx(dispId, 8.4) + 12));
       const labelTxt = isRx93 ? 'Foil mắt kép' : 'Foil quang học';
       const boxW = Math.min(138, Math.max(118, chipW + Math.ceil(estimateTextPx(labelTxt, 8.2)) + 12));
-      headOpticOverlaySVG = `<g class="svg-decal-callout" data-decal-step="${esc(stepCode)}" data-decal-ids="${esc(cleanNum)}">
-    <path d="M 148 76 Q 168 83 188 76 L 185 83 Q 168 89 151 83 Z" fill="#1e293b" stroke="${BP.ink}" stroke-width="1"/>
-    <polygon points="154,79 164,81 163,84 155,82" fill="#34d399"/>
-    <polygon points="182,79 172,81 173,84 181,82" fill="#34d399"/>
-    <line x1="198" y1="78" x2="188" y2="79" stroke="${BP.accent}" stroke-width="1.25" stroke-dasharray="3 2"/>
-    <circle cx="188" cy="79" r="3.5" fill="none" stroke="${BP.accent}" stroke-width="1.1"/>
-    <rect x="198" y="69" width="${boxW}" height="18" rx="4" fill="${BP.surface}" stroke="${BP.accent}" stroke-width="1.25"/>
-    <rect x="198" y="69" width="${chipW}" height="18" rx="4" fill="${BP.accent}"/>
-    <text x="${(198 + chipW / 2).toFixed(1)}" y="81.2" ${A_TM} ${A_FMS} font-size="8.4" ${A_B9} fill="#ffffff">${esc(dispId)}</text>
-    <text x="${(198 + chipW + 5).toFixed(1)}" y="81.2" ${A_FS} font-size="8.2" ${A_B8} fill="${BP.ink}">${esc(labelTxt)}</text>
-    ${axisArrow(168, 89, 168, 122, uid, 2)}
-  </g>`;
+      headOpticOverlaySVG = _`<g class="svg-decal-callout" data-decal-step="${esc(stepCode)}" data-decal-ids="${esc(cleanNum)}">~HM 148 76 Q 168 83 188 76 L 185 83 Q 168 89 151 83 Z" ~f#1e293b" ~S1"/>~P154,79 164,81 163,84 155,82" ~f#34d399"/>~P182,79 172,81 173,84 181,82" ~f#34d399"/>~L198" y1="78" x2="188" y2="79" stroke="${BP.accent}" ~w1.25" stroke-dasharray="3 2"/>~C188" cy="79" r="3.5" ~fnone" stroke="${BP.accent}" ~w1.1"/>~K198" y="69" width="${boxW}" height="18" rx="4" ~f${BP.surface}" stroke="${BP.accent}" ~w1.25"/>~K198" y="69" width="${chipW}" height="18" rx="4" ~f${BP.accent}"/><text x="${(198 + chipW / 2).toFixed(1)}" y="81.2" ${A_TM} ${A_FMS} font-size="8.4" ${A_B9} ~f#ffffff">${esc(dispId)}</text><text x="${(198 + chipW + 5).toFixed(1)}" y="81.2" ${A_FS} font-size="8.2" ${A_B8} ~f${BP.ink}">${esc(labelTxt)}</text>${A(168, 89, 168, 122, 2)}</g>`;
     } else if (decalMode === 'batch_end') {
       maskStepNum = 3;
       const warnTitle = `⚠ DÁN NGAY TEM ${trunc(dispId, 10)}`;
       const warnSub = formatTrapWarningSub(activeTrap, stepCode, 134, 7.2);
-      headOpticOverlaySVG = `<g class="svg-decal-callout is-internal-warning" data-internal-decal-warning="${esc(cleanNum)}" data-decal-step="${esc(stepCode)}" data-decal-ids="${esc(cleanNum)}">
-    <path d="M 148 76 Q 168 83 188 76 L 185 83 Q 168 89 151 83 Z" fill="#1e293b" stroke="#D98A1A" stroke-width="1.35"/>
-    <polygon points="154,79 164,81 163,84 155,82" fill="#34d399"/>
-    <polygon points="182,79 172,81 173,84 181,82" fill="#34d399"/>
-    <line x1="194" y1="78" x2="188" y2="79" stroke="#D98A1A" stroke-width="1.4" stroke-dasharray="3 2"/>
-    <circle cx="168" cy="81" r="22" fill="none" stroke="#D98A1A" stroke-width="1.1" stroke-dasharray="3 2"/>
-    <rect x="194" y="62" width="142" height="32" rx="4" fill="${BP.amberBg}" stroke="#D98A1A" stroke-width="1.5"/>
-    <text x="265" y="75" ${A_TM} ${A_FMS} font-size="8.3" ${A_B9} fill="${BP.amberInk}">${esc(warnTitle)}</text>
-    <text x="265" y="87" ${A_TM} ${A_FS} font-size="7.2" ${A_B8} fill="${BP.amberInk}">${esc(warnSub)}</text>
-    ${axisArrow(168, 89, 168, 122, uid, 2, BP.accent)}
-  </g>`;
+      headOpticOverlaySVG = _`<g class="svg-decal-callout is-internal-warning" data-internal-decal-warning="${esc(cleanNum)}" data-decal-step="${esc(stepCode)}" data-decal-ids="${esc(cleanNum)}">~HM 148 76 Q 168 83 188 76 L 185 83 Q 168 89 151 83 Z" ~f#1e293b" stroke="#D98A1A" ~w1.35"/>~P154,79 164,81 163,84 155,82" ~f#34d399"/>~P182,79 172,81 173,84 181,82" ~f#34d399"/>~L194" y1="78" x2="188" y2="79" stroke="#D98A1A" ~w1.4" stroke-dasharray="3 2"/>~C168" cy="81" r="22" ~fnone" stroke="#D98A1A" ~w1.1" stroke-dasharray="3 2"/>~K194" y="62" width="142" height="32" rx="4" ~f${BP.amberBg}" stroke="#D98A1A" ~w1.5"/><text x="265" y="75" ${A_TM} ${A_FMS} font-size="8.3" ${A_B9} ~f${BP.amberInk}">${esc(warnTitle)}</text><text x="265" y="87" ${A_TM} ${A_FS} font-size="7.2" ${A_B8} ~f${BP.amberInk}">${esc(warnSub)}</text>${A(168, 89, 168, 122, 2, BP.accent)}</g>`;
     }
   }
 
-  return `
-  ${drawPanelDivider(342, divY2)}
-  ${panelBadge(16, 40, 'A. Cụm mắt & Mặt nạ V')}
-  ${panelBadge(354, 40, isRx93 ? 'B. Khung đầu trong C3⑧' : 'B. Khung đầu trong')}
-
-  <!-- LEFT PANEL: Mask -> Twin-eye sensor core <- Rear sensor -->
-  ${headOpticOverlaySVG}
-
-  <!-- T-shaped twin-eye sensor core -->
-  <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-    <path d="M 146 130 L 190 130 L 188 144 L 177 146 L 175 174 L 161 174 L 159 146 L 148 144 Z" fill="url(#gEmerald_${uid})"/>
-    <polygon points="151,135 164,137 163,143 152,141" fill="#ecfdf5" stroke="#065f46" stroke-width="0.9"/>
-    <polygon points="185,135 172,137 173,143 184,141" fill="#ecfdf5" stroke="#065f46" stroke-width="0.9"/>
-    <rect x="163" y="150" width="10" height="18" rx="1.5" fill="#059669"/>
-  </g>
-  ${optCallout(168, 200, p1, rm, 'middle', isRx93)}
-
-  <!-- Sculpted angular V-mask coming from left -->
-  <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-    <polygon points="48,144 74,136 86,154 78,176 58,178 44,160" fill="url(#gWhite_${uid})"/>
-    <polygon points="59,165 73,165 69,176 62,176" fill="url(#gRed_${uid})"/>
-    <line x1="54" y1="152" x2="76" y2="150" stroke="#475569" stroke-width="1"/>
-    <line x1="55" y1="157" x2="75" y2="155" stroke="#475569" stroke-width="1"/>
-  </g>
-  ${axisArrow(92, 156, 146, 156, uid, maskStepNum)}
-  ${optCallout(66, 200, p2, rm, 'middle', isRx93)}
-
-  <!-- Rear sensor coming from right (①) -->
-  <g stroke="${BP.ink}" stroke-width="1.3" ${A_LJR}>
-    <polygon points="258,136 294,132 302,142 290,149 260,146" fill="url(#gEmerald_${uid})"/>
-    <rect x="276" y="136" width="14" height="6" rx="1" fill="#a7f3d0"/>
-  </g>
-  ${axisArrow(254, 141, 195, 141, uid, 1)}
-  ${optCallout(282, 174, p0, rm, 'middle', isRx93)}
-
-  <!-- RIGHT PANEL: U-shaped brow sandwiched by Left & Right temple plates -->
-  <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-    <path d="M 446 74 Q 492 58 538 74 L 548 98 L 528 104 L 520 86 Q 492 77 464 86 L 456 104 L 436 98 Z" fill="url(#gFrame_${uid})"/>
-    <path d="M 464 78 Q 492 70 520 78" fill="none" stroke="#e2e8f0" stroke-width="1.1"/>
-  </g>
-  ${optCallout(410, 74, p4, rm, 'middle', isRx93)}
-
-  <!-- Left cranial temple plate -->
-  <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-    <path d="M 380 156 L 414 138 L 434 148 L 430 180 L 396 186 L 378 172 Z" fill="url(#gNavy_${uid})"/>
-    <circle cx="406" cy="162" r="5" fill="#94a3b8"/>
-    <rect x="415" y="152" width="10" height="14" rx="1" fill="#475569"/>
-  </g>
-  ${axisArrow(428, 142, 466, 102, uid, 1)}
-  ${optCallout(406, 206, p3, rm, 'middle', isRx93)}
-
-  <!-- Right cranial plate -->
-  <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-    <path d="M 508 148 L 542 136 L 560 154 L 552 184 L 518 182 L 504 166 Z" fill="url(#gNavy_${uid})"/>
-    <circle cx="534" cy="162" r="5" fill="#94a3b8"/>
-    <rect x="514" y="152" width="10" height="14" rx="1" fill="#475569"/>
-  </g>
-  ${axisArrow(524, 138, 504, 102, uid, 2)}
-  ${optCallout(534, 206, p5, rm, 'middle', isRx93)}
-
-  <!-- Assembled inner brow thumbnail -->
-  <g transform="translate(592, 114)" stroke="${BP.ink}" stroke-width="1.2" ${A_LJR}>
-    <rect x="-8" y="-12" width="66" height="54" rx="4" fill="${BP.surface}" stroke="${BP.border}" stroke-dasharray="3 2"/>
-    <path d="M 4 8 Q 25 -4 46 8 L 48 26 L 36 32 L 14 32 L 2 26 Z" fill="url(#gNavy_${uid})"/>
-    <path d="M 8 10 Q 25 2 42 10 L 40 17 Q 25 11 10 17 Z" fill="url(#gFrame_${uid})"/>
-    <text x="25" y="-1" ${A_TM} ${A_FS} font-size="7.5" ${A_B8} fill="${BP.muted}" stroke="none">KẾT QUẢ</text>
-  </g>`;
+  return _`${drawPanelDivider(342, divY2)}${panelBadge(16, 40, 'A. Cụm mắt & Mặt nạ V')}${panelBadge(354, 40, isRx93 ? 'B. Khung đầu trong C3⑧' : 'B. Khung đầu trong')}
+${headOpticOverlaySVG}
+<g ~S1.4" ${A_LJR}>~HM 146 130 L 190 130 L 188 144 L 177 146 L 175 174 L 161 174 L 159 146 L 148 144 Z" ~E/>~P151,135 164,137 163,143 152,141" ~f#ecfdf5" stroke="#065f46" ~w0.9"/>~P185,135 172,137 173,143 184,141" ~f#ecfdf5" stroke="#065f46" ~w0.9"/>~K163" y="150" width="10" height="18" rx="1.5" ~f#059669"/></g>${O(168, 200, p1)}
+<g ~S1.4" ${A_LJR}>~P48,144 74,136 86,154 78,176 58,178 44,160" ~W/>~P59,165 73,165 69,176 62,176" ~R/>~L54" y1="152" x2="76" y2="150" stroke="#475569" ~w1"/>~L55" y1="157" x2="75" y2="155" stroke="#475569" ~w1"/></g>${A(92, 156, 146, 156, maskStepNum)}${O(66, 200, p2)}
+<g ~S1.3" ${A_LJR}>~P258,136 294,132 302,142 290,149 260,146" ~E/>~K276" y="136" width="14" height="6" rx="1" ~f#a7f3d0"/></g>${A(254, 141, 195, 141, 1)}${O(282, 174, p0)}
+<g ~S1.4" ${A_LJR}>~HM 446 74 Q 492 58 538 74 L 548 98 L 528 104 L 520 86 Q 492 77 464 86 L 456 104 L 436 98 Z" ~F/>~HM 464 78 Q 492 70 520 78" ~fnone" stroke="#e2e8f0" ~w1.1"/></g>${O(410, 74, p4)}
+<g ~S1.4" ${A_LJR}>~HM 380 156 L 414 138 L 434 148 L 430 180 L 396 186 L 378 172 Z" ~N/>~C406" cy="162" r="5" ~f#94a3b8"/>~K415" y="152" width="10" height="14" rx="1" ~f#475569"/></g>${A(428, 142, 466, 102, 1)}${O(406, 206, p3)}
+<g ~S1.4" ${A_LJR}>~HM 508 148 L 542 136 L 560 154 L 552 184 L 518 182 L 504 166 Z" ~N/>~C534" cy="162" r="5" ~f#94a3b8"/>~K514" y="152" width="10" height="14" rx="1" ~f#475569"/></g>${A(524, 138, 504, 102, 2)}${O(534, 206, p5)}
+<g transform="translate(592, 114)" ~S1.2" ${A_LJR}>~K-8" y="-12" width="66" height="54" rx="4" ~f${BP.surface}" stroke="${BP.border}" stroke-dasharray="3 2"/>~HM 4 8 Q 25 -4 46 8 L 48 26 L 36 32 L 14 32 L 2 26 Z" ~N/>~HM 8 10 Q 25 2 42 10 L 40 17 Q 25 11 10 17 Z" ~F/><text x="25" y="-1" ${A_TM} ${A_FS} font-size="7.5" ${A_B8} ~f${BP.muted}" stroke="none">KẾT QUẢ</text></g>`;
 }
 
 function drawHeadShell(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'G6', '8', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'A1', '13', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'G3', '3', isRx93);
   const p3 = pickSlotPart(parts, 3, 3, 'A1', '14', isRx93);
-  return `
-  ${drawPanelDivider(350, divY2)}
-  ${panelBadge(16, 40, isRx93 ? 'A. Ốp mũ trái A1⑬ + lõi mắt' : 'A. Ốp mũ trái + lõi cảm biến')}
-  ${panelBadge(362, 40, isRx93 ? 'B. Khớp cổ G3③ + Đóng mũ phải A1⑭' : 'B. Khớp cổ & Đóng mũ phải')}
-
-  <!-- LEFT PANEL -->
-  <g stroke="${BP.ink}" stroke-width="1.35" ${A_LJR}>
-    <path d="M 160 66 Q 186 58 212 66 L 208 77 Q 186 71 164 77 Z" fill="url(#gEmerald_${uid})"/>
-  </g>
-  ${optCallout(252, 70, p0, rm, 'middle', isRx93)}
-  ${axisArrow(184, 80, 148, 104, uid, 1)}
-
-  <!-- LEFT curved clamshell helmet half -->
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <path d="M 68 134 C 76 92, 134 86, 166 106 L 172 138 L 148 164 L 106 168 L 78 156 Z" fill="url(#gWhite_${uid})"/>
-    <path d="M 96 122 C 110 108, 142 110, 152 126 L 142 148 L 104 148 Z" fill="#cbd5e1"/>
-    <circle cx="88" cy="138" r="5" fill="#64748b"/>
-    <line x1="74" y1="146" x2="102" y2="154" stroke="#475569" stroke-width="1.1"/>
-  </g>
-  ${optCallout(64, 184, p1, rm, 'middle', isRx93)}
-
-  <!-- Face/Eye sub-unit sliding UP from bottom (②) -->
-  <g transform="translate(132, 192)" stroke="${BP.ink}" stroke-width="1.3" ${A_LJR}>
-    <polygon points="-14,-8 14,-8 12,12 0,18 -12,12" fill="url(#gWhite_${uid})"/>
-    <rect x="-12" y="-6" width="24" height="7" fill="url(#gEmerald_${uid})"/>
-    <polygon points="-4,10 4,10 2,17 -2,17" fill="url(#gRed_${uid})"/>
-  </g>
-  ${axisArrow(132, 182, 132, 154, uid, 2)}
-
-  <!-- Inner cranial block sliding in from right (③) -->
-  <g transform="translate(274, 132)" stroke="${BP.ink}" stroke-width="1.35" ${A_LJR}>
-    <path d="M -24 -14 Q 0 -24 24 -14 L 26 14 L 12 22 L -16 20 L -26 8 Z" fill="url(#gNavy_${uid})"/>
-    <path d="M -18 -10 Q 0 -17 18 -10 L 16 -2 Q 0 -8 -16 -2 Z" fill="url(#gFrame_${uid})"/>
-  </g>
-  ${axisArrow(244, 132, 174, 132, uid, 3)}
-  <text x="274" y="170" ${A_TM} ${A_FS} font-size="8.5" font-weight="700" fill="${BP.muted}">${isRx93 ? 'Lõi đầu từ 1-1' : 'Lõi đầu đã lắp'}</text>
-
-  <!-- RIGHT PANEL -->
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <path d="M 384 114 C 402 80, 456 84, 470 116 L 456 154 L 424 162 L 392 146 Z" fill="url(#gWhite_${uid})"/>
-    <path d="M 402 108 Q 430 96 452 114" fill="none" stroke="#64748b" stroke-width="1.1"/>
-    <polygon points="440,126 454,124 452,142 436,144" fill="#cbd5e1"/>
-  </g>
-  ${optCallout(418, 72, p3, rm, 'middle', isRx93)}
-  ${axisArrow(472, 128, 526, 128, uid, 2)}
-
-  <!-- Receiving assembled left shell -->
-  <g transform="translate(588, 126)" stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <path d="M -46 -12 C -38 -42, 18 -46, 44 -18 L 48 16 L 20 36 L -22 34 L -46 14 Z" fill="url(#gWhite_${uid})"/>
-    <path d="M -30 -8 C -18 -26, 16 -26, 30 -8 L 24 18 L -20 18 Z" fill="url(#gNavy_${uid})"/>
-    <rect x="-14" y="6" width="24" height="8" rx="1" fill="url(#gEmerald_${uid})"/>
-    <circle cx="0" cy="28" r="7" fill="#475569" stroke-dasharray="2 1.5"/>
-  </g>
-
-  <!-- Neck ball-joint peg inserting UP from bottom (①) -->
-  <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <path d="M 508 190 L 524 190 L 526 206 L 510 206 Z" fill="url(#gFrame_${uid})"/>
-    <circle cx="517" cy="186" r="8" fill="url(#gFrame_${uid})"/>
-    <circle cx="518" cy="212" r="9.5" fill="url(#gFrame_${uid})"/>
-  </g>
-  ${optCallout(458, 206, p2, rm, 'middle', isRx93)}
-  ${axisArrow(528, 182, 578, 158, uid, 1)}`;
+  return _`${drawPanelDivider(350, divY2)}${panelBadge(16, 40, isRx93 ? 'A. Ốp mũ trái A1⑬ + lõi mắt' : 'A. Ốp mũ trái + lõi cảm biến')}${panelBadge(362, 40, isRx93 ? 'B. Khớp cổ G3③ + Đóng mũ phải A1⑭' : 'B. Khớp cổ & Đóng mũ phải')}
+<g ~S1.35" ${A_LJR}>~HM 160 66 Q 186 58 212 66 L 208 77 Q 186 71 164 77 Z" ~E/></g>${O(252, 70, p0)}${A(184, 80, 148, 104, 1)}
+<g ~S1.5" ${A_LJR}>~HM 68 134 C 76 92, 134 86, 166 106 L 172 138 L 148 164 L 106 168 L 78 156 Z" ~W/>~HM 96 122 C 110 108, 142 110, 152 126 L 142 148 L 104 148 Z" ~f#cbd5e1"/>~C88" cy="138" r="5" ~f#64748b"/>~L74" y1="146" x2="102" y2="154" stroke="#475569" ~w1.1"/></g>${O(64, 184, p1)}
+<g transform="translate(132, 192)" ~S1.3" ${A_LJR}>~P-14,-8 14,-8 12,12 0,18 -12,12" ~W/>~K-12" y="-6" width="24" height="7" ~E/>~P-4,10 4,10 2,17 -2,17" ~R/></g>${A(132, 182, 132, 154, 2)}
+<g transform="translate(274, 132)" ~S1.35" ${A_LJR}>~HM -24 -14 Q 0 -24 24 -14 L 26 14 L 12 22 L -16 20 L -26 8 Z" ~N/>~HM -18 -10 Q 0 -17 18 -10 L 16 -2 Q 0 -8 -16 -2 Z" ~F/></g>${A(244, 132, 174, 132, 3)}<text x="274" y="170" ${A_TM} ${A_FS} font-size="8.5" font-weight="700" ~f${BP.muted}">${isRx93 ? 'Lõi đầu từ 1-1' : 'Lõi đầu đã lắp'}</text>
+<g ~S1.5" ${A_LJR}>~HM 384 114 C 402 80, 456 84, 470 116 L 456 154 L 424 162 L 392 146 Z" ~W/>~HM 402 108 Q 430 96 452 114" ~fnone" stroke="#64748b" ~w1.1"/>~P440,126 454,124 452,142 436,144" ~f#cbd5e1"/></g>${O(418, 72, p3)}${A(472, 128, 526, 128, 2)}
+<g transform="translate(588, 126)" ~S1.45" ${A_LJR}>~HM -46 -12 C -38 -42, 18 -46, 44 -18 L 48 16 L 20 36 L -22 34 L -46 14 Z" ~W/>~HM -30 -8 C -18 -26, 16 -26, 30 -8 L 24 18 L -20 18 Z" ~N/>~K-14" y="6" width="24" height="8" rx="1" ~E/>~C0" cy="28" r="7" ~f#475569" stroke-dasharray="2 1.5"/></g>
+<g ~S1.45" ${A_LJR}>~HM 508 190 L 524 190 L 526 206 L 510 206 Z" ~F/>~C517" cy="186" r="8" ~F/>~C518" cy="212" r="9.5" ~F/></g>${O(458, 206, p2)}${A(528, 182, 578, 158, 1)}`;
 }
 
 function drawHeadVfin(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'G1', '26', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'A2', '5', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'A1', '9', isRx93);
-  return `
-  ${drawPanelDivider(366, divY2)}
-  ${panelBadge(16, 40, isRx93 ? 'A. Gắn sừng V-Fin G1㉖ + khóa trán A2⑤' : 'A. Gắn ăng-ten V-Fin & khóa trán')}
-  ${panelBadge(378, 40, isRx93 ? 'B. Đậy nắp đỉnh đầu A1⑨' : 'B. Đậy nắp mào đỉnh đầu')}
-
-  <!-- LEFT PANEL: Forehead crest + V-fin -> Helmet -->
-  <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-    <polygon points="48,128 60,114 72,128 66,154 54,154" fill="url(#gNavy_${uid})"/>
-    <polygon points="56,126 64,126 62,144 58,144" fill="url(#gRed_${uid})"/>
-  </g>
-  ${optCallout(60, 178, p1, rm, 'middle', isRx93)}
-  ${axisArrow(76, 136, 118, 136, uid, 2)}
-
-  <!-- Golden V-fin antenna -->
-  <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="146,144 92,70 102,68 148,128 194,68 204,70 150,144 148,154" fill="url(#gGold_${uid})"/>
-    <polygon points="146,138 124,84 131,84 148,126 165,84 172,84 150,138" fill="url(#gGold_${uid})"/>
-    <polygon points="142,132 148,124 154,132 148,148" fill="#fef08a"/>
-  </g>
-  ${optCallout(148, 186, p0, rm, 'middle', isRx93)}
-  ${axisArrow(184, 136, 236, 136, uid, 1)}
-
-  <!-- Finished Helmet receiving V-fin -->
-  <g transform="translate(292, 136)" stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <path d="M -46 -6 C -42 -42, 16 -46, 42 -16 L 44 20 L 18 40 L -24 38 L -46 16 Z" fill="url(#gWhite_${uid})"/>
-    <path d="M -38 2 L -10 10 L -14 26 L -36 18 Z" fill="#e2e8f0"/>
-    <polygon points="-38,6 -16,11 -18,17 -38,12" fill="url(#gEmerald_${uid})"/>
-    <polygon points="-34,26 -24,28 -27,36 -33,34" fill="url(#gRed_${uid})"/>
-    <line x1="6" y1="-22" x2="28" y2="16" stroke="#64748b" stroke-width="1"/>
-  </g>
-
-  <!-- RIGHT PANEL: Mohawk crest sliding straight DOWN (③) -->
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <path d="M 484 74 Q 528 54 574 68 L 584 82 L 552 84 Q 528 76 492 86 Z" fill="url(#gWhite_${uid})"/>
-    <rect x="492" y="75" width="12" height="6" fill="url(#gEmerald_${uid})"/>
-  </g>
-  ${optCallout(616, 78, p2, rm, 'middle', isRx93)}
-  ${axisArrow(530, 88, 530, 128, uid, 3)}
-
-  <!-- Completed Mecha Head Portrait -->
-  <g transform="translate(530, 168)" stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <path d="M -46 -8 C -40 -42, 18 -46, 44 -16 L 46 18 L 18 38 L -24 36 L -46 14 Z" fill="url(#gWhite_${uid})"/>
-    <polygon points="-36,4 -12,10 -14,16 -36,10" fill="url(#gEmerald_${uid})"/>
-    <polygon points="-34,24 -22,26 -25,34 -32,32" fill="url(#gRed_${uid})"/>
-    <polygon points="-30,0 -74,-52 -64,-54 -28,-12 8,-52 16,-48 -24,2" fill="url(#gGold_${uid})"/>
-    <polygon points="-30,-2 -50,-40 -44,-40 -28,-14 -12,-38 -6,-36 -26,0" fill="url(#gGold_${uid})"/>
-    <polygon points="-34,-6 -28,-16 -22,-6 -26,8 -31,8" fill="url(#gNavy_${uid})"/>
-  </g>`;
+  return _`${drawPanelDivider(366, divY2)}${panelBadge(16, 40, isRx93 ? 'A. Gắn sừng V-Fin G1㉖ + khóa trán A2⑤' : 'A. Gắn ăng-ten V-Fin & khóa trán')}${panelBadge(378, 40, isRx93 ? 'B. Đậy nắp đỉnh đầu A1⑨' : 'B. Đậy nắp mào đỉnh đầu')}
+<g ~S1.4" ${A_LJR}>~P48,128 60,114 72,128 66,154 54,154" ~N/>~P56,126 64,126 62,144 58,144" ~R/></g>${O(60, 178, p1)}${A(76, 136, 118, 136, 2)}
+<g ~S1.45" ${A_LJR}>~P146,144 92,70 102,68 148,128 194,68 204,70 150,144 148,154" ~G/>~P146,138 124,84 131,84 148,126 165,84 172,84 150,138" ~G/>~P142,132 148,124 154,132 148,148" ~f#fef08a"/></g>${O(148, 186, p0)}${A(184, 136, 236, 136, 1)}
+<g transform="translate(292, 136)" ~S1.45" ${A_LJR}>~HM -46 -6 C -42 -42, 16 -46, 42 -16 L 44 20 L 18 40 L -24 38 L -46 16 Z" ~W/>~HM -38 2 L -10 10 L -14 26 L -36 18 Z" ~f#e2e8f0"/>~P-38,6 -16,11 -18,17 -38,12" ~E/>~P-34,26 -24,28 -27,36 -33,34" ~R/>~L6" y1="-22" x2="28" y2="16" stroke="#64748b" ~w1"/></g>
+<g ~S1.5" ${A_LJR}>~HM 484 74 Q 528 54 574 68 L 584 82 L 552 84 Q 528 76 492 86 Z" ~W/>~K492" y="75" width="12" height="6" ~E/></g>${O(616, 78, p2)}${A(530, 88, 530, 128, 3)}
+<g transform="translate(530, 168)" ~S1.5" ${A_LJR}>~HM -46 -8 C -40 -42, 18 -46, 44 -16 L 46 18 L 18 38 L -24 36 L -46 14 Z" ~W/>~P-36,4 -12,10 -14,16 -36,10" ~E/>~P-34,24 -22,26 -25,34 -32,32" ~R/>~P-30,0 -74,-52 -64,-54 -28,-12 8,-52 16,-48 -24,2" ~G/>~P-30,-2 -50,-40 -44,-40 -28,-14 -12,-38 -6,-36 -26,0" ~G/>~P-34,-6 -28,-16 -22,-6 -26,8 -31,8" ~N/></g>`;
 }
 
 function drawTorsoSpine(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'A3', '24', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'G3', '7', isRx93);
   const p2 = pickSlotPart(parts, 4, 2, 'A3', '16', isRx93);
   const p3 = pickSlotPart(parts, 6, 3, 'A3', '15', isRx93);
-  return `
-  ${drawPanelDivider(340, divY2)}
-  ${panelBadge(16, 40, 'A. Trục cầu bụng & Đế khớp')}
-  ${panelBadge(352, 40, 'B. Khung cột sống & Vòng vai')}
-
-  <!-- LEFT: Waist ball post + yoke + base plate -->
-  ${isoCyl(174, 126, 20, 8, 34, `url(#gFrame_${uid})`, '#cbd5e1')}
-  <circle cx="174" cy="116" r="13" fill="url(#gFrame_${uid})" stroke="${BP.ink}" stroke-width="1.5"/>
-  ${isoBox(74, 124, 30, 14, 8, 6, '#94a3b8', '#475569', `url(#gFrame_${uid})`)}
-  ${axisArrow(116, 131, 152, 131, uid, 1)}
-  ${optCallout(88, 162, p0, rm, 'middle', isRx93)}
-  ${optCallout(174, 84, p1, rm, 'middle', isRx93)}
-  ${isoBox(146, 184, 56, 18, 12, 8, '#f8fafc', '#cbd5e1', `url(#gWhite_${uid})`)}
-  ${axisArrow(174, 164, 174, 182, uid, 2)}
-
-  <!-- RIGHT: Ribbed central spine + back cage -->
-  ${isoBox(414, 96, 56, 86, 16, 10, '#94a3b8', '#475569', `url(#gFrame_${uid})`)}
-  <line x1="422" y1="116" x2="462" y2="116" stroke="#334155" stroke-width="1.2"/>
-  <line x1="422" y1="132" x2="462" y2="132" stroke="#334155" stroke-width="1.2"/>
-  <line x1="422" y1="148" x2="462" y2="148" stroke="#334155" stroke-width="1.2"/>
-  <line x1="422" y1="164" x2="462" y2="164" stroke="#334155" stroke-width="1.2"/>
-  <path d="M 422 94 C 422 76, 440 76, 440 94" fill="none" stroke="${BP.ink}" stroke-width="4"/>
-  <path d="M 448 94 C 448 76, 466 76, 466 94" fill="none" stroke="${BP.ink}" stroke-width="4"/>
-
-  ${optCallout(442, 206, p2, rm, 'middle', isRx93)}
-  ${isoBox(552, 102, 52, 76, 14, 9, '#cbd5e1', '#64748b', `url(#gFrame_${uid})`)}
-  <rect x="564" y="120" width="28" height="36" rx="2" fill="#334155" stroke="${BP.ink}" stroke-width="1.2"/>
-  ${axisArrow(546, 140, 490, 140, uid, 3)}
-  ${optCallout(580, 206, p3, rm, 'middle', isRx93)}`;
+  return _`${drawPanelDivider(340, divY2)}${panelBadge(16, 40, 'A. Trục cầu bụng & Đế khớp')}${panelBadge(352, 40, 'B. Khung cột sống & Vòng vai')}
+${isoCyl(174, 126, 20, 8, 34, `url(#gFrame_${uid})`, '#cbd5e1')}~C174" cy="116" r="13" ~F ~S1.5"/>${isoBox(74, 124, 30, 14, 8, 6, '#94a3b8', '#475569', `url(#gFrame_${uid})`)}${A(116, 131, 152, 131, 1)}${O(88, 162, p0)}${O(174, 84, p1)}${isoBox(146, 184, 56, 18, 12, 8, '#f8fafc', '#cbd5e1', `url(#gWhite_${uid})`)}${A(174, 164, 174, 182, 2)}
+${isoBox(414, 96, 56, 86, 16, 10, '#94a3b8', '#475569', `url(#gFrame_${uid})`)}~L422" y1="116" x2="462" y2="116" stroke="#334155" ~w1.2"/>~L422" y1="132" x2="462" y2="132" stroke="#334155" ~w1.2"/>~L422" y1="148" x2="462" y2="148" stroke="#334155" ~w1.2"/>~L422" y1="164" x2="462" y2="164" stroke="#334155" ~w1.2"/>~HM 422 94 C 422 76, 440 76, 440 94" ~fnone" ~S4"/>~HM 448 94 C 448 76, 466 76, 466 94" ~fnone" ~S4"/>
+${O(442, 206, p2)}${isoBox(552, 102, 52, 76, 14, 9, '#cbd5e1', '#64748b', `url(#gFrame_${uid})`)}~K564" y="120" width="28" height="36" rx="2" ~f#334155" ~S1.2"/>${A(546, 140, 490, 140, 3)}${O(580, 206, p3)}`;
 }
 
 function drawTorsoCore(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'A2', '10', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'G5', '4', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'G4', '10', isRx93);
   const p3 = pickSlotPart(parts, 3, 3, 'G3', '4', isRx93);
-  return `
-  ${drawPanelDivider(356, divY2)}
-  ${panelBadge(16, 40, isRx93 ? 'A. Buồng lái Psycho-Frame' : 'A. Buồng lái & Khung ngực trung tâm')}
-  ${panelBadge(368, 40, 'B. Khớp kéo bả vai L/R')}
-
-  <!-- LEFT: Cockpit core + sensor sphere + hinged hatch -->
-  ${isoBox(152, 92, 92, 98, 22, 14, '#64748b', '#334155', `url(#gFrame_${uid})`)}
-  <circle cx="198" cy="140" r="22" fill="url(#gEmerald_${uid})" stroke="${BP.ink}" stroke-width="1.6"/>
-  <ellipse cx="198" cy="140" rx="22" ry="8" fill="none" stroke="#ecfdf5" stroke-width="1.1"/>
-  <ellipse cx="198" cy="140" rx="8" ry="22" fill="none" stroke="#ecfdf5" stroke-width="1.1"/>
-  ${optCallout(292, 112, p1, rm, 'middle', isRx93)}
-  <line x1="256" y1="116" x2="218" y2="132" stroke="${BP.ink}" stroke-width="1.1"/>
-
-  <!-- Hinged cockpit door snapping from left -->
-  <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="56,112 96,104 102,162 66,174 52,150" fill="url(#gNavy_${uid})"/>
-    <polygon points="68,120 88,116 90,148 72,154" fill="#475569"/>
-  </g>
-  ${axisArrow(106, 140, 148, 140, uid, 1)}
-  ${optCallout(76, 198, p0, rm, 'middle', isRx93)}
-
-  <!-- RIGHT: Pull-out shoulder swing drums (L/R) -->
-  ${isoBox(402, 110, 44, 46, 12, 8, '#cbd5e1', '#475569', `url(#gFrame_${uid})`)}
-  ${isoCyl(476, 118, 14, 6, 30, `url(#gFrame_${uid})`, '#94a3b8')}
-  ${axisArrow(496, 134, 540, 134, uid, 2)}
-  ${isoBox(546, 94, 82, 86, 18, 12, '#334155', '#1e293b', `url(#gNavy_${uid})`)}
-  <circle cx="566" cy="134" r="14" fill="#0f172a" stroke="#94a3b8" stroke-width="1.6"/>
-  <circle cx="566" cy="134" r="6" fill="#38bdf8"/>
-  <path d="M 464 88 Q 504 72 536 90" fill="none" stroke="${BP.accent}" stroke-width="1.5" stroke-dasharray="3 2" marker-end="url(#arrRed_${uid})"/>
-  <text x="502" y="72" ${A_TM} ${A_FS} font-size="8.5" ${A_B8} fill="${BP.accent}">KHỚP KÉO MỞ VAI</text>
-  ${optCallout(424, 188, p2, rm, 'middle', isRx93)}
-  ${optCallout(516, 188, p3, rm, 'middle', isRx93)}`;
+  return _`${drawPanelDivider(356, divY2)}${panelBadge(16, 40, isRx93 ? 'A. Buồng lái Psycho-Frame' : 'A. Buồng lái & Khung ngực trung tâm')}${panelBadge(368, 40, 'B. Khớp kéo bả vai L/R')}
+${isoBox(152, 92, 92, 98, 22, 14, '#64748b', '#334155', `url(#gFrame_${uid})`)}~C198" cy="140" r="22" ~E ~S1.6"/><ellipse cx="198" cy="140" rx="22" ry="8" ~fnone" stroke="#ecfdf5" ~w1.1"/><ellipse cx="198" cy="140" rx="8" ry="22" ~fnone" stroke="#ecfdf5" ~w1.1"/>${O(292, 112, p1)}~L256" y1="116" x2="218" y2="132" ~S1.1"/>
+<g ~S1.45" ${A_LJR}>~P56,112 96,104 102,162 66,174 52,150" ~N/>~P68,120 88,116 90,148 72,154" ~f#475569"/></g>${A(106, 140, 148, 140, 1)}${O(76, 198, p0)}
+${isoBox(402, 110, 44, 46, 12, 8, '#cbd5e1', '#475569', `url(#gFrame_${uid})`)}${isoCyl(476, 118, 14, 6, 30, `url(#gFrame_${uid})`, '#94a3b8')}${A(496, 134, 540, 134, 2)}${isoBox(546, 94, 82, 86, 18, 12, '#334155', '#1e293b', `url(#gNavy_${uid})`)}~C566" cy="134" r="14" ~f#0f172a" stroke="#94a3b8" ~w1.6"/>~C566" cy="134" r="6" ~f#38bdf8"/>~HM 464 88 Q 504 72 536 90" ~fnone" stroke="${BP.accent}" ~w1.5" stroke-dasharray="3 2" marker-end="url(#arrRed_${uid})"/><text x="502" y="72" ${A_TM} ${A_FS} font-size="8.5" ${A_B8} ~f${BP.accent}">KHỚP KÉO MỞ VAI</text>${O(424, 188, p2)}${O(516, 188, p3)}`;
 }
 
 function drawTorsoArmor(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const p0 = pickSlotPart(parts, 0, 0, 'A2', '15', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'A2', '16', isRx93);
-  return `
-  ${panelBadge(16, 40, isRx93 ? 'Ốp Giáp Ngực Ngoài Midnight Navy L / R' : 'Ốp Giáp Ngực Ngoài Đối Xứng L / R')}
-
-  <!-- Center Torso Inner Frame -->
-  <g transform="translate(340, 134)" stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="-64,-44 64,-44 74,4 54,48 -54,48 -74,4" fill="url(#gFrame_${uid})"/>
-    <polygon points="-32,-58 32,-58 42,-42 -42,-42" fill="url(#gWhite_${uid})"/>
-    <rect x="-14" y="-36" width="28" height="14" rx="2" fill="url(#gNavy_${uid})"/>
-    <rect x="-8" y="-33" width="16" height="7" fill="url(#gEmerald_${uid})"/>
-    <polygon points="-20,-14 20,-14 24,38 0,48 -24,38" fill="url(#gNavy_${uid})"/>
-    <polygon points="-14,40 14,40 10,56 -10,56" fill="url(#gRed_${uid})"/>
-  </g>
-
-  <!-- LEFT Sloped Chest Cowl -->
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="94,94 176,84 196,124 176,174 106,164 86,126" fill="url(#gNavy_${uid})"/>
-    <polygon points="118,128 164,124 160,150 116,152" fill="#0f172a"/>
-    <line x1="102" y1="106" x2="178" y2="98" stroke="#94a3b8" stroke-width="1"/>
-  </g>
-  ${axisArrow(202, 132, 266, 132, uid, 1)}
-  ${optCallout(140, 198, p0, rm, 'middle', isRx93)}
-  <text x="140" y="76" ${A_TM} ${A_FS} font-size="9.5" ${A_B9} fill="#0284c7">TRÁI (L)</text>
-
-  <!-- RIGHT Sloped Chest Cowl -->
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="586,94 504,84 484,124 504,174 574,164 594,126" fill="url(#gNavy_${uid})"/>
-    <polygon points="562,128 516,124 520,150 564,152" fill="#0f172a"/>
-    <line x1="578" y1="106" x2="502" y2="98" stroke="#94a3b8" stroke-width="1"/>
-  </g>
-  ${axisArrow(478, 132, 414, 132, uid, 2)}
-  ${optCallout(540, 198, p1, rm, 'middle', isRx93)}
-  <text x="540" y="76" ${A_TM} ${A_FS} font-size="9.5" ${A_B9} fill="${BP.accent}">PHẢI (R)</text>`;
+  return _`${panelBadge(16, 40, isRx93 ? 'Ốp Giáp Ngực Ngoài Midnight Navy L / R' : 'Ốp Giáp Ngực Ngoài Đối Xứng L / R')}
+<g transform="translate(340, 134)" ~S1.5" ${A_LJR}>~P-64,-44 64,-44 74,4 54,48 -54,48 -74,4" ~F/>~P-32,-58 32,-58 42,-42 -42,-42" ~W/>~K-14" y="-36" width="28" height="14" rx="2" ~N/>~K-8" y="-33" width="16" height="7" ~E/>~P-20,-14 20,-14 24,38 0,48 -24,38" ~N/>~P-14,40 14,40 10,56 -10,56" ~R/></g>
+<g ~S1.5" ${A_LJR}>~P94,94 176,84 196,124 176,174 106,164 86,126" ~N/>~P118,128 164,124 160,150 116,152" ~f#0f172a"/>~L102" y1="106" x2="178" y2="98" stroke="#94a3b8" ~w1"/></g>${A(202, 132, 266, 132, 1)}${O(140, 198, p0)}<text x="140" y="76" ${A_TM} ${A_FS} font-size="9.5" ${A_B9} ~f#0284c7">TRÁI (L)</text>
+<g ~S1.5" ${A_LJR}>~P586,94 504,84 484,124 504,174 574,164 594,126" ~N/>~P562,128 516,124 520,150 564,152" ~f#0f172a"/>~L578" y1="106" x2="502" y2="98" stroke="#94a3b8" ~w1"/></g>${A(478, 132, 414, 132, 2)}${O(540, 198, p1)}<text x="540" y="76" ${A_TM} ${A_FS} font-size="9.5" ${A_B9} ~f${BP.accent}">PHẢI (R)</text>`;
 }
 
 function drawTorsoVents(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'C3', '7', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'A2', '8', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'G1', '10', isRx93);
   const p3 = pickSlotPart(parts, 3, 3, 'G1', '11', isRx93);
-  return `
-  ${drawPanelDivider(316, divY2)}
-  ${panelBadge(16, 40, isRx93 ? 'A. Chi tiết 3 lá tản nhiệt vàng' : 'A. Cụm lá tản nhiệt ngực')}
-  ${panelBadge(328, 40, 'B. Lắp hốc gió L/R vào ngực')}
-
-  <!-- LEFT: Zoomed 3-slat chest vent stack -->
-  <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    ${isoBox(166, 94, 84, 72, 16, 10, '#475569', '#1e293b', `url(#gNavy_${uid})`)}
-    <polygon points="56,102 114,94 118,162 60,168" fill="url(#gGold_${uid})"/>
-    <line x1="62" y1="116" x2="112" y2="111" stroke="#334155" stroke-width="2.4"/>
-    <line x1="64" y1="133" x2="113" y2="128" stroke="#334155" stroke-width="2.4"/>
-    <line x1="66" y1="150" x2="114" y2="145" stroke="#334155" stroke-width="2.4"/>
-  </g>
-  ${axisArrow(122, 132, 162, 132, uid, 1)}
-  ${optCallout(86, 198, p2, rm, 'middle', isRx93)}
-  ${optCallout(212, 198, p0, rm, 'middle', isRx93)}
-
-  <!-- RIGHT: Full Torso Front receiving both Chest Vents -->
-  <g transform="translate(498, 140)" stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="-96,-54 96,-54 108,8 78,56 -78,56 -108,8" fill="url(#gNavy_${uid})"/>
-    <polygon points="-42,-72 42,-72 52,-52 -52,-52" fill="url(#gWhite_${uid})"/>
-    <polygon points="-24,-46 24,-46 28,44 0,58 -28,44" fill="url(#gWhite_${uid})"/>
-    <polygon points="-16,-16 16,-16 18,30 -18,30" fill="url(#gNavy_${uid})"/>
-    <rect x="-12" y="34" width="24" height="14" fill="url(#gRed_${uid})"/>
-    <polygon points="-86,-22 -36,-22 -34,26 -80,22" fill="url(#gGold_${uid})"/>
-    <line x1="-82" y1="-10" x2="-38" y2="-10" stroke="#334155" stroke-width="2"/>
-    <line x1="-80" y1="2" x2="-37" y2="2" stroke="#334155" stroke-width="2"/>
-    <line x1="-78" y1="14" x2="-36" y2="14" stroke="#334155" stroke-width="2"/>
-
-    <polygon points="86,-22 36,-22 34,26 80,22" fill="url(#gGold_${uid})"/>
-    <line x1="82" y1="-10" x2="38" y2="-10" stroke="#334155" stroke-width="2"/>
-    <line x1="80" y1="2" x2="37" y2="2" stroke="#334155" stroke-width="2"/>
-    <line x1="78" y1="14" x2="36" y2="14" stroke="#334155" stroke-width="2"/>
-  </g>
-  ${axisArrow(382, 134, 412, 134, uid, 2)}
-  ${axisArrow(614, 134, 584, 134, uid, 3)}
-  ${optCallout(374, 198, p1, rm, 'middle', isRx93)}
-  ${optCallout(616, 198, p3, rm, 'middle', isRx93)}`;
+  return _`${drawPanelDivider(316, divY2)}${panelBadge(16, 40, isRx93 ? 'A. Chi tiết 3 lá tản nhiệt vàng' : 'A. Cụm lá tản nhiệt ngực')}${panelBadge(328, 40, 'B. Lắp hốc gió L/R vào ngực')}
+<g ~S1.45" ${A_LJR}>${isoBox(166, 94, 84, 72, 16, 10, '#475569', '#1e293b', `url(#gNavy_${uid})`)}~P56,102 114,94 118,162 60,168" ~G/>~L62" y1="116" x2="112" y2="111" stroke="#334155" ~w2.4"/>~L64" y1="133" x2="113" y2="128" stroke="#334155" ~w2.4"/>~L66" y1="150" x2="114" y2="145" stroke="#334155" ~w2.4"/></g>${A(122, 132, 162, 132, 1)}${O(86, 198, p2)}${O(212, 198, p0)}
+<g transform="translate(498, 140)" ~S1.5" ${A_LJR}>~P-96,-54 96,-54 108,8 78,56 -78,56 -108,8" ~N/>~P-42,-72 42,-72 52,-52 -52,-52" ~W/>~P-24,-46 24,-46 28,44 0,58 -28,44" ~W/>~P-16,-16 16,-16 18,30 -18,30" ~N/>~K-12" y="34" width="24" height="14" ~R/>~P-86,-22 -36,-22 -34,26 -80,22" ~G/>~L-82" y1="-10" x2="-38" y2="-10" stroke="#334155" ~w2"/>~L-80" y1="2" x2="-37" y2="2" stroke="#334155" ~w2"/>~L-78" y1="14" x2="-36" y2="14" stroke="#334155" ~w2"/>
+~P86,-22 36,-22 34,26 80,22" ~G/>~L82" y1="-10" x2="38" y2="-10" stroke="#334155" ~w2"/>~L80" y1="2" x2="37" y2="2" stroke="#334155" ~w2"/>~L78" y1="14" x2="36" y2="14" stroke="#334155" ~w2"/></g>${A(382, 134, 412, 134, 2)}${A(614, 134, 584, 134, 3)}${O(374, 198, p1)}${O(616, 198, p3)}`;
 }
 
 function drawArmFrame(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'G4', '9', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'A8', '9', isRx93);
   const p2 = pickSlotPart(parts, 4, 2, 'G3', '14', isRx93);
   const p3 = pickSlotPart(parts, 5, 3, 'G5', '1', isRx93);
-  return `
-  ${drawPanelDivider(344, divY2)}
-  ${panelBadge(16, 40, 'A. Bắp tay & Khớp khuỷu đôi (×2)')}
-  ${panelBadge(356, 40, 'B. Xương cẳng tay & Cổ tay')}
-
-  <!-- LEFT: Bicep cylinder + double-joint elbow drum linkage -->
-  ${isoCyl(154, 72, 24, 9, 44, `url(#gWhite_${uid})`, '#e2e8f0')}
-  <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <circle cx="154" cy="140" r="18" fill="url(#gFrame_${uid})"/>
-    <circle cx="154" cy="140" r="7" fill="#cbd5e1"/>
-    <rect x="142" y="140" width="24" height="36" fill="url(#gFrame_${uid})"/>
-    <circle cx="154" cy="180" r="18" fill="url(#gFrame_${uid})"/>
-    <circle cx="154" cy="180" r="7" fill="#cbd5e1"/>
-    <path d="M 226 122 L 260 122 L 260 162 L 226 162 Z" fill="url(#gFrame_${uid})"/>
-    <circle cx="243" cy="142" r="9" fill="#94a3b8"/>
-  </g>
-  ${axisArrow(222, 142, 178, 142, uid, 1)}
-  ${optCallout(78, 94, p0, rm, 'middle', isRx93)}
-  ${optCallout(78, 142, p1, rm, 'middle', isRx93)}
-  ${optCallout(250, 186, p2, rm, 'middle', isRx93)}
-  <path d="M 122 184 A 34 34 0 0 1 122 132" fill="none" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="3 2" marker-end="url(#arrSky_${uid})"/>
-
-  <!-- RIGHT: Forearm skeleton + sensor + wrist socket -->
-  ${isoBox(468, 76, 48, 96, 16, 10, '#94a3b8', '#475569', `url(#gFrame_${uid})`)}
-  <rect x="556" y="108" width="26" height="14" rx="2" fill="url(#gEmerald_${uid})" stroke="${BP.ink}" stroke-width="1.3"/>
-  ${axisArrow(552, 115, 526, 115, uid, 2)}
-  ${optCallout(598, 115, p3, rm, 'middle', isRx93)}
-  ${isoCyl(492, 198, 14, 5, 16, `url(#gFrame_${uid})`, '#cbd5e1')}
-  <circle cx="492" cy="194" r="9" fill="#475569" stroke="${BP.ink}" stroke-width="1.4"/>
-  ${axisArrow(492, 186, 492, 174, uid, 3)}`;
+  return _`${drawPanelDivider(344, divY2)}${panelBadge(16, 40, 'A. Bắp tay & Khớp khuỷu đôi (×2)')}${panelBadge(356, 40, 'B. Xương cẳng tay & Cổ tay')}
+${isoCyl(154, 72, 24, 9, 44, `url(#gWhite_${uid})`, '#e2e8f0')}<g ~S1.45" ${A_LJR}>~C154" cy="140" r="18" ~F/>~C154" cy="140" r="7" ~f#cbd5e1"/>~K142" y="140" width="24" height="36" ~F/>~C154" cy="180" r="18" ~F/>~C154" cy="180" r="7" ~f#cbd5e1"/>~HM 226 122 L 260 122 L 260 162 L 226 162 Z" ~F/>~C243" cy="142" r="9" ~f#94a3b8"/></g>${A(222, 142, 178, 142, 1)}${O(78, 94, p0)}${O(78, 142, p1)}${O(250, 186, p2)}~HM 122 184 A 34 34 0 0 1 122 132" ~fnone" stroke="#0284c7" ~w1.3" stroke-dasharray="3 2" marker-end="url(#arrSky_${uid})"/>
+${isoBox(468, 76, 48, 96, 16, 10, '#94a3b8', '#475569', `url(#gFrame_${uid})`)}~K556" y="108" width="26" height="14" rx="2" ~E ~S1.3"/>${A(552, 115, 526, 115, 2)}${O(598, 115, p3)}${isoCyl(492, 198, 14, 5, 16, `url(#gFrame_${uid})`, '#cbd5e1')}~C492" cy="194" r="9" ~f#475569" ~S1.4"/>${A(492, 186, 492, 174, 3)}`;
 }
 
 function drawArmGauntlet(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'A5', '14', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'A8', '17', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'C5', '20', isRx93);
   const p3 = pickSlotPart(parts, 3, 3, 'A1', '19', isRx93);
-  return `
-  ${drawPanelDivider(356, divY2)}
-  ${panelBadge(16, 40, 'A. Giáp cẳng tay đa lớp (×2)')}
-  ${panelBadge(368, 40, isRx93 ? 'B. Bao kiếm Beam Saber (Tay Trái)' : 'B. Giáp ngoài & Cụm vũ khí cẳng tay')}
-
-  <!-- LEFT: Forearm core sandwiched by outer gauntlet plates -->
-  ${isoBox(152, 82, 52, 106, 14, 9, '#94a3b8', '#475569', `url(#gFrame_${uid})`)}
-  <polygon points="62,88 100,82 104,186 72,190 58,150" fill="url(#gWhite_${uid})" stroke="${BP.ink}" stroke-width="1.45"/>
-  <rect x="72" y="114" width="18" height="36" fill="url(#gGold_${uid})" stroke="${BP.ink}" stroke-width="1"/>
-  ${axisArrow(108, 136, 148, 136, uid, 1)}
-  <polygon points="294,88 256,82 252,186 284,190 298,150" fill="url(#gWhite_${uid})" stroke="${BP.ink}" stroke-width="1.45"/>
-  <line x1="264" y1="108" x2="286" y2="112" stroke="#64748b" stroke-width="1.1"/>
-  ${axisArrow(248, 136, 218, 136, uid, 2)}
-  ${optCallout(82, 208, p0, rm, 'middle', isRx93)}
-  ${optCallout(274, 208, p1, rm, 'middle', isRx93)}
-
-  <!-- RIGHT: Forearm outer weapon rack / bay -->
-  <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="416,96 518,86 528,176 426,184" fill="url(#gWhite_${uid})"/>
-    <rect x="444" y="106" width="54" height="58" rx="3" fill="#334155"/>
-    <rect x="574" y="118" width="66" height="14" rx="4" fill="url(#gFrame_${uid})"/>
-    <rect x="574" y="118" width="14" height="14" rx="2" fill="url(#gGold_${uid})"/>
-    <line x1="600" y1="118" x2="600" y2="132" stroke="#334155" stroke-width="1.1"/>
-    <line x1="614" y1="118" x2="614" y2="132" stroke="#334155" stroke-width="1.1"/>
-    <polygon points="444,64 510,58 514,76 448,82" fill="url(#gNavy_${uid})"/>
-  </g>
-  ${axisArrow(570, 125, 504, 125, uid, 3)}
-  ${axisArrow(478, 84, 478, 102, uid, 4)}
-  ${optCallout(604, 152, p2, rm, 'middle', isRx93)}
-  ${optCallout(562, 70, p3, rm, 'middle', isRx93)}`;
+  return _`${drawPanelDivider(356, divY2)}${panelBadge(16, 40, 'A. Giáp cẳng tay đa lớp (×2)')}${panelBadge(368, 40, isRx93 ? 'B. Bao kiếm Beam Saber (Tay Trái)' : 'B. Giáp ngoài & Cụm vũ khí cẳng tay')}
+${isoBox(152, 82, 52, 106, 14, 9, '#94a3b8', '#475569', `url(#gFrame_${uid})`)}~P62,88 100,82 104,186 72,190 58,150" ~W ~S1.45"/>~K72" y="114" width="18" height="36" ~G ~S1"/>${A(108, 136, 148, 136, 1)}~P294,88 256,82 252,186 284,190 298,150" ~W ~S1.45"/>~L264" y1="108" x2="286" y2="112" stroke="#64748b" ~w1.1"/>${A(248, 136, 218, 136, 2)}${O(82, 208, p0)}${O(274, 208, p1)}
+<g ~S1.45" ${A_LJR}>~P416,96 518,86 528,176 426,184" ~W/>~K444" y="106" width="54" height="58" rx="3" ~f#334155"/>~K574" y="118" width="66" height="14" rx="4" ~F/>~K574" y="118" width="14" height="14" rx="2" ~G/>~L600" y1="118" x2="600" y2="132" stroke="#334155" ~w1.1"/>~L614" y1="118" x2="614" y2="132" stroke="#334155" ~w1.1"/>~P444,64 510,58 514,76 448,82" ~N/></g>${A(570, 125, 504, 125, 3)}${A(478, 84, 478, 102, 4)}${O(604, 152, p2)}${O(562, 70, p3)}`;
 }
 
 function drawArmHands(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'G4', '13', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'B2', '5', isRx93);
@@ -1993,658 +1551,227 @@ function drawArmHands(uid, parts, rm, ctx = {}) {
       { x: 378, y: 152, title: 'Cầm Kiếm (L/R)', tag: 'Tư thế 3' },
       { x: 526, y: 152, title: 'Xòe bàn tay (L/R)', tag: 'Tư thế 4' },
     ];
-  return `
-  ${drawPanelDivider(340, divY2)}
-  ${panelBadge(16, 40, 'A. Ráp bàn tay 5 ngón (Manipulator)')}
-  ${panelBadge(352, 40, 'B. 4 cặp bàn tay L/R đi kèm')}
-
-  <!-- LEFT: Exploded Hand -->
-  <g stroke="${BP.ink}" stroke-width="1.45">
-    <circle cx="84" cy="142" r="12" fill="url(#gFrame_${uid})"/>
-    <rect x="94" y="136" width="18" height="12" rx="2" fill="url(#gFrame_${uid})"/>
-  </g>
-  ${axisArrow(116, 142, 160, 142, uid, 1)}
-  ${optCallout(86, 182, p0, rm, 'middle', isRx93)}
-
-  <g transform="translate(216, 142)" stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="-44,-22 14,-24 22,22 -44,20" fill="url(#gFrame_${uid})"/>
-    <rect x="14" y="-22" width="38" height="9" rx="3" fill="#475569"/>
-    <rect x="16" y="-11" width="44" height="9" rx="3" fill="#475569"/>
-    <rect x="16" y="0" width="40" height="9" rx="3" fill="#475569"/>
-    <rect x="14" y="11" width="32" height="9" rx="3" fill="#475569"/>
-    <polygon points="-24,20 8,24 14,38 -14,34" fill="#475569"/>
-  </g>
-  ${optCallout(224, 206, p2, rm, 'middle', isRx93)}
-
-  <!-- White knuckle armor plate dropping down (②) -->
-  <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="172,72 232,68 240,86 176,90" fill="url(#gWhite_${uid})"/>
-    <line x1="184" y1="78" x2="226" y2="75" stroke="#64748b" stroke-width="1"/>
-  </g>
-  ${axisArrow(206, 92, 206, 118, uid, 2)}
-  ${optCallout(286, 80, p1, rm, 'middle', isRx93)}
-
-  <!-- RIGHT: 4 Hand Pose Icons -->
-  ${handPoses.map((h) => `<g>
-    <rect x="${h.x}" y="${h.y}" width="132" height="64" rx="4" fill="${BP.surface}" stroke="${BP.border}" stroke-width="1.1"/>
-    <rect x="${h.x + 12}" y="${h.y + 14}" width="26" height="22" rx="4" fill="url(#gFrame_${uid})" stroke="${BP.ink}" stroke-width="1.2"/>
-    <rect x="${h.x + 14}" y="${h.y + 12}" width="22" height="8" rx="2" fill="url(#gWhite_${uid})" stroke="${BP.ink}" stroke-width="1"/>
-    <text x="${h.x + 48}" y="${h.y + 24}" ${A_FS} font-size="9.5" ${A_B8} fill="${BP.ink}">${esc(h.title)}</text>
-    <text x="${h.x + 48}" y="${h.y + 42}" ${A_FMS} font-size="9" ${A_B8} fill="#0284c7">${esc(h.tag)}</text>
+  return _`${drawPanelDivider(340, divY2)}${panelBadge(16, 40, 'A. Ráp bàn tay 5 ngón (Manipulator)')}${panelBadge(352, 40, 'B. 4 cặp bàn tay L/R đi kèm')}
+<g ~S1.45">~C84" cy="142" r="12" ~F/>~K94" y="136" width="18" height="12" rx="2" ~F/></g>${A(116, 142, 160, 142, 1)}${O(86, 182, p0)}
+<g transform="translate(216, 142)" ~S1.45" ${A_LJR}>~P-44,-22 14,-24 22,22 -44,20" ~F/>~K14" y="-22" width="38" height="9" rx="3" ~f#475569"/>~K16" y="-11" width="44" height="9" rx="3" ~f#475569"/>~K16" y="0" width="40" height="9" rx="3" ~f#475569"/>~K14" y="11" width="32" height="9" rx="3" ~f#475569"/>~P-24,20 8,24 14,38 -14,34" ~f#475569"/></g>${O(224, 206, p2)}
+<g ~S1.45" ${A_LJR}>~P172,72 232,68 240,86 176,90" ~W/>~L184" y1="78" x2="226" y2="75" stroke="#64748b" ~w1"/></g>${A(206, 92, 206, 118, 2)}${O(286, 80, p1)}
+${handPoses.map((h) => _`<g>
+    ~K${h.x}" y="${h.y}" width="132" height="64" rx="4" ~f${BP.surface}" stroke="${BP.border}" ~w1.1"/>
+    ~K${h.x + 12}" y="${h.y + 14}" width="26" height="22" rx="4" ~F ~S1.2"/>
+    ~K${h.x + 14}" y="${h.y + 12}" width="22" height="8" rx="2" ~W ~S1"/>
+    <text x="${h.x + 48}" y="${h.y + 24}" ${A_FS} font-size="9.5" ${A_B8} ~f${BP.ink}">${esc(h.title)}</text>
+    <text x="${h.x + 48}" y="${h.y + 42}" ${A_FMS} font-size="9" ${A_B8} ~f#0284c7">${esc(h.tag)}</text>
   </g>`).join('')}`;
 }
 
 function drawShoulderPauldron(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'A6', '11', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'G2', '7', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'A5', '7', isRx93);
-  return `
-  ${drawPanelDivider(356, divY2)}
-  ${panelBadge(16, 40, isRx93 ? 'A. Vỏ giáp vai đa lớp & Vernier (×2)' : 'A. Vỏ giáp vai đa lớp (×2)')}
-  ${panelBadge(368, 40, 'B. Cụm vai hoàn chỉnh')}
-
-  <!-- LEFT: Sweeping Pauldron + Side Thrusters + Inner Core -->
-  ${isoBox(152, 114, 72, 64, 16, 10, '#94a3b8', '#475569', `url(#gFrame_${uid})`)}
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="104,76 244,64 266,92 126,102" fill="url(#gWhite_${uid})"/>
-    <polygon points="104,76 126,102 120,118 96,94" fill="#cbd5e1"/>
-  </g>
-  ${axisArrow(186, 98, 186, 112, uid, 1)}
-  ${optCallout(86, 76, p2, rm, 'middle', isRx93)}
-
-  <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-    <polygon points="274,118 308,110 318,136 282,142" fill="url(#gGold_${uid})"/>
-    <polygon points="282,152 316,146 322,170 288,176" fill="url(#gFrame_${uid})"/>
-  </g>
-  ${axisArrow(270, 140, 238, 140, uid, 2)}
-  ${optCallout(300, 198, p1, rm, 'middle', isRx93)}
-
-  <polygon points="62,134 106,126 112,174 68,184" fill="url(#gWhite_${uid})" stroke="${BP.ink}" stroke-width="1.45"/>
-  ${axisArrow(114, 152, 148, 152, uid, 3)}
-  ${optCallout(84, 206, p0, rm, 'middle', isRx93)}
-
-  <!-- RIGHT: Completed Shoulder Pauldron -->
-  <g transform="translate(520, 144)" stroke="${BP.ink}" stroke-width="1.6" ${A_LJR}>
-    <polygon points="-84,-52 72,-64 106,-14 96,44 26,56 -72,40 -96,-6" fill="url(#gWhite_${uid})"/>
-    <polygon points="-76,-42 64,-52 84,-18 -64,-8" fill="#e2e8f0"/>
-    <polygon points="44,-14 88,-20 82,22 40,26" fill="#334155"/>
-    <rect x="52" y="-10" width="26" height="12" rx="1" fill="url(#gGold_${uid})"/>
-    <rect x="50" y="6" width="26" height="12" rx="1" fill="url(#gGold_${uid})"/>
-    <polyline points="-54,6 18,0 24,44" fill="none" stroke="#64748b" stroke-width="1.2"/>
-  </g>`;
+  return _`${drawPanelDivider(356, divY2)}${panelBadge(16, 40, isRx93 ? 'A. Vỏ giáp vai đa lớp & Vernier (×2)' : 'A. Vỏ giáp vai đa lớp (×2)')}${panelBadge(368, 40, 'B. Cụm vai hoàn chỉnh')}
+${isoBox(152, 114, 72, 64, 16, 10, '#94a3b8', '#475569', `url(#gFrame_${uid})`)}<g ~S1.5" ${A_LJR}>~P104,76 244,64 266,92 126,102" ~W/>~P104,76 126,102 120,118 96,94" ~f#cbd5e1"/></g>${A(186, 98, 186, 112, 1)}${O(86, 76, p2)}
+<g ~S1.4" ${A_LJR}>~P274,118 308,110 318,136 282,142" ~G/>~P282,152 316,146 322,170 288,176" ~F/></g>${A(270, 140, 238, 140, 2)}${O(300, 198, p1)}
+~P62,134 106,126 112,174 68,184" ~W ~S1.45"/>${A(114, 152, 148, 152, 3)}${O(84, 206, p0)}
+<g transform="translate(520, 144)" ~S1.6" ${A_LJR}>~P-84,-52 72,-64 106,-14 96,44 26,56 -72,40 -96,-6" ~W/>~P-76,-42 64,-52 84,-18 -64,-8" ~f#e2e8f0"/>~P44,-14 88,-20 82,22 40,26" ~f#334155"/>~K52" y="-10" width="26" height="12" rx="1" ~G/>~K50" y="6" width="26" height="12" rx="1" ~G/><polyline points="-54,6 18,0 24,44" ~fnone" stroke="#64748b" ~w1.2"/></g>`;
 }
 
 function drawUpperCombine(uid, parts, rm, ctx = {}) {
-  return `
-  ${panelBadge(16, 40, 'Hợp Thể Thân Trên: Đầu + Ngực + 2 Vai + 2 Tay')}
-
-  <!-- Center Torso -->
-  <g transform="translate(340, 154)" stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="-58,-34 58,-34 66,8 48,46 -48,46 -66,8" fill="url(#gNavy_${uid})"/>
-    <polygon points="-24,-46 24,-46 30,-32 -30,-32" fill="url(#gWhite_${uid})"/>
-    <polygon points="-16,-24 16,-24 18,34 0,44 -18,34" fill="url(#gWhite_${uid})"/>
-    <rect x="-10" y="24" width="20" height="12" fill="url(#gRed_${uid})"/>
-    <rect x="-48" y="-12" width="24" height="22" fill="url(#gGold_${uid})"/>
-    <rect x="24" y="-12" width="24" height="22" fill="url(#gGold_${uid})"/>
-    <rect x="-80" y="-18" width="22" height="14" rx="2" fill="url(#gFrame_${uid})"/>
-    <rect x="58" y="-18" width="22" height="14" rx="2" fill="url(#gFrame_${uid})"/>
-  </g>
-
-  <!-- HEAD dropping straight down onto neck (①) -->
-  <g transform="translate(340, 74)" stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-    <polygon points="-16,-14 16,-14 20,6 10,16 -10,16 -20,6" fill="url(#gWhite_${uid})"/>
-    <polygon points="-4,-2 -34,-26 -28,-28 0,-8 28,-28 34,-26 4,-2" fill="url(#gGold_${uid})"/>
-    <rect x="-11" y="1" width="22" height="5" fill="url(#gEmerald_${uid})"/>
-  </g>
-  ${axisArrow(340, 92, 340, 110, uid, 1)}
-
-  <!-- LEFT ARM + SHOULDER sliding horizontally from left (②) -->
-  <g transform="translate(154, 152)" stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="-38,-48 28,-54 44,-22 24,2 -32,-6" fill="url(#gWhite_${uid})"/>
-    <rect x="-26" y="-26" width="16" height="12" fill="url(#gGold_${uid})"/>
-    <rect x="-14" y="0" width="28" height="26" rx="2" fill="url(#gWhite_${uid})"/>
-    <rect x="-18" y="28" width="36" height="42" rx="3" fill="url(#gWhite_${uid})"/>
-    <rect x="-12" y="70" width="24" height="14" rx="3" fill="url(#gFrame_${uid})"/>
-  </g>
-  ${axisArrow(200, 144, 258, 144, uid, 2)}
-  <text x="154" y="88" ${A_TM} ${A_FS} font-size="9.5" ${A_B9} fill="#0284c7">TAY TRÁI (L)</text>
-
-  <!-- RIGHT ARM + SHOULDER sliding horizontally from right (③) -->
-  <g transform="translate(526, 152)" stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="38,-48 -28,-54 -44,-22 -24,2 32,-6" fill="url(#gWhite_${uid})"/>
-    <rect x="10" y="-26" width="16" height="12" fill="url(#gGold_${uid})"/>
-    <rect x="-14" y="0" width="28" height="26" rx="2" fill="url(#gWhite_${uid})"/>
-    <rect x="-18" y="28" width="36" height="42" rx="3" fill="url(#gWhite_${uid})"/>
-    <rect x="-12" y="70" width="24" height="14" rx="3" fill="url(#gFrame_${uid})"/>
-  </g>
-  ${axisArrow(480, 144, 422, 144, uid, 3)}
-  <text x="526" y="88" ${A_TM} ${A_FS} font-size="9.5" ${A_B9} fill="${BP.accent}">TAY PHẢI (R)</text>`;
+  const [_, O, A] = _lx(uid, rm, true);
+  return _`${panelBadge(16, 40, 'Hợp Thể Thân Trên: Đầu + Ngực + 2 Vai + 2 Tay')}
+<g transform="translate(340, 154)" ~S1.5" ${A_LJR}>~P-58,-34 58,-34 66,8 48,46 -48,46 -66,8" ~N/>~P-24,-46 24,-46 30,-32 -30,-32" ~W/>~P-16,-24 16,-24 18,34 0,44 -18,34" ~W/>~K-10" y="24" width="20" height="12" ~R/>~K-48" y="-12" width="24" height="22" ~G/>~K24" y="-12" width="24" height="22" ~G/>~K-80" y="-18" width="22" height="14" rx="2" ~F/>~K58" y="-18" width="22" height="14" rx="2" ~F/></g>
+<g transform="translate(340, 74)" ~S1.4" ${A_LJR}>~P-16,-14 16,-14 20,6 10,16 -10,16 -20,6" ~W/>~P-4,-2 -34,-26 -28,-28 0,-8 28,-28 34,-26 4,-2" ~G/>~K-11" y="1" width="22" height="5" ~E/></g>${A(340, 92, 340, 110, 1)}
+<g transform="translate(154, 152)" ~S1.45" ${A_LJR}>~P-38,-48 28,-54 44,-22 24,2 -32,-6" ~W/>~K-26" y="-26" width="16" height="12" ~G/>~K-14" y="0" width="28" height="26" rx="2" ~W/>~K-18" y="28" width="36" height="42" rx="3" ~W/>~K-12" y="70" width="24" height="14" rx="3" ~F/></g>${A(200, 144, 258, 144, 2)}<text x="154" y="88" ${A_TM} ${A_FS} font-size="9.5" ${A_B9} ~f#0284c7">TAY TRÁI (L)</text>
+<g transform="translate(526, 152)" ~S1.45" ${A_LJR}>~P38,-48 -28,-54 -44,-22 -24,2 32,-6" ~W/>~K10" y="-26" width="16" height="12" ~G/>~K-14" y="0" width="28" height="26" rx="2" ~W/>~K-18" y="28" width="36" height="42" rx="3" ~W/>~K-12" y="70" width="24" height="14" rx="3" ~F/></g>${A(480, 144, 422, 144, 3)}<text x="526" y="88" ${A_TM} ${A_FS} font-size="9.5" ${A_B9} ~f${BP.accent}">TAY PHẢI (R)</text>`;
 }
 
 function drawWaistFrame(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'A4', '1', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'G3', '6', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'G4', '12', isRx93);
   const p3 = pickSlotPart(parts, 3, 3, 'A1', '10', isRx93);
-  return `
-  ${drawPanelDivider(344, divY2)}
-  ${panelBadge(16, 40, 'A. Trục xoay đùi trượt L/R')}
-  ${panelBadge(356, 40, isRx93 ? 'B. Khung chậu & Biểu tượng chữ V' : 'B. Khung chậu & Giáp trung tâm')}
-
-  <!-- LEFT: Hip swing axle T-block + twin ball-pegs -->
-  ${isoBox(132, 102, 76, 56, 16, 10, '#64748b', '#1e293b', `url(#gNavy_${uid})`)}
-  ${isoCyl(170, 72, 14, 5, 24, `url(#gFrame_${uid})`, '#cbd5e1')}
-  <g stroke="${BP.ink}" stroke-width="1.45">
-    <rect x="52" y="138" width="44" height="14" rx="4" fill="url(#gFrame_${uid})"/>
-    <circle cx="52" cy="145" r="10" fill="url(#gFrame_${uid})"/>
-    <rect x="244" y="138" width="44" height="14" rx="4" fill="url(#gFrame_${uid})"/>
-    <circle cx="288" cy="145" r="10" fill="url(#gFrame_${uid})"/>
-  </g>
-  ${axisArrow(100, 145, 130, 145, uid, 1)}
-  ${axisArrow(240, 145, 224, 145, uid, 2)}
-  ${optCallout(74, 184, p2, rm, 'middle', isRx93)}
-  ${optCallout(172, 198, p0, rm, 'middle', isRx93)}
-  ${optCallout(252, 78, p1, rm, 'middle', isRx93)}
-
-  <!-- RIGHT: Pelvic front crotch block + center armor -->
-  <g transform="translate(520, 142)" stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="-58,-42 58,-42 66,4 36,54 -36,54 -66,4" fill="url(#gNavy_${uid})"/>
-    <polygon points="-24,-46 24,-46 28,46 0,58 -28,46" fill="url(#gWhite_${uid})"/>
-    <polygon points="-18,-36 18,-36 20,26 0,36 -20,26" fill="url(#gNavy_${uid})"/>
-    <polygon points="-16,-8 0,14 16,-8 10,-12 0,2 -10,-12" fill="url(#gGold_${uid})"/>
-  </g>
-  ${axisArrow(406, 134, 496, 134, uid, 3)}
-  ${optCallout(414, 178, p3, rm, 'middle', isRx93)}`;
+  return _`${drawPanelDivider(344, divY2)}${panelBadge(16, 40, 'A. Trục xoay đùi trượt L/R')}${panelBadge(356, 40, isRx93 ? 'B. Khung chậu & Biểu tượng chữ V' : 'B. Khung chậu & Giáp trung tâm')}
+${isoBox(132, 102, 76, 56, 16, 10, '#64748b', '#1e293b', `url(#gNavy_${uid})`)}${isoCyl(170, 72, 14, 5, 24, `url(#gFrame_${uid})`, '#cbd5e1')}<g ~S1.45">~K52" y="138" width="44" height="14" rx="4" ~F/>~C52" cy="145" r="10" ~F/>~K244" y="138" width="44" height="14" rx="4" ~F/>~C288" cy="145" r="10" ~F/></g>${A(100, 145, 130, 145, 1)}${A(240, 145, 224, 145, 2)}${O(74, 184, p2)}${O(172, 198, p0)}${O(252, 78, p1)}
+<g transform="translate(520, 142)" ~S1.5" ${A_LJR}>~P-58,-42 58,-42 66,4 36,54 -36,54 -66,4" ~N/>~P-24,-46 24,-46 28,46 0,58 -28,46" ~W/>~P-18,-36 18,-36 20,26 0,36 -20,26" ~N/>~P-16,-8 0,14 16,-8 10,-12 0,2 -10,-12" ~G/></g>${A(406, 134, 496, 134, 3)}${O(414, 178, p3)}`;
 }
 
 function drawWaistSkirts(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'A1', '11', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'G1', '6', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'A4', '4', isRx93);
-  return `
-  ${drawPanelDivider(338, divY2)}
-  ${panelBadge(16, 40, isRx93 ? 'A. Váy trước/sau & Hốc đẩy vàng' : 'A. Giáp váy trước/sau & Hốc đẩy')}
-  ${panelBadge(350, 40, isRx93 ? 'B. Treo 6 mảng giáp váy quanh eo' : 'B. Treo cụm giáp váy quanh eo')}
-
-  <!-- LEFT: Trapezoidal Front & Rear Skirt Panels -->
-  <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="48,92 128,84 140,174 56,184" fill="url(#gWhite_${uid})"/>
-    <polygon points="62,144 122,140 124,164 66,168" fill="url(#gNavy_${uid})"/>
-    <polygon points="184,84 276,92 288,184 196,174" fill="url(#gWhite_${uid})"/>
-    <polygon points="204,132 268,136 272,164 206,160" fill="url(#gNavy_${uid})"/>
-    <rect x="74" y="149" width="38" height="10" rx="1" fill="url(#gGold_${uid})"/>
-    <rect x="218" y="142" width="38" height="12" rx="1" fill="url(#gGold_${uid})"/>
-  </g>
-  ${axisArrow(92, 68, 92, 86, uid, 1)}
-  ${axisArrow(232, 68, 232, 86, uid, 2)}
-  ${optCallout(94, 206, p0, rm, 'middle', isRx93)}
-  ${optCallout(236, 206, p1, rm, 'middle', isRx93)}
-
-  <!-- RIGHT: Waist Skirt Hang Diagram -->
-  <g transform="translate(514, 134)" stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="-24,-40 24,-40 28,28 0,40 -28,28" fill="url(#gNavy_${uid})"/>
-    <polygon points="-14,-10 0,8 14,-10 8,-14 0,-2 -8,-14" fill="url(#gGold_${uid})"/>
-    <polygon points="-76,-28 -30,-32 -28,36 -70,42" fill="url(#gWhite_${uid})"/>
-    <polygon points="76,-28 30,-32 28,36 70,42" fill="url(#gWhite_${uid})"/>
-    <polygon points="-134,-20 -96,-26 -92,38 -126,46" fill="url(#gWhite_${uid})"/>
-    <polygon points="134,-20 96,-26 92,38 126,46" fill="url(#gWhite_${uid})"/>
-    <rect x="-122" y="14" width="20" height="12" fill="url(#gGold_${uid})"/>
-    <rect x="102" y="14" width="20" height="12" fill="url(#gGold_${uid})"/>
-  </g>
-  ${axisArrow(418, 134, 438, 134, uid, 3)}
-  ${axisArrow(610, 134, 590, 134, uid, 3)}
-  ${optCallout(514, 204, p2, rm, 'middle', isRx93)}`;
+  return _`${drawPanelDivider(338, divY2)}${panelBadge(16, 40, isRx93 ? 'A. Váy trước/sau & Hốc đẩy vàng' : 'A. Giáp váy trước/sau & Hốc đẩy')}${panelBadge(350, 40, isRx93 ? 'B. Treo 6 mảng giáp váy quanh eo' : 'B. Treo cụm giáp váy quanh eo')}
+<g ~S1.45" ${A_LJR}>~P48,92 128,84 140,174 56,184" ~W/>~P62,144 122,140 124,164 66,168" ~N/>~P184,84 276,92 288,184 196,174" ~W/>~P204,132 268,136 272,164 206,160" ~N/>~K74" y="149" width="38" height="10" rx="1" ~G/>~K218" y="142" width="38" height="12" rx="1" ~G/></g>${A(92, 68, 92, 86, 1)}${A(232, 68, 232, 86, 2)}${O(94, 206, p0)}${O(236, 206, p1)}
+<g transform="translate(514, 134)" ~S1.45" ${A_LJR}>~P-24,-40 24,-40 28,28 0,40 -28,28" ~N/>~P-14,-10 0,8 14,-10 8,-14 0,-2 -8,-14" ~G/>~P-76,-28 -30,-32 -28,36 -70,42" ~W/>~P76,-28 30,-32 28,36 70,42" ~W/>~P-134,-20 -96,-26 -92,38 -126,46" ~W/>~P134,-20 96,-26 92,38 126,46" ~W/>~K-122" y="14" width="20" height="12" ~G/>~K102" y="14" width="20" height="12" ~G/></g>${A(418, 134, 438, 134, 3)}${A(610, 134, 590, 134, 3)}${O(514, 204, p2)}`;
 }
 
 function drawLegKnee(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'B3', '12', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'B3', '13', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'G5', '7', isRx93);
-  return `
-  ${drawPanelDivider(356, divY2)}
-  ${panelBadge(16, 40, 'A. Khớp gối đôi & Xi-lanh trượt (×2)')}
-  ${panelBadge(368, 40, 'B. Cơ cấu gập trượt liên động')}
-
-  <!-- LEFT: Double-joint knee drums + hydraulic piston -->
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="138,60 186,60 192,114 134,114" fill="url(#gFrame_${uid})"/>
-    <circle cx="164" cy="122" r="22" fill="url(#gFrame_${uid})"/>
-    <circle cx="164" cy="122" r="9" fill="#e2e8f0"/>
-    <circle cx="164" cy="172" r="22" fill="url(#gFrame_${uid})"/>
-    <circle cx="164" cy="172" r="9" fill="#e2e8f0"/>
-    <rect x="150" y="122" width="28" height="50" fill="#64748b"/>
-    <rect x="200" y="76" width="10" height="44" rx="2" fill="url(#gGold_${uid})"/>
-    <rect x="197" y="114" width="16" height="48" rx="3" fill="#cbd5e1"/>
-    <polygon points="82,126 116,120 120,148 86,154" fill="url(#gEmerald_${uid})"/>
-  </g>
-  ${axisArrow(122, 136, 144, 136, uid, 1)}
-  ${optCallout(86, 184, p2, rm, 'middle', isRx93)}
-  ${optCallout(266, 98, p0, rm, 'middle', isRx93)}
-  ${optCallout(266, 166, p1, rm, 'middle', isRx93)}
-
-  <!-- RIGHT: Articulated bent knee sliding linkage diagram -->
-  <g transform="translate(510, 144)" stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="-78,-58 -24,-74 8,-14 -44,8" fill="url(#gWhite_${uid})"/>
-    <polygon points="-6,-42 30,-22 24,18 -14,2" fill="url(#gWhite_${uid})"/>
-    <polygon points="-14,6 32,20 14,72 -42,58" fill="url(#gFrame_${uid})"/>
-    <circle cx="-12" cy="-6" r="10" fill="#475569"/>
-    <circle cx="-4" cy="20" r="10" fill="#475569"/>
-  </g>
-  ${axisArrow(548, 120, 586, 108, uid, 2)}
-  <text x="588" y="96" ${A_TM} ${A_FS} font-size="8.5" ${A_B8} fill="#0284c7">TRƯỢT ĐẦU GỐI</text>`;
+  return _`${drawPanelDivider(356, divY2)}${panelBadge(16, 40, 'A. Khớp gối đôi & Xi-lanh trượt (×2)')}${panelBadge(368, 40, 'B. Cơ cấu gập trượt liên động')}
+<g ~S1.5" ${A_LJR}>~P138,60 186,60 192,114 134,114" ~F/>~C164" cy="122" r="22" ~F/>~C164" cy="122" r="9" ~f#e2e8f0"/>~C164" cy="172" r="22" ~F/>~C164" cy="172" r="9" ~f#e2e8f0"/>~K150" y="122" width="28" height="50" ~f#64748b"/>~K200" y="76" width="10" height="44" rx="2" ~G/>~K197" y="114" width="16" height="48" rx="3" ~f#cbd5e1"/>~P82,126 116,120 120,148 86,154" ~E/></g>${A(122, 136, 144, 136, 1)}${O(86, 184, p2)}${O(266, 98, p0)}${O(266, 166, p1)}
+<g transform="translate(510, 144)" ~S1.5" ${A_LJR}>~P-78,-58 -24,-74 8,-14 -44,8" ~W/>~P-6,-42 30,-22 24,18 -14,2" ~W/>~P-14,6 32,20 14,72 -42,58" ~F/>~C-12" cy="-6" r="10" ~f#475569"/>~C-4" cy="20" r="10" ~f#475569"/></g>${A(548, 120, 586, 108, 2)}<text x="588" y="96" ${A_TM} ${A_FS} font-size="8.5" ${A_B8} ~f#0284c7">TRƯỢT ĐẦU GỐI</text>`;
 }
 
 function drawLegThigh(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const p0 = pickSlotPart(parts, 0, 0, 'B2', '14', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'B2', '11', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'B4', '5', isRx93);
-  return `
-  ${panelBadge(16, 40, isRx93 ? 'Ốp Giáp Đùi V-Keel & Khung Trượt (×2)' : 'Ốp Giáp Đùi & Khung Trượt Cơ Học (×2)')}
-
-  <!-- Center Femur Frame -->
-  ${isoBox(298, 74, 72, 128, 18, 10, '#94a3b8', '#475569', `url(#gFrame_${uid})`)}
-  <circle cx="334" cy="184" r="16" fill="#475569" stroke="${BP.ink}" stroke-width="1.4"/>
-
-  <!-- Front thigh plate sliding from left (①) -->
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="118,78 202,68 214,188 142,202 108,140" fill="url(#gWhite_${uid})"/>
-    <polyline points="154,74 176,136 158,198" fill="none" stroke="#475569" stroke-width="1.3"/>
-    <polygon points="134,158 178,154 182,188 140,192" fill="url(#gNavy_${uid})"/>
-  </g>
-  ${axisArrow(218, 136, 294, 136, uid, 1)}
-  ${optCallout(154, 214, p0, rm, 'middle', isRx93)}
-
-  <!-- Rear beveled thigh armor plate sliding from right (②) -->
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="480,72 562,82 552,196 472,186" fill="url(#gWhite_${uid})"/>
-    <polygon points="494,110 544,114 540,148 492,144" fill="#cbd5e1"/>
-  </g>
-  ${axisArrow(468, 136, 392, 136, uid, 2)}
-  ${optCallout(516, 214, p1, rm, 'middle', isRx93)}
-  ${optCallout(334, 56, p2, rm, 'middle', isRx93)}`;
+  return _`${panelBadge(16, 40, isRx93 ? 'Ốp Giáp Đùi V-Keel & Khung Trượt (×2)' : 'Ốp Giáp Đùi & Khung Trượt Cơ Học (×2)')}
+${isoBox(298, 74, 72, 128, 18, 10, '#94a3b8', '#475569', `url(#gFrame_${uid})`)}~C334" cy="184" r="16" ~f#475569" ~S1.4"/>
+<g ~S1.5" ${A_LJR}>~P118,78 202,68 214,188 142,202 108,140" ~W/><polyline points="154,74 176,136 158,198" ~fnone" stroke="#475569" ~w1.3"/>~P134,158 178,154 182,188 140,192" ~N/></g>${A(218, 136, 294, 136, 1)}${O(154, 214, p0)}
+<g ~S1.5" ${A_LJR}>~P480,72 562,82 552,196 472,186" ~W/>~P494,110 544,114 540,148 492,144" ~f#cbd5e1"/></g>${A(468, 136, 392, 136, 2)}${O(516, 214, p1)}${O(334, 56, p2)}`;
 }
 
 function drawLegCalf(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'B1', '11', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'B1', '10', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'G2', '15', isRx93);
-  return `
-  ${drawPanelDivider(356, divY2)}
-  ${panelBadge(16, 40, isRx93 ? 'A. Ống quyển loe Bell-Bottom (×2)' : 'A. Giáp ống quyển bắp chân (×2)')}
-  ${panelBadge(368, 40, isRx93 ? 'B. Nắp đẩy Vernier bắp chân' : 'B. Nắp đẩy & Ốp sau bắp chân')}
-
-  <!-- LEFT: Shin skeleton + outer calf cowls -->
-  <polygon points="146,66 196,66 206,196 138,196" fill="url(#gFrame_${uid})" stroke="${BP.ink}" stroke-width="1.45"/>
-  <path d="M 52 78 C 58 118, 46 164, 34 198 L 96 192 C 102 154, 102 110, 96 72 Z" fill="url(#gWhite_${uid})" stroke="${BP.ink}" stroke-width="1.5"/>
-  <path d="M 60 144 L 90 142 L 88 184 L 46 188 Z" fill="#cbd5e1" stroke="${BP.ink}" stroke-width="1.1"/>
-  ${axisArrow(102, 136, 142, 136, uid, 1)}
-  <path d="M 294 78 C 288 118, 300 164, 312 198 L 250 192 C 244 154, 244 110, 250 72 Z" fill="url(#gWhite_${uid})" stroke="${BP.ink}" stroke-width="1.5"/>
-  ${axisArrow(244, 136, 206, 136, uid, 2)}
-  ${optCallout(70, 214, p0, rm, 'middle', isRx93)}
-  ${optCallout(278, 214, p1, rm, 'middle', isRx93)}
-
-  <!-- RIGHT: Rear calf hinged vernier booster flap -->
-  <g transform="translate(506, 140)" stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <path d="M -86 -72 L -16 -64 L -6 66 L -96 74 C -84 22, -78 -26, -86 -72 Z" fill="url(#gWhite_${uid})"/>
-    <path d="M -8 -44 L 68 -14 L 54 54 L -4 34 Z" fill="url(#gWhite_${uid})"/>
-    <polygon points="8,-10 38,-22 44,4 12,10" fill="url(#gFrame_${uid})"/>
-    <polygon points="10,16 40,8 46,34 14,36" fill="url(#gGold_${uid})"/>
-  </g>
-  ${axisArrow(594, 134, 562, 134, uid, 3)}
-  ${optCallout(612, 162, p2, rm, 'middle', isRx93)}`;
+  return _`${drawPanelDivider(356, divY2)}${panelBadge(16, 40, isRx93 ? 'A. Ống quyển loe Bell-Bottom (×2)' : 'A. Giáp ống quyển bắp chân (×2)')}${panelBadge(368, 40, isRx93 ? 'B. Nắp đẩy Vernier bắp chân' : 'B. Nắp đẩy & Ốp sau bắp chân')}
+~P146,66 196,66 206,196 138,196" ~F ~S1.45"/>~HM 52 78 C 58 118, 46 164, 34 198 L 96 192 C 102 154, 102 110, 96 72 Z" ~W ~S1.5"/>~HM 60 144 L 90 142 L 88 184 L 46 188 Z" ~f#cbd5e1" ~S1.1"/>${A(102, 136, 142, 136, 1)}~HM 294 78 C 288 118, 300 164, 312 198 L 250 192 C 244 154, 244 110, 250 72 Z" ~W ~S1.5"/>${A(244, 136, 206, 136, 2)}${O(70, 214, p0)}${O(278, 214, p1)}
+<g transform="translate(506, 140)" ~S1.5" ${A_LJR}>~HM -86 -72 L -16 -64 L -6 66 L -96 74 C -84 22, -78 -26, -86 -72 Z" ~W/>~HM -8 -44 L 68 -14 L 54 54 L -4 34 Z" ~W/>~P8,-10 38,-22 44,4 12,10" ~F/>~P10,16 40,8 46,34 14,36" ~G/></g>${A(594, 134, 562, 134, 3)}${O(612, 162, p2)}`;
 }
 
 function drawLegFoot(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'B1', '7', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'B4', '3', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'B2', '20', isRx93);
   const p3 = pickSlotPart(parts, 3, 3, 'G1', '24', isRx93);
-  return `
-  ${drawPanelDivider(366, divY2)}
-  ${panelBadge(16, 40, isRx93 ? 'A. Bàn chân 3 mảnh & Đế Vernier (×2)' : 'A. Bàn chân & Đế khớp (×2)')}
-  ${panelBadge(378, 40, 'B. Bọc cổ chân & Khớp cầu')}
-
-  <!-- LEFT: Mecha Boot assembly -->
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="48,186 248,186 266,162 216,158 104,160 66,164" fill="url(#gNavy_${uid})"/>
-    <polygon points="118,186 154,186 150,196 122,196" fill="url(#gGold_${uid})"/>
-    <polygon points="194,186 226,186 222,196 198,196" fill="url(#gGold_${uid})"/>
-    <polygon points="56,116 146,104 162,134 62,144" fill="url(#gNavy_${uid})"/>
-    <polygon points="74,116 134,108 142,126 78,132" fill="url(#gWhite_${uid})"/>
-    <polygon points="196,102 266,106 274,136 198,138" fill="url(#gWhite_${uid})"/>
-  </g>
-  ${axisArrow(110, 142, 110, 160, uid, 1)}
-  ${axisArrow(232, 138, 232, 158, uid, 2)}
-  ${optCallout(92, 82, p0, rm, 'middle', isRx93)}
-  ${optCallout(242, 82, p1, rm, 'middle', isRx93)}
-  ${optCallout(172, 214, p3, rm, 'middle', isRx93)}
-
-  <!-- RIGHT: Ankle Ball Cuff dropping onto completed boot -->
-  <g transform="translate(524, 158)" stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="-98,30 88,30 102,4 58,-14 -46,-14 -88,4" fill="url(#gNavy_${uid})"/>
-    <polygon points="-64,-10 32,-12 46,8 -56,10" fill="url(#gWhite_${uid})"/>
-    <circle cx="8" cy="-36" r="14" fill="url(#gFrame_${uid})"/>
-    <rect x="0" y="-26" width="16" height="16" fill="url(#gFrame_${uid})"/>
-  </g>
-  <polygon points="446,66 516,62 526,90 438,94" fill="url(#gWhite_${uid})" stroke="${BP.ink}" stroke-width="1.5"/>
-  ${axisArrow(486, 94, 514, 124, uid, 3)}
-  ${optCallout(590, 82, p2, rm, 'middle', isRx93)}`;
+  return _`${drawPanelDivider(366, divY2)}${panelBadge(16, 40, isRx93 ? 'A. Bàn chân 3 mảnh & Đế Vernier (×2)' : 'A. Bàn chân & Đế khớp (×2)')}${panelBadge(378, 40, 'B. Bọc cổ chân & Khớp cầu')}
+<g ~S1.5" ${A_LJR}>~P48,186 248,186 266,162 216,158 104,160 66,164" ~N/>~P118,186 154,186 150,196 122,196" ~G/>~P194,186 226,186 222,196 198,196" ~G/>~P56,116 146,104 162,134 62,144" ~N/>~P74,116 134,108 142,126 78,132" ~W/>~P196,102 266,106 274,136 198,138" ~W/></g>${A(110, 142, 110, 160, 1)}${A(232, 138, 232, 158, 2)}${O(92, 82, p0)}${O(242, 82, p1)}${O(172, 214, p3)}
+<g transform="translate(524, 158)" ~S1.5" ${A_LJR}>~P-98,30 88,30 102,4 58,-14 -46,-14 -88,4" ~N/>~P-64,-10 32,-12 46,8 -56,10" ~W/>~C8" cy="-36" r="14" ~F/>~K0" y="-26" width="16" height="16" ~F/></g>~P446,66 516,62 526,90 438,94" ~W ~S1.5"/>${A(486, 94, 514, 124, 3)}${O(590, 82, p2)}`;
 }
 
 function drawMSCombine(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
-  return `
-  ${panelBadge(16, 40, isRx93 ? '5-14 Hợp Thể Toàn Thân Mobile Suit RX-93 ν Gundam' : 'Hợp Thể Toàn Thân Mecha (Thân Trên + Eo + 2 Chân)')}
-
-  <!-- LEFT: Leg + Foot Assembly inset -->
-  <g transform="translate(154, 136)" stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-    <polygon points="-18,-72 16,-72 20,-18 -20,-18" fill="url(#gWhite_${uid})"/>
-    <polygon points="-24,-12 22,-12 32,42 -32,42" fill="url(#gWhite_${uid})"/>
-    <polygon points="-14,-4 14,-4 16,24 -16,24" fill="#cbd5e1"/>
-    <polygon points="-34,76 28,76 22,58 -22,58" fill="url(#gNavy_${uid})"/>
-  </g>
-  ${axisArrow(154, 192, 154, 178, uid, 1)}
-  <text x="154" y="224" ${A_TM} ${A_FS} font-size="8.5" ${A_B8} fill="${BP.muted}">LẮP 2 BÀN CHÂN (L/R)</text>
-
-  <!-- RIGHT: Full Standing Mecha Exploded Combine -->
-  <g transform="translate(466, 86)" stroke="${BP.ink}" stroke-width="1.35" ${A_LJR}>
-    <polygon points="-10,-36 10,-36 12,-22 -12,-22" fill="url(#gWhite_${uid})"/>
-    <polygon points="-2,-28 -22,-44 -18,-46 0,-32 18,-46 22,-44 2,-28" fill="url(#gGold_${uid})"/>
-    <polygon points="-28,-20 28,-20 24,18 -24,18" fill="url(#gNavy_${uid})"/>
-    <rect x="-22" y="-8" width="12" height="10" fill="url(#gGold_${uid})"/>
-    <rect x="10" y="-8" width="12" height="10" fill="url(#gGold_${uid})"/>
-    <polygon points="-58,-24 -30,-22 -30,-2 -54,0" fill="url(#gWhite_${uid})"/>
-    <rect x="-54" y="0" width="18" height="34" rx="2" fill="url(#gWhite_${uid})"/>
-    <polygon points="58,-24 30,-22 30,-2 54,0" fill="url(#gWhite_${uid})"/>
-    <rect x="36" y="0" width="18" height="34" rx="2" fill="url(#gWhite_${uid})"/>
-  </g>
-  ${axisArrow(466, 110, 466, 134, uid, 3)}
-
-  <g transform="translate(466, 174)" stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-    <polygon points="-36,-34 36,-34 42,-8 -42,-8" fill="url(#gWhite_${uid})"/>
-    <polygon points="-10,-34 10,-34 12,-4 0,4 -12,-4" fill="url(#gNavy_${uid})"/>
-    <polygon points="-40,-6 -8,-6 -14,44 -54,44" fill="url(#gWhite_${uid})"/>
-    <polygon points="-62,44 -16,44 -18,54 -68,54" fill="url(#gNavy_${uid})"/>
-    <polygon points="40,-6 8,-6 14,44 54,44" fill="url(#gWhite_${uid})"/>
-    <polygon points="62,44 16,44 18,54 68,54" fill="url(#gNavy_${uid})"/>
-  </g>
-  ${axisArrow(216, 152, 418, 152, uid, 2)}
-  <g>
-    <rect x="556" y="114" width="108" height="38" rx="4" fill="${BP.surface}" stroke="${BP.emerald}" stroke-width="1.3"/>
-    <text x="610" y="130" ${A_TM} ${A_FS} font-size="9" ${A_B9} fill="${BP.emerald}">✓ HOÀN THÀNH</text>
-    <text x="610" y="144" ${A_TM} ${A_FS} font-size="8.4" ${A_B8} fill="${BP.ink}">${isRx93 ? 'KHUNG CƠ BẢN MS' : 'KHUNG THÂN MECHA'}</text>
-  </g>`;
+  const [_, O, A] = _lx(uid, rm, isRx93);
+  return _`${panelBadge(16, 40, isRx93 ? '5-14 Hợp Thể Toàn Thân Mobile Suit RX-93 ν Gundam' : 'Hợp Thể Toàn Thân Mecha (Thân Trên + Eo + 2 Chân)')}
+<g transform="translate(154, 136)" ~S1.4" ${A_LJR}>~P-18,-72 16,-72 20,-18 -20,-18" ~W/>~P-24,-12 22,-12 32,42 -32,42" ~W/>~P-14,-4 14,-4 16,24 -16,24" ~f#cbd5e1"/>~P-34,76 28,76 22,58 -22,58" ~N/></g>${A(154, 192, 154, 178, 1)}<text x="154" y="224" ${A_TM} ${A_FS} font-size="8.5" ${A_B8} ~f${BP.muted}">LẮP 2 BÀN CHÂN (L/R)</text>
+<g transform="translate(466, 86)" ~S1.35" ${A_LJR}>~P-10,-36 10,-36 12,-22 -12,-22" ~W/>~P-2,-28 -22,-44 -18,-46 0,-32 18,-46 22,-44 2,-28" ~G/>~P-28,-20 28,-20 24,18 -24,18" ~N/>~K-22" y="-8" width="12" height="10" ~G/>~K10" y="-8" width="12" height="10" ~G/>~P-58,-24 -30,-22 -30,-2 -54,0" ~W/>~K-54" y="0" width="18" height="34" rx="2" ~W/>~P58,-24 30,-22 30,-2 54,0" ~W/>~K36" y="0" width="18" height="34" rx="2" ~W/></g>${A(466, 110, 466, 134, 3)}
+<g transform="translate(466, 174)" ~S1.4" ${A_LJR}>~P-36,-34 36,-34 42,-8 -42,-8" ~W/>~P-10,-34 10,-34 12,-4 0,4 -12,-4" ~N/>~P-40,-6 -8,-6 -14,44 -54,44" ~W/>~P-62,44 -16,44 -18,54 -68,54" ~N/>~P40,-6 8,-6 14,44 54,44" ~W/>~P62,44 16,44 18,54 68,54" ~N/></g>${A(216, 152, 418, 152, 2)}<g>~K556" y="114" width="108" height="38" rx="4" ~f${BP.surface}" stroke="${BP.emerald}" ~w1.3"/><text x="610" y="130" ${A_TM} ${A_FS} font-size="9" ${A_B9} ~f${BP.emerald}">✓ HOÀN THÀNH</text><text x="610" y="144" ${A_TM} ${A_FS} font-size="8.4" ${A_B8} ~f${BP.ink}">${isRx93 ? 'KHUNG CƠ BẢN MS' : 'KHUNG THÂN MECHA'}</text></g>`;
 }
 
 function drawBackpackCore(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const p0 = pickSlotPart(parts, 0, 0, 'A7', '10', isRx93);
   const p1 = pickSlotPart(parts, 2, 1, 'G1', '3', isRx93);
   const p2 = pickSlotPart(parts, 4, 2, 'C4', '25', isRx93);
-  return `
-  ${panelBadge(16, 40, 'Khung Chính Backpack & 2 Buồng Đẩy L/R')}
-
-  <g transform="translate(340, 142)" stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="-36,-54 36,-54 44,44 -44,44" fill="url(#gNavy_${uid})"/>
-    <rect x="-22" y="-34" width="44" height="28" rx="2" fill="url(#gFrame_${uid})"/>
-    <polygon points="-98,-44 -38,-50 -42,50 -108,42" fill="url(#gNavy_${uid})"/>
-    <polygon points="-86,-22 -48,-26 -50,18 -88,16" fill="#334155"/>
-    <polygon points="98,-44 38,-50 42,50 108,42" fill="url(#gNavy_${uid})"/>
-    <polygon points="86,-22 48,-26 50,18 88,16" fill="#334155"/>
-    <rect x="-82" y="-40" width="26" height="8" fill="url(#gGold_${uid})"/>
-    <rect x="56" y="-40" width="26" height="8" fill="url(#gGold_${uid})"/>
-  </g>
-  <polygon points="104,98 158,92 152,186 96,178" fill="url(#gNavy_${uid})" stroke="${BP.ink}" stroke-width="1.5"/>
-  ${axisArrow(164, 140, 226, 140, uid, 1)}
-  <polygon points="576,98 522,92 528,186 584,178" fill="url(#gNavy_${uid})" stroke="${BP.ink}" stroke-width="1.5"/>
-  ${axisArrow(516, 140, 454, 140, uid, 2)}
-  ${optCallout(128, 206, p0, rm, 'middle', isRx93)}
-  ${optCallout(340, 210, p1, rm, 'middle', isRx93)}
-  ${optCallout(554, 206, p2, rm, 'middle', isRx93)}`;
+  return _`${panelBadge(16, 40, 'Khung Chính Backpack & 2 Buồng Đẩy L/R')}
+<g transform="translate(340, 142)" ~S1.5" ${A_LJR}>~P-36,-54 36,-54 44,44 -44,44" ~N/>~K-22" y="-34" width="44" height="28" rx="2" ~F/>~P-98,-44 -38,-50 -42,50 -108,42" ~N/>~P-86,-22 -48,-26 -50,18 -88,16" ~f#334155"/>~P98,-44 38,-50 42,50 108,42" ~N/>~P86,-22 48,-26 50,18 88,16" ~f#334155"/>~K-82" y="-40" width="26" height="8" ~G/>~K56" y="-40" width="26" height="8" ~G/></g>~P104,98 158,92 152,186 96,178" ~N ~S1.5"/>${A(164, 140, 226, 140, 1)}~P576,98 522,92 528,186 584,178" ~N ~S1.5"/>${A(516, 140, 454, 140, 2)}${O(128, 206, p0)}${O(340, 210, p1)}${O(554, 206, p2)}`;
 }
 
 function drawBackpackVerniers(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 4, 0, 'G2', '6', isRx93);
   const p1 = pickSlotPart(parts, 5, 1, 'E4', '1', isRx93);
   const p2 = pickSlotPart(parts, 7, 2, 'A5', '4', isRx93);
-  return `
-  ${drawPanelDivider(356, divY2)}
-  ${panelBadge(16, 40, isRx93 ? 'A. Ráp 4× Ống Phản Lực Vernier (×4)' : 'A. Ráp Cụm Ống Phản Lực Vernier')}
-  ${panelBadge(368, 40, isRx93 ? 'B. Gắn 4 ống đẩy vào đáy Backpack' : 'B. Gắn cụm đẩy vào đáy Backpack')}
-
-  <!-- LEFT: Exploded Parabolic Rocket Vernier Bell -->
-  <g stroke="${BP.ink}" stroke-width="1.45">
-    <circle cx="176" cy="74" r="10" fill="url(#gFrame_${uid})"/>
-    <rect x="170" y="82" width="12" height="10" fill="url(#gFrame_${uid})"/>
-  </g>
-  ${axisArrow(176, 94, 176, 114, uid, 1)}
-  ${optCallout(92, 78, p0, rm, 'middle', isRx93)}
-
-  <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <path d="M 152 120 L 200 120 L 210 144 Q 176 154 142 144 Z" fill="url(#gGold_${uid})"/>
-    <ellipse cx="176" cy="120" rx="24" ry="6" fill="#fde047"/>
-  </g>
-  ${axisArrow(176, 150, 176, 170, uid, 2)}
-  ${optCallout(268, 132, p1, rm, 'middle', isRx93)}
-
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <path d="M 142 174 L 210 174 L 228 210 Q 176 224 124 210 Z" fill="url(#gFrame_${uid})"/>
-    <ellipse cx="176" cy="174" rx="34" ry="8" fill="#cbd5e1"/>
-    <line x1="158" y1="180" x2="148" y2="212" stroke="#334155" stroke-width="1"/>
-    <line x1="176" y1="182" x2="176" y2="216" stroke="#334155" stroke-width="1"/>
-    <line x1="194" y1="180" x2="204" y2="212" stroke="#334155" stroke-width="1"/>
-  </g>
-  ${optCallout(84, 198, p2, rm, 'middle', isRx93)}
-
-  <!-- RIGHT: Backpack base receiving parabolic verniers -->
-  <g transform="translate(518, 110)" stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="-108,-40 108,-40 118,22 -118,22" fill="url(#gNavy_${uid})"/>
-    <rect x="-32" y="-26" width="64" height="38" fill="#334155"/>
-    ${[-78, -28, 28, 78].map((vx) => `<g>
-      <path d="M ${vx - 16} 56 L ${vx + 16} 56 L ${vx + 22} 84 Q ${vx} 92 ${vx - 22} 84 Z" fill="url(#gFrame_${uid})"/>
-      <ellipse cx="${vx}" cy="56" rx="16" ry="4.5" fill="url(#gGold_${uid})"/>
-    </g>`).join('')}
-  </g>
-  ${axisArrow(440, 162, 440, 134, uid, 3)}
-  ${axisArrow(490, 162, 490, 134, uid, 3)}
-  ${axisArrow(546, 162, 546, 134, uid, 3)}
-  ${axisArrow(596, 162, 596, 134, uid, 3)}`;
+  return _`${drawPanelDivider(356, divY2)}${panelBadge(16, 40, isRx93 ? 'A. Ráp 4× Ống Phản Lực Vernier (×4)' : 'A. Ráp Cụm Ống Phản Lực Vernier')}${panelBadge(368, 40, isRx93 ? 'B. Gắn 4 ống đẩy vào đáy Backpack' : 'B. Gắn cụm đẩy vào đáy Backpack')}
+<g ~S1.45">~C176" cy="74" r="10" ~F/>~K170" y="82" width="12" height="10" ~F/></g>${A(176, 94, 176, 114, 1)}${O(92, 78, p0)}
+<g ~S1.45" ${A_LJR}>~HM 152 120 L 200 120 L 210 144 Q 176 154 142 144 Z" ~G/><ellipse cx="176" cy="120" rx="24" ry="6" ~f#fde047"/></g>${A(176, 150, 176, 170, 2)}${O(268, 132, p1)}
+<g ~S1.5" ${A_LJR}>~HM 142 174 L 210 174 L 228 210 Q 176 224 124 210 Z" ~F/><ellipse cx="176" cy="174" rx="34" ry="8" ~f#cbd5e1"/>~L158" y1="180" x2="148" y2="212" stroke="#334155" ~w1"/>~L176" y1="182" x2="176" y2="216" stroke="#334155" ~w1"/>~L194" y1="180" x2="204" y2="212" stroke="#334155" ~w1"/></g>${O(84, 198, p2)}
+<g transform="translate(518, 110)" ~S1.45" ${A_LJR}>~P-108,-40 108,-40 118,22 -118,22" ~N/>~K-32" y="-26" width="64" height="38" ~f#334155"/>${[-78, -28, 28, 78].map((vx) => _`<g>
+      ~HM ${vx - 16} 56 L ${vx + 16} 56 L ${vx + 22} 84 Q ${vx} 92 ${vx - 22} 84 Z" ~F/>
+      <ellipse cx="${vx}" cy="56" rx="16" ry="4.5" ~G/>
+    </g>`).join('')}</g>${A(440, 162, 440, 134, 3)}${A(490, 162, 490, 134, 3)}${A(546, 162, 546, 134, 3)}${A(596, 162, 596, 134, 3)}`;
 }
 
 function drawBackpackHangers(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const p0 = pickSlotPart(parts, 0, 0, 'C4', '12', isRx93);
   const p1 = pickSlotPart(parts, 2, 1, 'G1', '31', isRx93);
   const p2 = pickSlotPart(parts, 8, 2, 'C5', '19', isRx93);
-  return `
-  ${panelBadge(16, 40, isRx93 ? 'Ngàm Treo Double Fin Funnel Kép & Thanh Năng Lượng' : 'Ngàm Treo Cánh / Vũ Khí Lưng L/R')}
-
-  <g transform="translate(340, 146)" stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="-76,-42 76,-42 84,38 -84,38" fill="url(#gNavy_${uid})"/>
-    <rect x="-24" y="-28" width="48" height="48" fill="#334155"/>
-  </g>
-
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="104,76 176,66 196,136 164,158 98,118" fill="url(#gNavy_${uid})"/>
-    <rect x="118" y="84" width="46" height="14" rx="2" fill="url(#gGold_${uid})"/>
-    <circle cx="182" cy="136" r="10" fill="url(#gFrame_${uid})"/>
-  </g>
-  ${axisArrow(196, 136, 258, 136, uid, 1)}
-  ${optCallout(134, 188, p0, rm, 'middle', isRx93)}
-
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="576,76 504,66 484,136 516,158 582,118" fill="url(#gNavy_${uid})"/>
-    <rect x="516" y="84" width="46" height="14" rx="2" fill="url(#gGold_${uid})"/>
-    <circle cx="498" cy="136" r="10" fill="url(#gFrame_${uid})"/>
-  </g>
-  ${axisArrow(484, 136, 422, 136, uid, 2)}
-  ${optCallout(546, 188, p1, rm, 'middle', isRx93)}
-
-  <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-    <path d="M 318 64 L 362 64 L 362 84 L 350 84 L 350 74 L 330 74 L 330 84 L 318 84 Z" fill="url(#gFrame_${uid})"/>
-  </g>
-  ${axisArrow(340, 86, 340, 102, uid, 3)}
-  ${optCallout(416, 72, p2, rm, 'middle', isRx93)}`;
+  return _`${panelBadge(16, 40, isRx93 ? 'Ngàm Treo Double Fin Funnel Kép & Thanh Năng Lượng' : 'Ngàm Treo Cánh / Vũ Khí Lưng L/R')}
+<g transform="translate(340, 146)" ~S1.5" ${A_LJR}>~P-76,-42 76,-42 84,38 -84,38" ~N/>~K-24" y="-28" width="48" height="48" ~f#334155"/></g>
+<g ~S1.5" ${A_LJR}>~P104,76 176,66 196,136 164,158 98,118" ~N/>~K118" y="84" width="46" height="14" rx="2" ~G/>~C182" cy="136" r="10" ~F/></g>${A(196, 136, 258, 136, 1)}${O(134, 188, p0)}
+<g ~S1.5" ${A_LJR}>~P576,76 504,66 484,136 516,158 582,118" ~N/>~K516" y="84" width="46" height="14" rx="2" ~G/>~C498" cy="136" r="10" ~F/></g>${A(484, 136, 422, 136, 2)}${O(546, 188, p1)}
+<g ~S1.4" ${A_LJR}>~HM 318 64 L 362 64 L 362 84 L 350 84 L 350 74 L 330 74 L 330 84 L 318 84 Z" ~F/></g>${A(340, 86, 340, 102, 3)}${O(416, 72, p2)}`;
 }
 
 function drawBazooka(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const p0 = pickSlotPart(parts, 0, 0, 'D2', '15', isRx93);
   const p1 = pickSlotPart(parts, 5, 1, 'D1', '16', isRx93);
   const p2 = pickSlotPart(parts, 9, 2, 'G1', '22', isRx93);
-  return `
-  ${panelBadge(16, 40, isRx93 ? 'New Hyper Bazooka — Nòng Kéo Dài & Loa Thoát Khí' : 'Vũ Khí Hạng Nặng — Nòng Pháo & Khóa Nòng')}
-
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="34,114 82,126 82,158 34,170" fill="url(#gFrame_${uid})"/>
-    <line x1="48" y1="118" x2="48" y2="166" stroke="#334155" stroke-width="1.2"/>
-    <line x1="64" y1="122" x2="64" y2="162" stroke="#334155" stroke-width="1.2"/>
-
-    <rect x="134" y="114" width="234" height="54" rx="4" fill="url(#gFrame_${uid})"/>
-    <rect x="156" y="106" width="118" height="14" rx="2" fill="url(#gWhite_${uid})"/>
-    ${[156, 174, 192, 210, 228, 246, 264, 282, 300, 318, 336].map((rx) => `<line x1="${rx}" y1="116" x2="${rx}" y2="166" stroke="#334155" stroke-width="1.2"/>`).join('')}
-    <rect x="284" y="100" width="24" height="14" rx="2" fill="url(#gGold_${uid})"/>
-
-    <polygon points="168,168 232,168 224,202 174,202" fill="url(#gNavy_${uid})"/>
-    <polygon points="274,168 296,168 286,208 266,208" fill="#475569"/>
-
-    <rect x="434" y="118" width="186" height="44" rx="3" fill="url(#gWhite_${uid})"/>
-    <rect x="604" y="112" width="24" height="56" rx="2" fill="url(#gFrame_${uid})"/>
-    <rect x="454" y="128" width="110" height="8" fill="#cbd5e1"/>
-  </g>
-  ${axisArrow(86, 142, 130, 142, uid, 1)}
-  ${axisArrow(430, 140, 372, 140, uid, 2)}
-  ${optCallout(64, 196, p0, rm, 'middle', isRx93)}
-  ${optCallout(250, 80, p2, rm, 'middle', isRx93)}
-  ${optCallout(526, 192, p1, rm, 'middle', isRx93)}`;
+  return _`${panelBadge(16, 40, isRx93 ? 'New Hyper Bazooka — Nòng Kéo Dài & Loa Thoát Khí' : 'Vũ Khí Hạng Nặng — Nòng Pháo & Khóa Nòng')}
+<g ~S1.5" ${A_LJR}>~P34,114 82,126 82,158 34,170" ~F/>~L48" y1="118" x2="48" y2="166" stroke="#334155" ~w1.2"/>~L64" y1="122" x2="64" y2="162" stroke="#334155" ~w1.2"/>
+~K134" y="114" width="234" height="54" rx="4" ~F/>~K156" y="106" width="118" height="14" rx="2" ~W/>${[156, 174, 192, 210, 228, 246, 264, 282, 300, 318, 336].map((rx) => _`~L${rx}" y1="116" x2="${rx}" y2="166" stroke="#334155" ~w1.2"/>`).join('')}~K284" y="100" width="24" height="14" rx="2" ~G/>
+~P168,168 232,168 224,202 174,202" ~N/>~P274,168 296,168 286,208 266,208" ~f#475569"/>
+~K434" y="118" width="186" height="44" rx="3" ~W/>~K604" y="112" width="24" height="56" rx="2" ~F/>~K454" y="128" width="110" height="8" ~f#cbd5e1"/></g>${A(86, 142, 130, 142, 1)}${A(430, 140, 372, 140, 2)}${O(64, 196, p0)}${O(250, 80, p2)}${O(526, 192, p1)}`;
 }
 
 function drawRifle(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const p0 = pickSlotPart(parts, 0, 0, 'C1', '2', isRx93);
   const p1 = pickSlotPart(parts, 2, 1, 'C5', '13', isRx93);
   const p2 = pickSlotPart(parts, 5, 2, 'G1', '1', isRx93);
-  return `
-  ${panelBadge(16, 40, isRx93 ? 'Nu Gundam Beam Rifle — Nòng Kép & Ống Phóng Lựu' : 'Vũ Khí Tầm Xa — Thân Súng, Ống Ngắm & Nòng')}
-
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="88,122 204,114 216,158 142,162 96,148" fill="url(#gFrame_${uid})"/>
-    <polygon points="212,92 316,92 326,112 204,112" fill="url(#gWhite_${uid})"/>
-    <rect x="306" y="96" width="14" height="10" fill="url(#gEmerald_${uid})"/>
-    <polygon points="196,112 456,112 468,142 206,150" fill="url(#gWhite_${uid})"/>
-    <rect x="242" y="142" width="218" height="22" fill="url(#gFrame_${uid})"/>
-    <polygon points="216,154 240,154 228,198 206,198" fill="url(#gNavy_${uid})"/>
-    <rect x="322" y="188" width="114" height="20" rx="3" fill="url(#gNavy_${uid})"/>
-    <rect x="344" y="192" width="46" height="8" fill="url(#gGold_${uid})"/>
-    <polygon points="528,116 616,120 622,138 528,140" fill="url(#gNavy_${uid})"/>
-    <rect x="546" y="140" width="58" height="14" fill="url(#gGold_${uid})"/>
-  </g>
-  ${axisArrow(378, 184, 378, 166, uid, 1)}
-  ${axisArrow(524, 132, 470, 132, uid, 2)}
-  ${optCallout(138, 192, p0, rm, 'middle', isRx93)}
-  ${optCallout(378, 220, p1, rm, 'middle', isRx93)}
-  ${optCallout(576, 184, p2, rm, 'middle', isRx93)}`;
+  return _`${panelBadge(16, 40, isRx93 ? 'Nu Gundam Beam Rifle — Nòng Kép & Ống Phóng Lựu' : 'Vũ Khí Tầm Xa — Thân Súng, Ống Ngắm & Nòng')}
+<g ~S1.5" ${A_LJR}>~P88,122 204,114 216,158 142,162 96,148" ~F/>~P212,92 316,92 326,112 204,112" ~W/>~K306" y="96" width="14" height="10" ~E/>~P196,112 456,112 468,142 206,150" ~W/>~K242" y="142" width="218" height="22" ~F/>~P216,154 240,154 228,198 206,198" ~N/>~K322" y="188" width="114" height="20" rx="3" ~N/>~K344" y="192" width="46" height="8" ~G/>~P528,116 616,120 622,138 528,140" ~N/>~K546" y="140" width="58" height="14" ~G/></g>${A(378, 184, 378, 166, 1)}${A(524, 132, 470, 132, 2)}${O(138, 192, p0)}${O(378, 220, p1)}${O(576, 184, p2)}`;
 }
 
 function drawSaber(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const p0 = pickSlotPart(parts, 0, 0, 'C5', '20', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'G6', '1', isRx93);
-  return `
-  ${panelBadge(16, 40, isRx93 ? 'Mục 9: Beam Saber — Chuôi Kiếm & Lưỡi Plasma Cong' : 'Vũ Khí Cận Chiến — Cán Cầm & Lưỡi Hiệu Ứng')}
-
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <rect x="74" y="128" width="156" height="26" rx="5" fill="url(#gWhite_${uid})"/>
-    <rect x="74" y="128" width="24" height="26" rx="4" fill="url(#gNavy_${uid})"/>
-    <rect x="198" y="124" width="32" height="34" rx="3" fill="url(#gGold_${uid})"/>
-    ${[112, 126, 140, 154, 168, 182].map((gx) => `<line x1="${gx}" y1="128" x2="${gx}" y2="154" stroke="#475569" stroke-width="1.3"/>`).join('')}
-  </g>
-  ${optCallout(152, 186, p0, rm, 'middle', isRx93)}
-
-  ${axisArrow(322, 141, 236, 141, uid, 1)}
-
-  <g stroke="#065f46" stroke-width="1.4" ${A_LJR}>
-    <path d="M 328 134 C 414 114, 524 106, 636 128 C 530 144, 418 148, 328 148 Z" fill="url(#gEmerald_${uid})"/>
-    <path d="M 336 139 C 420 125, 514 120, 610 130" fill="none" stroke="#ecfdf5" stroke-width="2.5" stroke-linecap="round"/>
-  </g>
-  ${optCallout(482, 178, p1, rm, 'middle', isRx93)}`;
+  return _`${panelBadge(16, 40, isRx93 ? 'Mục 9: Beam Saber — Chuôi Kiếm & Lưỡi Plasma Cong' : 'Vũ Khí Cận Chiến — Cán Cầm & Lưỡi Hiệu Ứng')}
+<g ~S1.5" ${A_LJR}>~K74" y="128" width="156" height="26" rx="5" ~W/>~K74" y="128" width="24" height="26" rx="4" ~N/>~K198" y="124" width="32" height="34" rx="3" ~G/>${[112, 126, 140, 154, 168, 182].map((gx) => _`~L${gx}" y1="128" x2="${gx}" y2="154" stroke="#475569" ~w1.3"/>`).join('')}</g>${O(152, 186, p0)}
+${A(322, 141, 236, 141, 1)}
+<g stroke="#065f46" ~w1.4" ${A_LJR}>~HM 328 134 C 414 114, 524 106, 636 128 C 530 144, 418 148, 328 148 Z" ~E/>~HM 336 139 C 420 125, 514 120, 610 130" ~fnone" stroke="#ecfdf5" ~w2.5" stroke-linecap="round"/></g>${O(482, 178, p1)}`;
 }
 
 function drawShield(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'C4', '13', isRx93);
   const p1 = pickSlotPart(parts, 2, 1, 'C2', '1', isRx93);
   const p2 = pickSlotPart(parts, 4, 2, 'G1', '30', isRx93);
-  return `
-  ${drawPanelDivider(356, divY2)}
-  ${panelBadge(16, 40, isRx93 ? 'A. Mặt Khiên 8 Cạnh Phân Mảng' : 'A. Mặt Khiên Bảo Vệ Phân Mảng')}
-  ${panelBadge(368, 40, isRx93 ? 'B. Mặt Sau: 4 Tên Lửa & Pháo Beam' : 'B. Mặt Sau & Ngàm Gắn Cẳng Tay')}
-
-  <g transform="translate(184, 138)" stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="-58,-84 58,-84 82,-34 62,56 0,88 -62,56 -82,-34" fill="url(#gNavy_${uid})"/>
-    <polygon points="-48,-76 48,-76 68,-32 48,46 0,74 -48,46 -68,-32" fill="url(#gWhite_${uid})"/>
-    <polygon points="-24,-66 24,-66 32,-12 0,48 -32,-12" fill="url(#gNavy_${uid})"/>
-    <polygon points="-14,-44 14,-44 18,-10 0,24 -18,-10" fill="url(#gWhite_${uid})"/>
-    <polygon points="-8,-26 8,-26 0,-8" fill="url(#gRed_${uid})"/>
-  </g>
-  ${axisArrow(64, 138, 102, 138, uid, 1)}
-  ${optCallout(62, 184, p1, rm, 'middle', isRx93)}
-  ${optCallout(298, 184, p0, rm, 'middle', isRx93)}
-
-  <g transform="translate(494, 138)" stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="-52,-82 52,-82 72,-32 54,54 0,84 -54,54 -72,-32" fill="url(#gFrame_${uid})"/>
-    <rect x="-22" y="-14" width="44" height="32" rx="3" fill="url(#gNavy_${uid})"/>
-    <rect x="-8" y="-92" width="16" height="22" rx="2" fill="url(#gNavy_${uid})"/>
-    ${[-28, -10, 10, 28].map((mx) => `<g>
-      <rect x="${mx - 5}" y="22" width="10" height="28" rx="3" fill="url(#gWhite_${uid})"/>
-      <polygon points="${mx - 5},22 ${mx},11 ${mx + 5},22" fill="url(#gRed_${uid})"/>
-    </g>`).join('')}
-  </g>
-  ${axisArrow(606, 166, 542, 166, uid, 2)}
-  ${optCallout(616, 194, p2, rm, 'middle', isRx93)}`;
+  return _`${drawPanelDivider(356, divY2)}${panelBadge(16, 40, isRx93 ? 'A. Mặt Khiên 8 Cạnh Phân Mảng' : 'A. Mặt Khiên Bảo Vệ Phân Mảng')}${panelBadge(368, 40, isRx93 ? 'B. Mặt Sau: 4 Tên Lửa & Pháo Beam' : 'B. Mặt Sau & Ngàm Gắn Cẳng Tay')}
+<g transform="translate(184, 138)" ~S1.5" ${A_LJR}>~P-58,-84 58,-84 82,-34 62,56 0,88 -62,56 -82,-34" ~N/>~P-48,-76 48,-76 68,-32 48,46 0,74 -48,46 -68,-32" ~W/>~P-24,-66 24,-66 32,-12 0,48 -32,-12" ~N/>~P-14,-44 14,-44 18,-10 0,24 -18,-10" ~W/>~P-8,-26 8,-26 0,-8" ~R/></g>${A(64, 138, 102, 138, 1)}${O(62, 184, p1)}${O(298, 184, p0)}
+<g transform="translate(494, 138)" ~S1.45" ${A_LJR}>~P-52,-82 52,-82 72,-32 54,54 0,84 -54,54 -72,-32" ~F/>~K-22" y="-14" width="44" height="32" rx="3" ~N/>~K-8" y="-92" width="16" height="22" rx="2" ~N/>${[-28, -10, 10, 28].map((mx) => _`<g>
+      ~K${mx - 5}" y="22" width="10" height="28" rx="3" ~W/>
+      ~P${mx - 5},22 ${mx},11 ${mx + 5},22" ~R/>
+    </g>`).join('')}</g>${A(606, 166, 542, 166, 2)}${O(616, 194, p2)}`;
 }
 
 function drawFunnelDock(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const p0 = pickSlotPart(parts, 0, 0, 'E3', '4', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'C6', '3', isRx93);
   const p2 = pickSlotPart(parts, 7, 2, 'F2', '1', isRx93);
-  return `
-  ${panelBadge(16, 40, isRx93 ? 'Trạm Sạc & Đế Gá 12 Thanh Fin Funnel (6+6)' : 'Khung Gá Cánh / Trạm Treo Vũ Khí Phản Lực')}
-
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="104,206 576,206 544,174 136,174" fill="url(#gNavy_${uid})"/>
-    <rect x="292" y="138" width="96" height="40" rx="2" fill="url(#gFrame_${uid})"/>
-    <rect x="82" y="122" width="224" height="22" rx="3" fill="url(#gWhite_${uid})"/>
-    <rect x="374" y="122" width="224" height="22" rx="3" fill="url(#gWhite_${uid})"/>
-    ${[96, 132, 168, 204, 240, 276, 388, 424, 460, 496, 532, 568].map((cx) => `<rect x="${cx}" y="94" width="20" height="20" rx="2" fill="url(#gFrame_${uid})"/>`).join('')}
-  </g>
-  ${axisArrow(196, 88, 196, 118, uid, 1)}
-  ${axisArrow(484, 88, 484, 118, uid, 2)}
-  ${axisArrow(340, 148, 340, 174, uid, 3)}
-  ${optCallout(104, 72, p0, rm, 'middle', isRx93)}
-  ${optCallout(340, 72, p1, rm, 'middle', isRx93)}
-  ${optCallout(576, 214, p2, rm, 'middle', isRx93)}`;
+  return _`${panelBadge(16, 40, isRx93 ? 'Trạm Sạc & Đế Gá 12 Thanh Fin Funnel (6+6)' : 'Khung Gá Cánh / Trạm Treo Vũ Khí Phản Lực')}
+<g ~S1.5" ${A_LJR}>~P104,206 576,206 544,174 136,174" ~N/>~K292" y="138" width="96" height="40" rx="2" ~F/>~K82" y="122" width="224" height="22" rx="3" ~W/>~K374" y="122" width="224" height="22" rx="3" ~W/>${[96, 132, 168, 204, 240, 276, 388, 424, 460, 496, 532, 568].map((cx) => _`~K${cx}" y="94" width="20" height="20" rx="2" ~F/>`).join('')}</g>${A(196, 88, 196, 118, 1)}${A(484, 88, 484, 118, 2)}${A(340, 148, 340, 174, 3)}${O(104, 72, p0)}${O(340, 72, p1)}${O(576, 214, p2)}`;
 }
 
 function drawFunnelBlade(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const p0 = pickSlotPart(parts, 0, 0, 'E1', '1', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'E4', '5', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'E2', '1', isRx93);
@@ -2654,209 +1781,98 @@ function drawFunnelBlade(uid, parts, rm, ctx = {}) {
   const multW = Math.min(110, Math.max(66, Math.ceil(estimateTextPx(multText, 11) + 14)));
   const multX = 662 - multW;
   const multBadgeSVG = isRx93
-    ? `<rect x="596" y="40" width="66" height="22" rx="4" fill="${BP.accent}"/>
-  <text x="629" y="54.5" ${A_TM} ${A_FMS} font-size="11" ${A_B9} fill="#ffffff">× 24 LÁ</text>`
+    ? _`~K596" y="40" width="66" height="22" rx="4" ~f${BP.accent}"/><text x="629" y="54.5" ${A_TM} ${A_FMS} font-size="11" ${A_B9} ~f#ffffff">× 24 LÁ</text>`
     : (qtyMult > 1
-      ? `<rect x="${multX}" y="40" width="${multW}" height="22" rx="4" fill="${BP.accent}"/>
-  <text x="${(multX + multW / 2).toFixed(1)}" y="54.5" ${A_TM} ${A_FMS} font-size="11" ${A_B9} fill="#ffffff">${esc(multText)}</text>`
+      ? _`~K${multX}" y="40" width="${multW}" height="22" rx="4" ~f${BP.accent}"/><text x="${(multX + multW / 2).toFixed(1)}" y="54.5" ${A_TM} ${A_FMS} font-size="11" ${A_B9} ~f#ffffff">${esc(multText)}</text>`
       : '');
-  return `
-  ${panelBadge(16, 40, isRx93 ? 'Dây Chuyền Hàng Loạt: 24 Lá Cánh Fin Funnel (×24)' : 'Lắp Ráp Cụm Phiến Cánh / Mô-đun Bay')}
-  ${multBadgeSVG}
-
-  <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="84,82 544,74 590,94 94,102" fill="url(#gWhite_${uid})"/>
-    <line x1="150" y1="86" x2="520" y2="82" stroke="#94a3b8" stroke-width="1"/>
-
-    <polygon points="122,126 520,122 536,138 118,140" fill="url(#gGold_${uid})"/>
-    ${[156, 212, 268, 324, 380, 436, 492].map((cx) => `<rect x="${cx}" y="126" width="30" height="10" rx="1" fill="#fef08a" stroke="#92400e" stroke-width="0.9"/>`).join('')}
-
-    <polygon points="94,168 556,164 590,184 84,188" fill="url(#gFrame_${uid})"/>
-    <polygon points="104,174 204,173 200,184 100,184" fill="url(#gNavy_${uid})"/>
-    <polygon points="468,171 564,170 574,181 466,181" fill="url(#gNavy_${uid})"/>
-  </g>
-  ${axisArrow(220, 102, 220, 122, uid, 1)}
-  ${axisArrow(420, 102, 420, 122, uid, 1)}
-  ${axisArrow(220, 162, 220, 144, uid, 2)}
-  ${axisArrow(420, 162, 420, 144, uid, 2)}
-
-  ${optCallout(76, 68, p0, rm, 'middle', isRx93)}
-  ${optCallout(604, 130, p1, rm, 'middle', isRx93)}
-  ${optCallout(154, 212, p2, rm, 'middle', isRx93)}
-  ${optCallout(486, 212, p3, rm, 'middle', isRx93)}`;
+  return _`${panelBadge(16, 40, isRx93 ? 'Dây Chuyền Hàng Loạt: 24 Lá Cánh Fin Funnel (×24)' : 'Lắp Ráp Cụm Phiến Cánh / Mô-đun Bay')}${multBadgeSVG}
+<g ~S1.45" ${A_LJR}>~P84,82 544,74 590,94 94,102" ~W/>~L150" y1="86" x2="520" y2="82" stroke="#94a3b8" ~w1"/>
+~P122,126 520,122 536,138 118,140" ~G/>${[156, 212, 268, 324, 380, 436, 492].map((cx) => _`~K${cx}" y="126" width="30" height="10" rx="1" ~f#fef08a" stroke="#92400e" ~w0.9"/>`).join('')}
+~P94,168 556,164 590,184 84,188" ~F/>~P104,174 204,173 200,184 100,184" ~N/>~P468,171 564,170 574,181 466,181" ~N/></g>${A(220, 102, 220, 122, 1)}${A(420, 102, 420, 122, 1)}${A(220, 162, 220, 144, 2)}${A(420, 162, 420, 144, 2)}
+${O(76, 68, p0)}${O(604, 130, p1)}${O(154, 212, p2)}${O(486, 212, p3)}`;
 }
 
 function drawFunnelHinge(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const divY2 = ctx.showFooterPills ? 230 : 254;
   const p0 = pickSlotPart(parts, 0, 0, 'E3', '3', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'E6', '2', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'E4', '6', isRx93);
-  return `
-  ${drawPanelDivider(364, divY2)}
-  ${panelBadge(16, 40, isRx93 ? 'A. Ráp Khớp C-Hinge gập 3 khúc (×12)' : 'A. Ráp Khớp Bản Lề Gập Cánh')}
-  ${panelBadge(376, 40, isRx93 ? 'B. Gập chữ U khai hỏa / xếp thẳng' : 'B. Trạng thái đóng / mở khai hỏa')}
-
-  <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-    <polygon points="34,92 126,92 132,168 42,168" fill="url(#gWhite_${uid})"/>
-    <rect x="46" y="106" width="70" height="12" fill="url(#gGold_${uid})"/>
-    <rect x="164" y="106" width="38" height="48" rx="4" fill="url(#gFrame_${uid})"/>
-    <circle cx="174" cy="130" r="6" fill="#cbd5e1"/>
-    <circle cx="192" cy="130" r="6" fill="#cbd5e1"/>
-    <rect x="172" y="72" width="22" height="16" rx="2" fill="url(#gGold_${uid})"/>
-    <polygon points="240,92 332,92 324,168 234,168" fill="url(#gWhite_${uid})"/>
-    <rect x="248" y="106" width="70" height="12" fill="url(#gGold_${uid})"/>
-  </g>
-  ${axisArrow(134, 130, 162, 130, uid, 1)}
-  ${axisArrow(232, 130, 204, 130, uid, 1)}
-  ${axisArrow(183, 89, 183, 104, uid, 2)}
-  ${optCallout(84, 198, p0, rm, 'middle', isRx93)}
-  ${optCallout(184, 198, p1, rm, 'middle', isRx93)}
-  ${optCallout(284, 198, p2, rm, 'middle', isRx93)}
-
-  <g transform="translate(520, 146)" stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="-76,-66 -40,-66 -36,42 -72,42" fill="url(#gWhite_${uid})"/>
-    <polygon points="76,-66 40,-66 36,42 72,42" fill="url(#gWhite_${uid})"/>
-    <rect x="-44" y="24" width="88" height="28" rx="3" fill="url(#gFrame_${uid})"/>
-    <rect x="-24" y="30" width="48" height="14" fill="url(#gGold_${uid})"/>
-    <path d="M 0 18 L 0 -54" stroke="${BP.emerald}" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrSky_${uid})"/>
-    <text x="0" y="-68" ${A_TM} ${A_FS} font-size="8.5" ${A_B9} fill="${BP.emerald}" stroke="none">CHẾ ĐỘ KHAI HỎA (CHỮ U)</text>
-  </g>`;
+  return _`${drawPanelDivider(364, divY2)}${panelBadge(16, 40, isRx93 ? 'A. Ráp Khớp C-Hinge gập 3 khúc (×12)' : 'A. Ráp Khớp Bản Lề Gập Cánh')}${panelBadge(376, 40, isRx93 ? 'B. Gập chữ U khai hỏa / xếp thẳng' : 'B. Trạng thái đóng / mở khai hỏa')}
+<g ~S1.45" ${A_LJR}>~P34,92 126,92 132,168 42,168" ~W/>~K46" y="106" width="70" height="12" ~G/>~K164" y="106" width="38" height="48" rx="4" ~F/>~C174" cy="130" r="6" ~f#cbd5e1"/>~C192" cy="130" r="6" ~f#cbd5e1"/>~K172" y="72" width="22" height="16" rx="2" ~G/>~P240,92 332,92 324,168 234,168" ~W/>~K248" y="106" width="70" height="12" ~G/></g>${A(134, 130, 162, 130, 1)}${A(232, 130, 204, 130, 1)}${A(183, 89, 183, 104, 2)}${O(84, 198, p0)}${O(184, 198, p1)}${O(284, 198, p2)}
+<g transform="translate(520, 146)" ~S1.5" ${A_LJR}>~P-76,-66 -40,-66 -36,42 -72,42" ~W/>~P76,-66 40,-66 36,42 72,42" ~W/>~K-44" y="24" width="88" height="28" rx="3" ~F/>~K-24" y="30" width="48" height="14" ~G/>~HM 0 18 L 0 -54" stroke="${BP.emerald}" ~w2.5" stroke-dasharray="5 3" marker-end="url(#arrSky_${uid})"/><text x="0" y="-68" ${A_TM} ${A_FS} font-size="8.5" ${A_B9} ~f${BP.emerald}" stroke="none">CHẾ ĐỘ KHAI HỎA (CHỮ U)</text></g>`;
 }
 
 function drawFunnelStack(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const p0 = pickSlotPart(parts, 0, 0, 'G4', '1', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'G4', '2', isRx93);
   const p0Show = p0 ? (isRx93 ? { ...p0, qty: 5 } : p0) : null;
   const p1Show = p1 ? (isRx93 ? { ...p1, qty: 5 } : p1) : null;
-  return `
-  ${panelBadge(16, 40, isRx93 ? 'Kết Nối Đôi Cánh 6 + 6 Double Fin Funnel (Xếp Bậc Thang)' : 'Liên Kết Đôi Cánh L/R & Chốt Khóa')}
-
-  <g stroke="${BP.ink}" stroke-width="1.25" ${A_LJR}>
-    ${[0, 1, 2, 3, 4, 5].map((i) => {
+  return _`${panelBadge(16, 40, isRx93 ? 'Kết Nối Đôi Cánh 6 + 6 Double Fin Funnel (Xếp Bậc Thang)' : 'Liên Kết Đôi Cánh L/R & Chốt Khóa')}
+<g ~S1.25" ${A_LJR}>${[0, 1, 2, 3, 4, 5].map((i) => {
       const fx = 66 + i * 32;
       const fy = 62 + i * 10;
       const fh = 136 - i * 4;
-      return `<g>
-        <rect x="${fx}" y="${fy}" width="22" height="${fh}" rx="2" fill="url(#gWhite_${uid})"/>
-        <rect x="${fx + 4}" y="${fy + 16}" width="14" height="18" fill="url(#gNavy_${uid})"/>
-        <rect x="${fx + 5}" y="${fy + fh / 2}" width="12" height="16" fill="url(#gGold_${uid})"/>
-        ${i < 5 ? `<rect x="${fx + 22}" y="${fy + 42}" width="10" height="8" fill="#dc2626"/>` : ''}
+      return _`<g>
+        ~K${fx}" y="${fy}" width="22" height="${fh}" rx="2" ~W/>
+        ~K${fx + 4}" y="${fy + 16}" width="14" height="18" ~N/>
+        ~K${fx + 5}" y="${fy + fh / 2}" width="12" height="16" ~G/>
+        ${i < 5 ? _`~K${fx + 22}" y="${fy + 42}" width="10" height="8" ~f#dc2626"/>` : ''}
       </g>`;
-    }).join('')}
-  </g>
-  <text x="160" y="218" ${A_TM} ${A_FS} font-size="9.5" ${A_B9} fill="#0284c7">${isRx93 ? '6 THANH TRÁI (L)' : 'CỤM CÁNH TRÁI (L)'}</text>
-
-  <g stroke="${BP.ink}" stroke-width="1.25" ${A_LJR}>
-    ${[0, 1, 2, 3, 4, 5].map((i) => {
+    }).join('')}</g><text x="160" y="218" ${A_TM} ${A_FS} font-size="9.5" ${A_B9} ~f#0284c7">${isRx93 ? '6 THANH TRÁI (L)' : 'CỤM CÁNH TRÁI (L)'}</text>
+<g ~S1.25" ${A_LJR}>${[0, 1, 2, 3, 4, 5].map((i) => {
       const fx = 592 - i * 32;
       const fy = 62 + i * 10;
       const fh = 136 - i * 4;
-      return `<g>
-        <rect x="${fx}" y="${fy}" width="22" height="${fh}" rx="2" fill="url(#gWhite_${uid})"/>
-        <rect x="${fx + 4}" y="${fy + 16}" width="14" height="18" fill="url(#gNavy_${uid})"/>
-        <rect x="${fx + 5}" y="${fy + fh / 2}" width="12" height="16" fill="url(#gGold_${uid})"/>
-        ${i < 5 ? `<rect x="${fx - 10}" y="${fy + 42}" width="10" height="8" fill="#dc2626"/>` : ''}
+      return _`<g>
+        ~K${fx}" y="${fy}" width="22" height="${fh}" rx="2" ~W/>
+        ~K${fx + 4}" y="${fy + 16}" width="14" height="18" ~N/>
+        ~K${fx + 5}" y="${fy + fh / 2}" width="12" height="16" ~G/>
+        ${i < 5 ? _`~K${fx - 10}" y="${fy + 42}" width="10" height="8" ~f#dc2626"/>` : ''}
       </g>`;
-    }).join('')}
-  </g>
-  <text x="520" y="218" ${A_TM} ${A_FS} font-size="9.5" ${A_B9} fill="${BP.accent}">${isRx93 ? '6 THANH PHẢI (R)' : 'CỤM CÁNH PHẢI (R)'}</text>
-
-  <g>
-    <rect x="288" y="88" width="104" height="94" rx="4" fill="${BP.surface}" stroke="${BP.border}" stroke-width="1.3" stroke-dasharray="4 2"/>
-    <text x="340" y="106" ${A_TM} ${A_FS} font-size="8.5" ${A_B9} fill="${BP.accent}">CHỐT KHÓA KÉP</text>
-    ${optCallout(340, 128, p0Show, rm, 'middle', isRx93)}
-    ${optCallout(340, 154, p1Show, rm, 'middle', isRx93)}
-    <text x="340" y="174" ${A_TM} ${A_FS} font-size="7.8" font-weight="700" fill="${BP.muted}">${isRx93 ? 'Gài liên kết 5 khe/bên' : 'Gài chốt liên kết đôi cánh'}</text>
-  </g>`;
+    }).join('')}</g><text x="520" y="218" ${A_TM} ${A_FS} font-size="9.5" ${A_B9} ~f${BP.accent}">${isRx93 ? '6 THANH PHẢI (R)' : 'CỤM CÁNH PHẢI (R)'}</text>
+<g>~K288" y="88" width="104" height="94" rx="4" ~f${BP.surface}" stroke="${BP.border}" ~w1.3" stroke-dasharray="4 2"/><text x="340" y="106" ${A_TM} ${A_FS} font-size="8.5" ${A_B9} ~f${BP.accent}">CHỐT KHÓA KÉP</text>${O(340, 128, p0Show)}${O(340, 154, p1Show)}<text x="340" y="174" ${A_TM} ${A_FS} font-size="7.8" font-weight="700" ~f${BP.muted}">${isRx93 ? 'Gài liên kết 5 khe/bên' : 'Gài chốt liên kết đôi cánh'}</text></g>`;
 }
 
 function drawActionBase(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const p0 = pickSlotPart(parts, 0, 0, 'F1', '1', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'F1', '4', isRx93);
   const p2 = pickSlotPart(parts, 4, 2, 'F2', '5', isRx93);
-  return `
-  ${panelBadge(16, 40, 'Đế Trưng Bày Action Base Chịu Lực & Khóa Cóc Ratchet')}
-
-  <g stroke="${BP.ink}" stroke-width="1.5" ${A_LJR}>
-    <polygon points="116,210 476,210 434,166 158,166" fill="url(#gNavy_${uid})"/>
-    <polygon points="154,200 438,200 412,174 180,174" fill="#334155"/>
-    <polygon points="274,174 304,174 368,78 338,78" fill="url(#gFrame_${uid})"/>
-    <polygon points="348,174 372,174 334,114 316,120" fill="url(#gFrame_${uid})"/>
-    <circle cx="326" cy="120" r="11" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.4"/>
-    <circle cx="326" cy="120" r="4" fill="url(#gGold_${uid})"/>
-    <path d="M 382 64 L 424 64 L 424 84 L 412 84 L 412 74 L 394 74 L 394 84 L 382 84 Z" fill="url(#gFrame_${uid})"/>
-  </g>
-  ${axisArrow(380, 74, 358, 80, uid, 3)}
-  ${axisArrow(326, 152, 326, 174, uid, 1)}
-  ${axisArrow(242, 134, 294, 134, uid, 2)}
-  ${optCallout(192, 134, p1, rm, 'middle', isRx93)}
-  ${optCallout(516, 192, p0, rm, 'middle', isRx93)}
-  ${optCallout(472, 74, p2, rm, 'middle', isRx93)}`;
+  return _`${panelBadge(16, 40, 'Đế Trưng Bày Action Base Chịu Lực & Khóa Cóc Ratchet')}
+<g ~S1.5" ${A_LJR}>~P116,210 476,210 434,166 158,166" ~N/>~P154,200 438,200 412,174 180,174" ~f#334155"/>~P274,174 304,174 368,78 338,78" ~F/>~P348,174 372,174 334,114 316,120" ~F/>~C326" cy="120" r="11" ~f#0f172a" stroke="#e2e8f0" ~w1.4"/>~C326" cy="120" r="4" ~G/>~HM 382 64 L 424 64 L 424 84 L 412 84 L 412 74 L 394 74 L 394 84 L 382 84 Z" ~F/></g>${A(380, 74, 358, 80, 3)}${A(326, 152, 326, 174, 1)}${A(242, 134, 294, 134, 2)}${O(192, 134, p1)}${O(516, 192, p0)}${O(472, 74, p2)}`;
 }
 
 function drawFinalLoadout(uid, parts, rm, ctx = {}) {
   const isRx93 = ctx.isRx93 !== false;
+  const [_, O, A] = _lx(uid, rm, isRx93);
   const p0 = pickSlotPart(parts, 0, 0, 'A3', '5', isRx93);
   const p1 = pickSlotPart(parts, 1, 1, 'G4', '4', isRx93);
   const p2 = pickSlotPart(parts, 2, 2, 'F3', '1', isRx93);
   const dorsalEquipmentSVG = isRx93
-    ? `<g stroke="${BP.ink}" stroke-width="1.15" ${A_LJR}>
-    ${[0, 1, 2, 3, 4, 5].map((i) => {
+    ? _`<g ~S1.15" ${A_LJR}>${[0, 1, 2, 3, 4, 5].map((i) => {
       const lx = 266 - i * 24;
       const ly = 54 + i * 7;
       const rx = 402 + i * 24;
-      return `
-        <rect x="${lx}" y="${ly}" width="16" height="100" rx="1.5" fill="url(#gWhite_${uid})"/>
-        <rect x="${lx + 3}" y="${ly + 14}" width="10" height="15" fill="url(#gGold_${uid})"/>
-        <rect x="${rx}" y="${ly}" width="16" height="100" rx="1.5" fill="url(#gWhite_${uid})"/>
-        <rect x="${rx + 3}" y="${ly + 14}" width="10" height="15" fill="url(#gGold_${uid})"/>
+      return _`
+        ~K${lx}" y="${ly}" width="16" height="100" rx="1.5" ~W/>
+        ~K${lx + 3}" y="${ly + 14}" width="10" height="15" ~G/>
+        ~K${rx}" y="${ly}" width="16" height="100" rx="1.5" ~W/>
+        ~K${rx + 3}" y="${ly + 14}" width="10" height="15" ~G/>
       `;
-    }).join('')}
-  </g>`
-    : `<g stroke="${BP.ink}" stroke-width="1.25" ${A_LJR}>
-    <polygon points="282,78 192,58 176,124 274,132" fill="url(#gFrame_${uid})"/>
-    <polygon points="398,78 488,58 504,124 406,132" fill="url(#gFrame_${uid})"/>
-    <polygon points="274,88 210,74 202,110 270,118" fill="url(#gWhite_${uid})"/>
-    <polygon points="406,88 470,74 478,110 410,118" fill="url(#gWhite_${uid})"/>
-  </g>`;
+    }).join('')}</g>`
+    : _`<g ~S1.25" ${A_LJR}>~P282,78 192,58 176,124 274,132" ~F/>~P398,78 488,58 504,124 406,132" ~F/>~P274,88 210,74 202,110 270,118" ~W/>~P406,88 470,74 478,110 410,118" ~W/></g>`;
 
-  return `
-  ${panelBadge(16, 40, isRx93 ? 'Hợp Thể Hoàn Thiện: RX-93 ν Gundam Double Fin Funnel Full-Loadout!' : 'Hợp Thể Hoàn Thiện: Trang Bị Full-Loadout & Đế Trưng Bày')}
-
-  <polygon points="236,204 444,204 420,186 260,186" fill="url(#gNavy_${uid})" stroke="${BP.ink}" stroke-width="1.4"/>
-
-  ${dorsalEquipmentSVG}
-
-  <g transform="translate(340, 126)" stroke="${BP.ink}" stroke-width="1.35" ${A_LJR}>
-    <polygon points="-8,-66 8,-66 10,-52 -10,-52" fill="url(#gWhite_${uid})"/>
-    <polygon points="-2,-58 -18,-74 -14,-76 0,-62 14,-76 18,-74 2,-58" fill="url(#gGold_${uid})"/>
-    <polygon points="-24,-50 24,-50 20,-16 -20,-16" fill="url(#gNavy_${uid})"/>
-    <rect x="-18" y="-40" width="10" height="9" fill="url(#gGold_${uid})"/>
-    <rect x="8" y="-40" width="10" height="9" fill="url(#gGold_${uid})"/>
-    <polygon points="-48,-54 -24,-50 -24,-32 -44,-30" fill="url(#gWhite_${uid})"/>
-    <polygon points="48,-54 24,-50 24,-32 44,-30" fill="url(#gWhite_${uid})"/>
-    <rect x="-46" y="-30" width="14" height="32" fill="url(#gWhite_${uid})"/>
-    <rect x="32" y="-30" width="14" height="32" fill="url(#gWhite_${uid})"/>
-    <polygon points="-82,-4 -42,-10 -40,2 -82,6" fill="url(#gNavy_${uid})"/>
-    <polygon points="40,-26 66,-22 62,18 46,30 34,12" fill="url(#gWhite_${uid})"/>
-    <polygon points="46,-16 58,-14 54,12 46,18 42,6" fill="url(#gNavy_${uid})"/>
-    <polygon points="-28,-16 28,-16 32,4 -32,4" fill="url(#gWhite_${uid})"/>
-    <polygon points="-26,4 -4,4 -12,60 -40,60" fill="url(#gWhite_${uid})"/>
-    <polygon points="26,4 4,4 12,60 40,60" fill="url(#gWhite_${uid})"/>
-    <polygon points="-46,60 -12,60 -14,70 -50,70" fill="url(#gNavy_${uid})"/>
-    <polygon points="46,60 12,60 14,70 50,70" fill="url(#gNavy_${uid})"/>
-  </g>
-
-  ${isRx93 ? `<line x1="116" y1="194" x2="146" y2="112" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5 3"/>
-  <line x1="564" y1="194" x2="534" y2="112" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5 3"/>` : ''}
-  ${axisArrow(242, 108, 286, 108, uid, 1)}
-  ${axisArrow(438, 108, 394, 108, uid, 2)}
-  ${optCallout(90, 214, p2, rm, 'middle', isRx93)}
-  ${optCallout(340, 220, p0, rm, 'middle', isRx93)}
-  ${optCallout(590, 214, p1, rm, 'middle', isRx93)}`;
+  return _`${panelBadge(16, 40, isRx93 ? 'Hợp Thể Hoàn Thiện: RX-93 ν Gundam Double Fin Funnel Full-Loadout!' : 'Hợp Thể Hoàn Thiện: Trang Bị Full-Loadout & Đế Trưng Bày')}
+~P236,204 444,204 420,186 260,186" ~N ~S1.4"/>
+${dorsalEquipmentSVG}
+<g transform="translate(340, 126)" ~S1.35" ${A_LJR}>~P-8,-66 8,-66 10,-52 -10,-52" ~W/>~P-2,-58 -18,-74 -14,-76 0,-62 14,-76 18,-74 2,-58" ~G/>~P-24,-50 24,-50 20,-16 -20,-16" ~N/>~K-18" y="-40" width="10" height="9" ~G/>~K8" y="-40" width="10" height="9" ~G/>~P-48,-54 -24,-50 -24,-32 -44,-30" ~W/>~P48,-54 24,-50 24,-32 44,-30" ~W/>~K-46" y="-30" width="14" height="32" ~W/>~K32" y="-30" width="14" height="32" ~W/>~P-82,-4 -42,-10 -40,2 -82,6" ~N/>~P40,-26 66,-22 62,18 46,30 34,12" ~W/>~P46,-16 58,-14 54,12 46,18 42,6" ~N/>~P-28,-16 28,-16 32,4 -32,4" ~W/>~P-26,4 -4,4 -12,60 -40,60" ~W/>~P26,4 4,4 12,60 40,60" ~W/>~P-46,60 -12,60 -14,70 -50,70" ~N/>~P46,60 12,60 14,70 50,70" ~N/></g>
+${isRx93 ? _`~L116" y1="194" x2="146" y2="112" stroke="#0284c7" ~w2.2" stroke-dasharray="5 3"/>
+  ~L564" y1="194" x2="534" y2="112" stroke="#0284c7" ~w2.2" stroke-dasharray="5 3"/>` : ''}${A(242, 108, 286, 108, 1)}${A(438, 108, 394, 108, 2)}${O(90, 214, p2)}${O(340, 220, p0)}${O(590, 214, p1)}`;
 }
 
 // Standalone generic multi-kit CAD blueprint drawer (kept OUTSIDE DIAGRAM_RENDERERS so
@@ -3130,20 +2146,20 @@ function rgbToSafeShapeHex(r, g, b) {
 }
 
 function shadePartColor(rawHex, mat = 'frame') {
-  if (mat === 'clear_green') return { top: '#6ee7b7', front: '#10b981', side: '#059669', seam: '#a7f3d0', op: '0.88' };
-  if (mat === 'clear_pink') return { top: '#fda4af', front: '#fb7185', side: '#e11d48', seam: '#fecdd3', op: '0.88' };
-  if (mat === 'clear_cyan') return { top: '#bae6fd', front: '#38bdf8', side: '#0284c7', seam: '#e0f2fe', op: '0.84' };
-  if (mat === 'metal') return { top: '#e2e8f0', front: '#cbd5e1', side: '#64748b', seam: '#475569', op: '1' };
+  if (mat === 'clear_green') return { top: '#6ee7b7', front: '#10b981', side: '#059669', seam: '#a7f3d0', recess: '#047857', accent: '#34d399', op: '0.88' };
+  if (mat === 'clear_pink') return { top: '#fda4af', front: '#fb7185', side: '#e11d48', seam: '#fecdd3', recess: '#be123c', accent: '#fb7185', op: '0.88' };
+  if (mat === 'clear_cyan') return { top: '#bae6fd', front: '#38bdf8', side: '#0284c7', seam: '#e0f2fe', recess: '#0369a1', accent: '#38bdf8', op: '0.84' };
+  if (mat === 'metal') return { top: '#e2e8f0', front: '#cbd5e1', side: '#64748b', seam: '#475569', recess: '#334155', accent: '#94a3b8', op: '1' };
   const [r, g, b] = parseHexRgb(rawHex, [100, 116, 139]);
   const luma = 0.299 * r + 0.587 * g + 0.114 * b;
   if (mat === 'gold') {
-    return { top: rgbToSafeShapeHex(r + 28, g + 26, b + 16), front: rgbToSafeShapeHex(r, g, b), side: rgbToSafeShapeHex(r * 0.74, g * 0.68, b * 0.62), seam: '#334155', op: '1' };
+    return { top: rgbToSafeShapeHex(r + 28, g + 26, b + 16), front: rgbToSafeShapeHex(r, g, b), side: rgbToSafeShapeHex(r * 0.74, g * 0.68, b * 0.62), seam: '#334155', recess: '#78350f', accent: '#dc2626', op: '1' };
   }
   if (mat === 'armor' || luma > 185) {
     const br = Math.min(224, r), bg = Math.min(230, g), bb = Math.min(238, b);
-    return { top: rgbToSafeShapeHex(br + 8, bg + 8, bb + 6), front: rgbToSafeShapeHex(br - 10, bg - 8, bb - 4), side: rgbToSafeShapeHex(br * 0.75, bg * 0.77, bb * 0.81), seam: '#64748b', op: '1' };
+    return { top: rgbToSafeShapeHex(br + 8, bg + 8, bb + 6), front: rgbToSafeShapeHex(br - 10, bg - 8, bb - 4), side: rgbToSafeShapeHex(br * 0.75, bg * 0.77, bb * 0.81), seam: '#64748b', recess: '#242b36', accent: '#dc2626', op: '1' };
   }
-  return { top: rgbToSafeShapeHex(r + 28, g + 30, b + 34), front: rgbToSafeShapeHex(r + 6, g + 7, b + 9), side: rgbToSafeShapeHex(r * 0.74, g * 0.74, b * 0.76), seam: '#94a3b8', op: '1' };
+  return { top: rgbToSafeShapeHex(r + 28, g + 30, b + 34), front: rgbToSafeShapeHex(r + 6, g + 7, b + 9), side: rgbToSafeShapeHex(r * 0.74, g * 0.74, b * 0.76), seam: '#94a3b8', recess: '#0f172a', accent: '#dc2626', op: '1' };
 }
 
 function classifyRx93Part(sc, sec, r, p, mat) {
@@ -3692,6 +2708,556 @@ function renderRx93ExplodedStepScene(uid, normParts, rm, ctx = {}) {
   return `\n  ${out.join('\n  ')}`;
 }
 
+// ---------------------------------------------------------------------------
+// 4B. Option C External Modular 2D CAD Blueprint Registry & Renderer
+// ---------------------------------------------------------------------------
+
+const KIT_2D_ARTWORK_REGISTRY = new Map();
+const RE_SAFE_SVG_PATH_D = /^[MmLlHhVvCcSsQqTtAaZz0-9.,+\-\s]+$/;
+const RE_SAFE_SVG_DASH = /^[0-9.,\s]+$/;
+const FORBIDDEN_LIGHT_NAMES = new Set([
+  'white', 'snow', 'ivory', 'ghostwhite', 'whitesmoke',
+  'floralwhite', 'seashell', 'mintcream', 'azure', 'aliceblue',
+]);
+
+export function registerKit2DArtwork(kitId, diagramPack) {
+  const normId = safeStr(kitId).trim().toLowerCase();
+  if (!normId || isForbiddenProtoKey(normId)) {
+    return { kitId: '', stepCount: 0 };
+  }
+  if (diagramPack == null) {
+    KIT_2D_ARTWORK_REGISTRY.delete(normId);
+    return { kitId: normId, stepCount: 0 };
+  }
+  const packObj = asObj(diagramPack);
+  const rawSteps = ownProp(packObj, 'steps', null);
+  if (!rawSteps || typeof rawSteps !== 'object' || isArr(rawSteps)) {
+    return { kitId: normId, stepCount: 0 };
+  }
+  const cleanSteps = Object.create(null);
+  let stepCount = 0;
+  for (const [k, v] of safeEntries(rawSteps, 512)) {
+    const stepKey = safeStr(k).trim();
+    if (!stepKey || isForbiddenProtoKey(stepKey)) continue;
+    if (!v || typeof v !== 'object' || isArr(v)) continue;
+    cleanSteps[stepKey] = v;
+    stepCount += 1;
+  }
+  if (stepCount === 0) {
+    return { kitId: normId, stepCount: 0 };
+  }
+  KIT_2D_ARTWORK_REGISTRY.set(normId, {
+    schemaVersion: safeStr(ownProp(packObj, 'schemaVersion', '1.0')).trim() || '1.0',
+    kitId: normId,
+    viewBox: safeStr(ownProp(packObj, 'viewBox', '0 0 680 270')).trim() || '0 0 680 270',
+    steps: cleanSteps,
+    stepCount,
+  });
+  return { kitId: normId, stepCount };
+}
+
+export function getRegisteredKit2DArtwork(kitId) {
+  const normId = safeStr(kitId).trim().toLowerCase();
+  if (!normId || isForbiddenProtoKey(normId)) return null;
+  return KIT_2D_ARTWORK_REGISTRY.get(normId) || null;
+}
+
+function safeSvgPathD(raw) {
+  const s = sliceSafe(safeStr(raw).trim(), 4096);
+  return (s && RE_SAFE_SVG_PATH_D.test(s)) ? s : '';
+}
+
+function safeSvgDash(raw) {
+  const s = sliceSafe(safeStr(raw).trim(), 64);
+  return (s && RE_SAFE_SVG_DASH.test(s) && /\d/.test(s)) ? s : '';
+}
+
+function isForbiddenLightColor(c) {
+  const lo = c.toLowerCase();
+  if (FORBIDDEN_SHAPE_HEX.has(lo) || FORBIDDEN_LIGHT_NAMES.has(lo)) return true;
+  if (lo[0] === '#') {
+    const [r, g, b] = parseHexRgb(lo, [0, 0, 0]);
+    return 0.299 * r + 0.587 * g + 0.114 * b >= 245;
+  }
+  const rgbM = lo.match(/^rgba?\(\s*([\d.]+%?)[,\s]+([\d.]+%?)[,\s]+([\d.]+%?)/);
+  if (rgbM) {
+    const ch = rgbM.slice(1, 4).map((v) => (v.endsWith('%') ? parseFloat(v) * 2.55 : parseFloat(v)));
+    return 0.299 * ch[0] + 0.587 * ch[1] + 0.114 * ch[2] >= 245;
+  }
+  const hslM = lo.match(/^hsla?\(\s*[\d.]+(?:deg|rad|grad|turn)?[,\s]+[\d.]+%[,\s]+([\d.]+)%/);
+  return Boolean(hslM && parseFloat(hslM[1]) >= 96);
+}
+
+function safeCadFill(val, fallback = '#94a3b8') {
+  const c = safeColor(val, fallback);
+  return isForbiddenLightColor(c) ? '#dce3ee' : c;
+}
+
+function resolveCadShade(shade, sh, rawColor) {
+  if (rawColor) return safeCadFill(rawColor, sh.front);
+  const s = safeStr(shade).trim().toLowerCase();
+  if (s === 'top') return sh.top;
+  if (s === 'side') return sh.side;
+  if (s === 'recess') return sh.recess || '#1e293b';
+  if (s === 'seam') return sh.seam;
+  if (s === 'accent') return sh.accent || '#dc2626';
+  if (s === 'clear') return sh.top;
+  if (s === 'canvas') return BP.canvas;
+  if (s === 'ink') return BP.ink;
+  if (s === 'muted') return BP.muted;
+  return sh.front;
+}
+
+function renderCadLayer(layer, sh, defSw = 1.15) {
+  const lObj = asObj(layer);
+  const d = safeSvgPathD(ownProp(lObj, 'd', ''));
+  if (!d) return '';
+  const t = safeStr(ownProp(lObj, 't', 'p')).trim().toLowerCase();
+  const shade = safeStr(ownProp(lObj, 'shade', '')).trim().toLowerCase();
+  const rawColor = safeStr(ownProp(lObj, 'color', '')).trim();
+  const rawOp = ownProp(lObj, 'opacity', null);
+  const dash = safeSvgDash(ownProp(lObj, 'dash', ''));
+  const dashAttr = dash ? ` stroke-dasharray="${dash}"` : '';
+  if (t === 'l') {
+    const sw = Math.max(0.35, Math.min(3.5, safeNum(ownProp(lObj, 'sw', 0.68), 0.68)));
+    const stCol = rawColor
+      ? safeCadFill(rawColor, sh.seam)
+      : (shade === 'ink' ? BP.ink : shade === 'accent' ? BP.accent : shade === 'recess' ? (sh.recess || BP.ink) : sh.seam);
+    const op = rawOp != null ? Math.max(0.1, Math.min(1, safeNum(rawOp, 0.88))) : 0.88;
+    return `<path d="${d}" fill="none" stroke="${stCol}" stroke-width="${r1(sw)}" opacity="${r1(op)}"${dashAttr}/>`;
+  }
+  const fill = resolveCadShade(shade || (t === 'h' ? 'recess' : 'front'), sh, rawColor);
+  const stMode = safeStr(ownProp(lObj, 'stroke', '')).trim().toLowerCase();
+  const stCol = stMode === 'none' ? 'none' : stMode === 'muted' ? BP.muted : stMode === 'seam' ? sh.seam : stMode === 'recess' ? (sh.recess || '#242b36') : BP.ink;
+  const sw = stMode === 'none' ? 0 : Math.max(0.4, Math.min(3.0, safeNum(ownProp(lObj, 'sw', t === 'h' ? 0.8 : defSw), t === 'h' ? 0.8 : defSw)));
+  let opAttr = '';
+  if (rawOp != null) {
+    opAttr = ` fill-opacity="${Math.max(0.1, Math.min(1, safeNum(rawOp, 1))).toFixed(2)}"`;
+  } else if (shade === 'clear') {
+    opAttr = ' fill-opacity="0.78"';
+  } else if (sh.op !== '1' && t !== 'h') {
+    opAttr = ` fill-opacity="${sh.op}"`;
+  }
+  return `<path d="${d}" fill="${fill}"${opAttr} stroke="${stCol}"${sw ? ` stroke-width="${r1(sw)}"` : ''}${dashAttr}/>`;
+}
+
+function isBespokeStepCompatible(stepArt, normParts, stepObj, rm) {
+  const art = asObj(stepArt);
+  const artParts = asArr(ownProp(art, 'parts', null), 128);
+  const liveSet = new Set();
+  for (let i = 0; i < normParts.length; i++) {
+    const p = normParts[i];
+    const info = getRunnerInfo(p.runner, rm, true);
+    const pid = sliceSafe(safeStr(p.part).trim(), 32) || '1';
+    liveSet.add(`${info.code}(${pid})`);
+  }
+  const artSet = new Set();
+  for (let i = 0; i < artParts.length; i++) {
+    const ap = asObj(artParts[i]);
+    const r = safeStr(ownProp(ap, 'runner', '')).trim().toUpperCase();
+    const pid = sliceSafe(safeStr(ownProp(ap, 'part', '')).trim(), 32);
+    if (!r || !pid) return false;
+    artSet.add(`${r}(${pid})`);
+  }
+  if (liveSet.size !== artSet.size) return false;
+  for (const c of liveSet) {
+    if (!artSet.has(c)) return false;
+  }
+  const rawMs = ownProp(asObj(stepObj), 'microSteps', null);
+  if (isArr(rawMs) && rawMs.length > 0) {
+    const msCount = asArr(rawMs, 8).filter((m) => m != null && (typeof m === 'string' || (typeof m === 'object' && !isArr(m)))).length;
+    const artBays = asArr(ownProp(art, 'bays', null), 8).filter((b) => typeof ownProp(asObj(b), 'order', null) === 'number');
+    if (msCount > 0 && artBays.length > 0 && msCount !== artBays.length) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function cadBoxesHit(ax, ay, aw, ah, boxes, pad = 1.5) {
+  for (let i = 0; i < boxes.length; i++) {
+    const b = boxes[i];
+    if (ax - pad < b.x2 && ax + aw + pad > b.x && ay - pad < b.y2 && ay + ah + pad > b.y) return true;
+  }
+  return false;
+}
+
+function renderRx93BespokeCADScene(uid, normParts, rm, ctx) {
+  const stepArt = asObj(ctx.bespokeStep);
+  const stepCode = safeStr(ctx.stepCode || ownProp(stepArt, 'step', '1-1')).trim() || '1-1';
+  const decalMode = ctx.decalMode || 'step';
+  const activeTrap = ctx.internalDecalTrap;
+  const showFooter = Boolean(ctx.showFooterPills);
+  const X_MIN = 14, X_MAX = 666, Y_TOP = 39, Y_BOT = showFooter ? 230 : 254;
+
+  const rawBays = asArr(ownProp(stepArt, 'bays', null), 8);
+  const rawHosts = asArr(ownProp(stepArt, 'hosts', null), 128);
+  const rawInsets = asArr(ownProp(stepArt, 'insets', null), 8);
+  const rawParts = asArr(ownProp(stepArt, 'parts', null), 128);
+  const rawArrows = asArr(ownProp(stepArt, 'arrows', null), 64);
+  const rawSymbols = asArr(ownProp(stepArt, 'symbols', null), 32);
+  const rawDecals = asArr(ownProp(stepArt, 'decalAnchors', null), 16);
+
+  // Detect whether authored layout extends below footer safe line (230px); only scale Y when needed!
+  let maxAuthY = 0;
+  for (const p of rawParts) {
+    const ly = safeNum(ownProp(asObj(p), 'ly', 0), 0);
+    if (ly + 16 > maxAuthY) maxAuthY = ly + 16;
+  }
+  for (const ins of rawInsets) {
+    const io = asObj(ins);
+    const iy0 = Math.max(55, Math.min(240, safeNum(ownProp(io, 'y', 58), 58)));
+    const ih0 = Math.max(24, Math.min(200, safeNum(ownProp(io, 'h', 80), 80)));
+    if (iy0 + ih0 > maxAuthY) maxAuthY = iy0 + ih0;
+  }
+  for (const sym of rawSymbols) {
+    const sy = safeNum(ownProp(asObj(sym), 'y', 0), 0) + 9;
+    if (sy > maxAuthY) maxAuthY = sy;
+  }
+  for (const da of rawDecals) {
+    const dy = safeNum(ownProp(asObj(da), 'by', 0), 0) + 12;
+    if (dy > maxAuthY) maxAuthY = dy;
+  }
+  const compressY = showFooter && maxAuthY > 230.5;
+  const syFactor = 174 / 198;
+  const mapY = (y) => (compressY ? r1(56 + (y - 56) * syFactor) : r1(y));
+  if (ctx.outBespokeYMap && typeof ctx.outBespokeYMap === 'object') {
+    ctx.outBespokeYMap.compressY = compressY;
+    ctx.outBespokeYMap.mapY = mapY;
+  }
+
+  const out = [];
+  const uiBoxes = [
+    { x: 7, y: 35, x2: 13, y2: 41 },
+    { x: 667, y: 35, x2: 673, y2: 41 },
+    { x: 7, y: (showFooter ? 228 : 260) - 3, x2: 13, y2: (showFooter ? 228 : 260) + 3 },
+    { x: 667, y: (showFooter ? 228 : 260) - 3, x2: 673, y2: (showFooter ? 228 : 260) + 3 },
+  ];
+
+  // 1. Bay headers & dashed vertical dividers (snapshot once to prevent throwing getters on sort)
+  const bays = [];
+  for (let bi = 0; bi < rawBays.length; bi++) {
+    const bo = asObj(rawBays[bi]);
+    const bx0 = safeNum(ownProp(bo, 'x', NaN), NaN);
+    const bw0 = safeNum(ownProp(bo, 'w', 0), 0);
+    if (!Number.isFinite(bx0) || bw0 <= 10) continue;
+    const rawOrd = ownProp(bo, 'order', null);
+    bays.push({
+      x: bx0,
+      w: bw0,
+      order: (typeof rawOrd === 'number' && Number.isFinite(rawOrd)) ? rawOrd : null,
+      title: safeStr(ownProp(bo, 'title', '')).trim(),
+    });
+  }
+  bays.sort((a, b) => a.x - b.x);
+  for (let bi = 0; bi < bays.length; bi++) {
+    const b = bays[bi];
+    const bx = Math.max(X_MIN, Math.min(X_MAX - 20, b.x));
+    const bw = Math.max(20, Math.min(X_MAX - bx, b.w));
+    if (bi < bays.length - 1) {
+      const divX = r1((bx + bw + bays[bi + 1].x) / 2);
+      out.push(sLine(divX, Y_TOP, divX, Y_BOT, BP.border, 1, ' stroke-dasharray="4 3"'));
+    }
+    if (b.order != null) {
+      out.push(rx93BayHeaderBadge(bx + 2, Y_TOP, bw - 4, b.order, b.title));
+      const hw = Math.max(46, Math.min(bw - 4, Math.ceil(estimateTextPx(b.title, 8)) + 25));
+      uiBoxes.push({ x: bx + 2, y: Y_TOP, x2: bx + 2 + hw, y2: Y_TOP + 15 });
+    } else if (b.title) {
+      const hw = Math.max(54, Math.min(bw - 4, Math.ceil(estimateTextPx(b.title, 7.9)) + 14));
+      out.push(`<g class="bp-bay-header">${sRect(r1(bx + 2), Y_TOP, r1(hw), 15, 3, BP.surfaceAlt, ` stroke="${BP.border}" stroke-width="0.9"`)}<text x="${r1(bx + 2 + hw / 2)}" y="${Y_TOP + 10.5}" ${A_TM} font-family="${F_MONO}" font-size="7.9" ${A_B9} fill="${BP.ink}">${esc(truncToPx(b.title, hw - 8, 7.9))}</text></g>`);
+      uiBoxes.push({ x: bx + 2, y: Y_TOP, x2: bx + 2 + hw, y2: Y_TOP + 15 });
+    }
+  }
+
+  // 2. Pure vector geometry pass (hosts + inset paths + parts + arrows)
+  const geo = [];
+  for (let hi = 0; hi < rawHosts.length; hi++) {
+    const h = asObj(rawHosts[hi]);
+    const hRunner = safeStr(ownProp(h, 'runner', '')).trim();
+    const hInfo = hRunner ? getRunnerInfo(hRunner, rm, true) : null;
+    const hSh = hInfo ? shadePartColor(hInfo.color, hInfo.mat) : { top: BP.surfaceAlt, front: BP.surfaceAlt, side: '#94a3b8', seam: BP.muted, recess: '#334155', accent: '#dc2626', op: '0.68' };
+    const hLayers = asArr(ownProp(h, 'layers', null), 32);
+    if (hLayers.length > 0) {
+      const hOp = ownProp(h, 'opacity', null);
+      const opAttr = hOp != null ? ` opacity="${Math.max(0.2, Math.min(1, safeNum(hOp, 0.85))).toFixed(2)}"` : '';
+      const inner = hLayers.map((ly) => renderCadLayer(ly, hSh, 0.95)).filter(Boolean).join('');
+      if (inner) geo.push(`<g class="bp-host"${opAttr} stroke-linejoin="round" stroke-linecap="round">${inner}</g>`);
+      continue;
+    }
+    const d = safeSvgPathD(ownProp(h, 'd', ''));
+    if (!d) continue;
+    const ht = safeStr(ownProp(h, 't', 'p')).trim().toLowerCase();
+    const strokeKind = safeStr(ownProp(h, 'stroke', 'muted')).trim().toLowerCase();
+    const stCol = strokeKind === 'none' ? 'none' : strokeKind === 'ink' ? BP.ink : strokeKind === 'seam' ? hSh.seam : BP.muted;
+    const sw = strokeKind === 'none' ? 0 : Math.max(0.4, Math.min(2.2, safeNum(ownProp(h, 'sw', ht === 'l' ? 0.65 : 0.95), 0.95)));
+    const dash = safeSvgDash(ownProp(h, 'dash', ''));
+    const dashAttr = dash ? ` stroke-dasharray="${dash}"` : '';
+    const op = Math.max(0.18, Math.min(1, safeNum(ownProp(h, 'opacity', hRunner ? 0.8 : 0.64), 0.64)));
+    if (ht === 'l') {
+      geo.push(`<path class="bp-host" d="${d}" fill="none" stroke="${stCol}" stroke-width="${r1(sw)}" opacity="${op.toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"${dashAttr}/>`);
+    } else {
+      const shade = safeStr(ownProp(h, 'shade', '')).trim().toLowerCase();
+      const rawColor = safeStr(ownProp(h, 'color', '')).trim();
+      const fill = (hRunner || shade || rawColor) ? resolveCadShade(shade || 'front', hSh, rawColor) : BP.surfaceAlt;
+      geo.push(`<path class="bp-host" d="${d}" fill="${fill}" fill-opacity="${op.toFixed(2)}" stroke="${stCol}"${sw ? ` stroke-width="${r1(sw)}"` : ''} stroke-linejoin="round" stroke-linecap="round"${dashAttr}/>`);
+    }
+  }
+
+  // 3. 2D Orthographic Cutaway / Elevation Insets (outer frame at root coords so extractSceneUiObstacles tracks exact box)
+  const insetGeo = [];
+  for (let ii = 0; ii < rawInsets.length; ii++) {
+    const ins = asObj(rawInsets[ii]);
+    const ix = Math.max(X_MIN, Math.min(X_MAX - 24, safeNum(ownProp(ins, 'x', 456), 456)));
+    const rawIy = Math.max(55, Math.min(Y_BOT - 24, safeNum(ownProp(ins, 'y', 58), 58)));
+    const iy = Math.min(Y_BOT - 24, mapY(rawIy));
+    const iw = Math.max(24, Math.min(X_MAX - ix, safeNum(ownProp(ins, 'w', 120), 120)));
+    const rawIh = Math.max(24, Math.min(200, safeNum(ownProp(ins, 'h', 80), 80)));
+    const ih = Math.max(12, Math.min(Y_BOT - iy, compressY ? r1(rawIh * syFactor) : r1(rawIh)));
+    const title = safeStr(ownProp(ins, 'title', '') || ownProp(ins, 'label', '')).trim();
+    let titleSVG = '';
+    if (title) {
+      const tw = Math.max(28, Math.min(iw - 4, Math.ceil(estimateTextPx(title, 7.1)) + 8));
+      titleSVG = `${sRect(r1(ix + 2), r1(iy + 2), r1(tw), 11.5, 2.5, BP.surfaceAlt, ` stroke="${BP.border}" stroke-width="0.7"`)}${`<text x="${r1(ix + 2 + tw / 2)}" y="${r1(iy + 10)}" ${A_TM} font-family="${F_SANS}" font-size="7.1" ${A_B8} fill="${BP.ink}">${esc(truncToPx(title, tw - 4, 7.1))}</text>`}`;
+    }
+    out.push(`<g class="bp-inset">${sRect(r1(ix), r1(iy), r1(iw), r1(ih), 3.5, BP.surface, ` fill-opacity="0.92" stroke="${BP.border}" stroke-width="0.95" stroke-dasharray="3 2"`)}${titleSVG}</g>`);
+    uiBoxes.push({ x: ix, y: iy, x2: ix + iw, y2: iy + ih });
+
+    const iPaths = asArr(ownProp(ins, 'paths', null), 64);
+    const defaultSh = { top: '#e2e8f0', front: '#cbd5e1', side: '#94a3b8', seam: '#64748b', recess: '#242b36', accent: '#dc2626', op: '1' };
+    const iPartsSVG = iPaths.map((p) => {
+      const po = asObj(p);
+      const pr = safeStr(ownProp(po, 'runner', '')).trim();
+      const pSh = pr ? shadePartColor(getRunnerInfo(pr, rm, true).color, getRunnerInfo(pr, rm, true).mat) : defaultSh;
+      return renderCadLayer(po, pSh, 0.9);
+    }).filter(Boolean).join('');
+    if (iPartsSVG) insetGeo.push(`<g class="bp-inset-geo" stroke-linejoin="round" stroke-linecap="round">${iPartsSVG}</g>`);
+  }
+
+  // 4. Physical Multi-Layer CAD Parts
+  const livePartMap = new Map();
+  for (let i = 0; i < normParts.length; i++) {
+    const p = normParts[i];
+    const info = getRunnerInfo(p.runner, rm, true);
+    const pid = sliceSafe(safeStr(p.part).trim(), 32) || '1';
+    livePartMap.set(`${info.code}(${pid})`, { runner: info.code, part: pid, qty: p.qty, info });
+  }
+
+  const partRecords = [];
+  for (let pi = 0; pi < rawParts.length; pi++) {
+    const bp = asObj(rawParts[pi]);
+    const rawR = safeStr(ownProp(bp, 'runner', '')).trim();
+    const rawP = sliceSafe(safeStr(ownProp(bp, 'part', '')).trim(), 32) || '1';
+    const info = getRunnerInfo(rawR, rm, true);
+    const code = `${info.code}(${rawP})`;
+    const live = livePartMap.get(code);
+    const qty = live ? live.qty : safeQty(ownProp(bp, 'qty', 1));
+    const sh = shadePartColor(info.color, info.mat);
+    const layers = asArr(ownProp(bp, 'layers', null), 32);
+    const layersSVG = layers.map((ly) => renderCadLayer(ly, sh, 1.15)).filter(Boolean).join('');
+    if (layersSVG) {
+      geo.push(`<g class="bp-part-geo" data-geo-code="${esc(code)}" stroke-linejoin="round" stroke-linecap="round">${layersSVG}</g>`);
+    }
+    partRecords.push({
+      runner: info.code,
+      part: rawP,
+      qty,
+      sub: Math.max(1, Math.min(Math.max(1, bays.length), Math.round(safeNum(ownProp(bp, 'sub', 1), 1)))),
+      ax: safeNum(ownProp(bp, 'ax', NaN), NaN),
+      ay: safeNum(ownProp(bp, 'ay', NaN), NaN),
+      lx: safeNum(ownProp(bp, 'lx', 18), 18),
+      ly: safeNum(ownProp(bp, 'ly', 60), 60),
+    });
+  }
+
+  if (compressY) {
+    out.push(`<g transform="translate(0,56) scale(1,${syFactor.toFixed(4)}) translate(0,-56)">${insetGeo.join('')}${geo.join('')}</g>`);
+  } else {
+    if (insetGeo.length) out.push(insetGeo.join('\n  '));
+    if (geo.length) out.push(geo.join('\n  '));
+  }
+
+  // 5. Exploded Peg-to-Socket Mating Arrows & 45° Dark Diamonds ◆1..◆5
+  for (let ai = 0; ai < rawArrows.length; ai++) {
+    const ar = asObj(rawArrows[ai]);
+    const x1 = Math.max(X_MIN, Math.min(X_MAX, safeNum(ownProp(ar, 'x1', NaN), NaN)));
+    const y1 = mapY(Math.max(Y_TOP, Math.min(258, safeNum(ownProp(ar, 'y1', NaN), NaN))));
+    const x2 = Math.max(X_MIN, Math.min(X_MAX, safeNum(ownProp(ar, 'x2', NaN), NaN)));
+    const y2 = mapY(Math.max(Y_TOP, Math.min(258, safeNum(ownProp(ar, 'y2', NaN), NaN))));
+    if (!Number.isFinite(x1) || !Number.isFinite(y1) || !Number.isFinite(x2) || !Number.isFinite(y2)) continue;
+    const style = safeStr(ownProp(ar, 'style', 'mate')).trim().toLowerCase();
+    const isAccent = style === 'accent';
+    const isSky = style === 'slide' || style === 'sky';
+    const isSolid = style === 'solid';
+    const strokeCol = isAccent ? BP.accent : isSky ? '#0284c7' : BP.ink;
+    const marker = isAccent ? `url(#arrRed_${uid})` : isSky ? `url(#arrSky_${uid})` : `url(#arrInk_${uid})`;
+    const dashAttr = isSolid ? '' : ' stroke-dasharray="3.5 2"';
+    const rawCx = ownProp(ar, 'cx', null);
+    const rawCy = ownProp(ar, 'cy', null);
+    const cxNum = rawCx != null ? safeNum(rawCx, NaN) : NaN;
+    const cyNum = rawCy != null ? safeNum(rawCy, NaN) : NaN;
+    let arrowPath;
+    let mx = (x1 + x2) / 2;
+    let my = (y1 + y2) / 2;
+    if (Number.isFinite(cxNum) && Number.isFinite(cyNum)) {
+      const cx = Math.max(X_MIN, Math.min(X_MAX, cxNum));
+      const cy = mapY(Math.max(Y_TOP, Math.min(258, cyNum)));
+      const qd = `M ${r1(x1)} ${r1(y1)} Q ${r1(cx)} ${r1(cy)} ${r1(x2)} ${r1(y2)}`;
+      arrowPath = `<path d="${qd}" fill="none" stroke="${BP.surface}" stroke-width="3.2" stroke-opacity="0.88" stroke-linecap="round"/><path d="${qd}" fill="none" stroke="${strokeCol}" stroke-width="1.35"${dashAttr} marker-end="${marker}"/>`;
+      mx = 0.25 * x1 + 0.5 * cx + 0.25 * x2;
+      my = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
+    } else {
+      arrowPath = `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${BP.surface}" stroke-width="3.2" stroke-opacity="0.88" stroke-linecap="round"/><line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${strokeCol}" stroke-width="1.35"${dashAttr} marker-end="${marker}"/>`;
+    }
+    const rawDx = ownProp(ar, 'dx', null);
+    const rawDy = ownProp(ar, 'dy', null);
+    const dxNum = rawDx != null ? safeNum(rawDx, NaN) : NaN;
+    const dyNum = rawDy != null ? safeNum(rawDy, NaN) : NaN;
+    if (Number.isFinite(dxNum)) mx = Math.max(X_MIN + 7, Math.min(X_MAX - 7, dxNum));
+    if (Number.isFinite(dyNum)) my = mapY(Math.max(58, Math.min(248, dyNum)));
+    const numStr = safeStr(ownProp(ar, 'num', '')).trim();
+    let diamSVG = '';
+    if (numStr !== '') {
+      const dm = 6.8;
+      const dFill = isAccent ? BP.accent : BP.ink;
+      const tFill = isAccent ? '#ffffff' : BP.surface;
+      diamSVG = `<polygon points="${r1(mx)},${r1(my - dm)} ${r1(mx + dm)},${r1(my)} ${r1(mx)},${r1(my + dm)} ${r1(mx - dm)},${r1(my)}" fill="${dFill}" stroke="${BP.surface}" stroke-width="0.9"/><text x="${r1(mx)}" y="${r1(my + 2.9)}" ${A_TM} ${A_FS} font-size="8.2" ${A_B9} fill="${tFill}">${esc(numStr)}</text>`;
+    }
+    out.push(`<g class="bp-mate-arrow">${arrowPath}${diamSVG}</g>`);
+  }
+
+  // 6. Technical Symbols & Module Tags
+  let hasCombineTag = false;
+  for (let si = 0; si < rawSymbols.length; si++) {
+    const sym = asObj(rawSymbols[si]);
+    const kind = safeStr(ownProp(sym, 'kind', 'subref')).trim().toLowerCase();
+    const sx = Math.max(X_MIN + 8, Math.min(X_MAX - 8, safeNum(ownProp(sym, 'x', 120), 120)));
+    const sy = mapY(Math.max(58, Math.min(250, safeNum(ownProp(sym, 'y', 90), 90))));
+    const text = safeStr(ownProp(sym, 'text', '')).trim();
+    if (!text) continue;
+    if (text.includes(`HỢP THỂ ${stepCode}`)) hasCombineTag = true;
+    if (kind === 'pe') {
+      const w = Math.max(30, Math.min(96, Math.ceil(estimateTextPx(text, 7.6)) + 10));
+      const rx = Math.max(X_MIN, Math.min(X_MAX - w, sx - w / 2));
+      const ry = Math.max(56, Math.min(Y_BOT - 14, sy - 7));
+      out.push(`<g class="bp-sym-pe">${sRect(r1(rx), r1(ry), r1(w), 14, 3, BP.amberBg, ' stroke="#D98A1A" stroke-width="1"')}<text x="${r1(rx + w / 2)}" y="${r1(ry + 9.8)}" ${A_TM} ${A_FM} font-size="7.6" ${A_B9} fill="${BP.amberInk}">${esc(truncToPx(text, Math.max(16, w - 8), 7.5))}</text></g>`);
+      uiBoxes.push({ x: rx, y: ry, x2: rx + w, y2: ry + 14 });
+    } else if (kind === 'mirror') {
+      const lbl = text.includes('◪') ? text : `◪ ${text}`;
+      const w = Math.max(34, Math.min(110, Math.ceil(estimateTextPx(lbl, 7.5)) + 10));
+      const rx = Math.max(X_MIN, Math.min(X_MAX - w, sx - w / 2));
+      const ry = Math.max(56, Math.min(Y_BOT - 14, sy - 7));
+      out.push(`<g class="bp-sym-mirror">${sRect(r1(rx), r1(ry), r1(w), 14, 3, BP.surfaceAlt, ` stroke="${BP.border}" stroke-width="0.95"`)}<text x="${r1(rx + w / 2)}" y="${r1(ry + 9.8)}" ${A_TM} ${A_FM} font-size="7.5" ${A_B8} fill="${BP.ink}">${esc(truncToPx(lbl, Math.max(16, w - 8), 7.5))}</text></g>`);
+      uiBoxes.push({ x: rx, y: ry, x2: rx + w, y2: ry + 14 });
+    } else if (kind === 'fit') {
+      const lbl = text.includes('⊗') ? text : `⊗ ${text}`;
+      const w = Math.max(34, Math.min(110, Math.ceil(estimateTextPx(lbl, 7.5)) + 10));
+      const rx = Math.max(X_MIN, Math.min(X_MAX - w, sx - w / 2));
+      const ry = Math.max(56, Math.min(Y_BOT - 14, sy - 7));
+      out.push(`<g class="bp-sym-fit">${sRect(r1(rx), r1(ry), r1(w), 14, 3, BP.surface, ` stroke="${BP.accent}" stroke-width="1"`)}<text x="${r1(rx + w / 2)}" y="${r1(ry + 9.8)}" ${A_TM} ${A_FM} font-size="7.5" ${A_B9} fill="${BP.accent}">${esc(truncToPx(lbl, Math.max(16, w - 8), 7.5))}</text></g>`);
+      uiBoxes.push({ x: rx, y: ry, x2: rx + w, y2: ry + 14 });
+    } else if (ownProp(sym, 'splitRef', false)) {
+      out.push(`<text class="bp-split-ref" x="${r1(sx)}" y="${r1(sy)}" ${A_TM} font-family="${F_MONO}" font-size="7.3" ${A_B8} fill="${BP.muted}">${esc(text)}</text>`);
+    } else if (ownProp(sym, 'bare', false)) {
+      out.push(`<text x="${r1(sx)}" y="${r1(sy)}" ${A_TM} ${A_FMS} font-size="7.4" ${A_B9} fill="${BP.muted}">${esc(text)}</text>`);
+    } else {
+      const maxW = Math.max(46, Math.min(200, safeNum(ownProp(sym, 'maxW', 124), 124)));
+      const tone = safeStr(ownProp(sym, 'tone', 'default')).trim().toLowerCase();
+      const w = Math.max(40, Math.min(maxW, Math.ceil(estimateTextPx(text, 7.5)) + 12));
+      const rx = Math.max(X_MIN, Math.min(X_MAX - w, sx - w / 2));
+      const cy = Math.max(63.5, Math.min(Y_BOT - 7.5, sy));
+      out.push(rx93ModuleTag(sx, cy, text, maxW, tone));
+      uiBoxes.push({ x: rx, y: cy - 7.5, x2: rx + w, y2: cy + 7.5 });
+    }
+  }
+  if (partRecords.length === 0 && !hasCombineTag) {
+    const tagTxt = `✓ HỢP THỂ ${stepCode}`;
+    const tw = Math.max(40, Math.min(128, Math.ceil(estimateTextPx(tagTxt, 7.5)) + 12));
+    const tcx = Math.min(X_MAX - tw / 2, 602);
+    const tcy = Y_BOT - 9;
+    out.push(rx93ModuleTag(tcx, tcy, tagTxt, 128, 'emerald'));
+    uiBoxes.push({ x: tcx - tw / 2, y: tcy - 7.5, x2: tcx + tw / 2, y2: tcy + 7.5 });
+  }
+
+  // 7. Compact Non-Overlapping [data-part-code] Callouts (TOPMOST)
+  const pillH = compressY ? 15 : 16;
+  for (let pi = 0; pi < partRecords.length; pi++) {
+    const p = partRecords[pi];
+    const { w } = measureCalloutPill(p.runner, p.part, p.qty, rm, true);
+    const bay = bays[p.sub - 1] || { x: X_MIN, w: X_MAX - X_MIN };
+    const minRx = Math.max(12, safeNum(bay.x, X_MIN) - 2);
+    const maxRx = Math.min(668 - w, safeNum(bay.x, X_MIN) + safeNum(bay.w, 652) - w + 2);
+    let rx = Math.max(12, Math.min(668 - w, p.lx));
+    let ry = Math.max(56, Math.min(Y_BOT - pillH, mapY(p.ly)));
+    if (cadBoxesHit(rx, ry, w, pillH, uiBoxes, 1.2)) {
+      const deltas = [[0, -18], [0, 18], [0, -10], [0, 10], [-14, 0], [14, 0], [-28, 0], [28, 0], [0, -30], [0, 30]];
+      for (const [dx, dy] of deltas) {
+        const cx0 = Math.max(minRx, Math.min(Math.max(minRx, maxRx), rx + dx));
+        const cy0 = Math.max(56, Math.min(Y_BOT - pillH, ry + dy));
+        if (!cadBoxesHit(cx0, cy0, w, pillH, uiBoxes, 1.2)) {
+          rx = cx0;
+          ry = cy0;
+          break;
+        }
+      }
+    }
+    const sx = Number.isFinite(p.ax) ? Math.max(X_MIN, Math.min(X_MAX, p.ax)) : (rx + w / 2);
+    const sy = Number.isFinite(p.ay) ? Math.max(55, Math.min(Y_BOT - 2, mapY(p.ay))) : (ry + pillH + 14);
+    out.push(calloutPill(rx, ry + pillH / 2, p.runner, p.part, p.qty, rm, 'start', true, {
+      height: pillH,
+      emitPartCode: true,
+      leader: { sx, sy, px: rx + w / 2 },
+    }));
+    uiBoxes.push({ x: rx, y: ry, x2: rx + w, y2: ry + pillH });
+  }
+
+  // 8. Step 1-1 Internal Decal Trap #181 (Curated G5(6) Pointer + Collision Safe)
+  if (stepCode === '1-1' && activeTrap && (decalMode === 'step' || decalMode === 'batch_end')) {
+    const rawId = safeStr(ownProp(activeTrap, 'decalId', '')).trim() || '#181';
+    const dispId = rawId.startsWith('#') ? rawId : `#${rawId}`;
+    const cleanNum = rawId.replace(/^#+/, '') || '181';
+    const intAnchor = rawDecals.map((a) => asObj(a)).find((a) => Boolean(ownProp(a, 'internal', false))) || {};
+    const tx = Math.max(X_MIN, Math.min(X_MAX, safeNum(ownProp(intAnchor, 'tx', 92), 92)));
+    const ty = mapY(Math.max(56, Math.min(248, safeNum(ownProp(intAnchor, 'ty', 134), 134))));
+    const prefBx = Math.max(X_MIN, Math.min(X_MAX, safeNum(ownProp(intAnchor, 'bx', 94), 94)));
+    const prefBy = mapY(Math.max(58, Math.min(242, safeNum(ownProp(intAnchor, 'by', 68), 68))));
+
+    if (decalMode === 'step') {
+      const labelTxt = safeStr(ownProp(intAnchor, 'label', '')).trim() || 'Foil mắt kép';
+      const chipW = Math.max(36, Math.ceil(estimateTextPx(dispId, 8.2) + 12));
+      const boxW = Math.min(152, Math.max(114, chipW + Math.ceil(estimateTextPx(labelTxt, 8)) + 12));
+      const boxH = 18;
+      let bx0 = Math.max(14, Math.min(666 - boxW, prefBx - boxW / 2));
+      let by0 = Math.max(57, Math.min(Y_BOT - boxH, prefBy - boxH / 2));
+      if (cadBoxesHit(bx0, by0, boxW, boxH, uiBoxes, 1.5)) {
+        for (const gy of [58, 78, 188, Y_BOT - boxH - 2]) {
+          if (!cadBoxesHit(bx0, gy, boxW, boxH, uiBoxes, 1.5)) { by0 = gy; break; }
+        }
+      }
+      const lx = tx < bx0 ? bx0 : (tx > bx0 + boxW ? bx0 + boxW : bx0 + boxW / 2);
+      const ly = ty < by0 ? by0 : (ty > by0 + boxH ? by0 + boxH : by0 + boxH / 2);
+      const dispLabel = truncToPx(labelTxt, Math.max(16, boxW - chipW - 8), 8);
+      out.push(`<g class="svg-decal-callout" data-decal-step="${esc(stepCode)}" data-decal-ids="${esc(cleanNum)}">${sLine(r1(lx), r1(ly), r1(tx), r1(ty), BP.accent, 1.25, ' stroke-dasharray="3 2"')}${sCirc(r1(tx), r1(ty), 4.5, BP.accent, ` fill-opacity="0.16" stroke="${BP.accent}" stroke-width="1.15"`)}${sCirc(r1(tx), r1(ty), 1.9, BP.accent)}${sRect(r1(bx0), r1(by0), r1(boxW), boxH, 4, BP.surface, ` stroke="${BP.accent}" stroke-width="1.25"`)}${sRect(r1(bx0), r1(by0), chipW, boxH, 4, BP.accent)}<text x="${r1(bx0 + chipW / 2)}" y="${r1(by0 + 12.1)}" ${A_TM} font-family="${F_MONO}" font-size="8.2" ${A_B9} fill="#ffffff">${esc(dispId)}</text><text x="${r1(bx0 + chipW + 5)}" y="${r1(by0 + 12.1)}" font-family="${F_SANS}" font-size="8" ${A_B8} fill="${BP.ink}">${esc(dispLabel)}</text></g>`);
+    } else {
+      const warnTitle = `⚠ DÁN NGAY TEM ${trunc(dispId, 10)}`;
+      const warnSub = formatTrapWarningSub(activeTrap, stepCode, 134, 7.2);
+      const boxW = 142;
+      const boxH = 32;
+      let bx0 = Math.max(14, Math.min(666 - boxW, prefBx - boxW / 2));
+      let by0 = Math.max(58, Math.min(Y_BOT - boxH, prefBy - boxH / 2));
+      if (cadBoxesHit(bx0, by0, boxW, boxH, uiBoxes, 1.5)) {
+        for (const gy of [58, 60, Y_BOT - boxH - 2]) {
+          if (!cadBoxesHit(bx0, gy, boxW, boxH, uiBoxes, 1.5)) { by0 = gy; break; }
+        }
+      }
+      const lcx = bx0 + boxW / 2;
+      const ly = ty < by0 ? by0 : (by0 + boxH);
+      out.push(`<g class="svg-decal-callout is-internal-warning" data-internal-decal-warning="${esc(cleanNum)}" data-decal-step="${esc(stepCode)}" data-decal-ids="${esc(cleanNum)}">${sLine(r1(lcx), r1(ly), r1(tx), r1(ty), '#D98A1A', 1.35, ' stroke-dasharray="3 2"')}${sCirc(r1(tx), r1(ty), 5, 'none', ' stroke="#D98A1A" stroke-width="1.2"')}${sRect(r1(bx0), r1(by0), boxW, boxH, 4, BP.amberBg, ' stroke="#D98A1A" stroke-width="1.5"')}<text x="${r1(lcx)}" y="${r1(by0 + 13)}" ${A_TM} font-family="${F_MONO}" font-size="8.2" ${A_B9} fill="${BP.amberInk}">${esc(warnTitle)}</text><text x="${r1(lcx)}" y="${r1(by0 + 25)}" ${A_TM} font-family="${F_SANS}" font-size="7.2" ${A_B8} fill="${BP.amberInk}">${esc(warnSub)}</text></g>`);
+    }
+  }
+
+  return `\n  ${out.join('\n  ')}`;
+}
+
 const DIAGRAM_RENDERERS = {
   head_core: drawHeadCore,
   head_shell: drawHeadShell,
@@ -4068,16 +3634,30 @@ export function render2DAssemblyDiagramSVG(stepObj = {}, runnersMeta = {}, optio
     || hasCustomStepNote
   );
 
-  const useRx93Exploded = isRx93 && hasExplicitParts && kind !== 'generic_mecha';
-  const targetBayHint = useRx93Exploded ? {} : null;
+  const packKey = explicitKitId ? explicitKitId.toLowerCase() : (isRx93 ? DEFAULT_RX93_KIT_ID : '');
+  const registeredPack = (isRx93 && hasExplicitParts && kind !== 'generic_mecha' && packKey)
+    ? getRegisteredKit2DArtwork(packKey)
+    : null;
+  const rawBespokeStep = (registeredPack && !isForbiddenProtoKey(effectiveStepCode) && hasOwn(registeredPack.steps, effectiveStepCode))
+    ? registeredPack.steps[effectiveStepCode]
+    : null;
+  const bespokeStep = (rawBespokeStep && isBespokeStepCompatible(rawBespokeStep, normParts, step, rm))
+    ? rawBespokeStep
+    : null;
 
-  const drawScene = useRx93Exploded
-    ? renderRx93ExplodedStepScene
-    : (kind === 'generic_mecha'
-      ? drawGenericMechaStep
-      : (hasOwn(DIAGRAM_RENDERERS, kind) && typeof DIAGRAM_RENDERERS[kind] === 'function')
-        ? DIAGRAM_RENDERERS[kind]
-        : (isRx93 ? drawTorsoCore : drawGenericMechaStep));
+  const useRx93Exploded = isRx93 && hasExplicitParts && kind !== 'generic_mecha';
+  const targetBayHint = (useRx93Exploded && !bespokeStep) ? {} : null;
+  const bespokeYMap = bespokeStep ? { compressY: false, mapY: (y) => y } : null;
+
+  const drawScene = bespokeStep
+    ? renderRx93BespokeCADScene
+    : (useRx93Exploded
+      ? renderRx93ExplodedStepScene
+      : (kind === 'generic_mecha'
+        ? drawGenericMechaStep
+        : (hasOwn(DIAGRAM_RENDERERS, kind) && typeof DIAGRAM_RENDERERS[kind] === 'function')
+          ? DIAGRAM_RENDERERS[kind]
+          : (isRx93 ? drawTorsoCore : drawGenericMechaStep)));
   const sceneSVG = drawScene(uid, normParts, rm, {
     stepCode: effectiveStepCode,
     decalMode,
@@ -4085,16 +3665,46 @@ export function render2DAssemblyDiagramSVG(stepObj = {}, runnersMeta = {}, optio
     hasExplicitParts,
     hasDecalHint,
     outTargetBayHint: targetBayHint,
+    outBespokeYMap: bespokeYMap,
+    bespokeStep,
     internalDecalTrap: activeTrap,
     stepObj: step,
     showFooterPills,
   });
 
-  // Resolve outer decal callouts (options.stepDecalOverlays > RX-93 defaults > options.stepDecalNotes)
+  // Resolve outer decal callouts (bespokeStep.decalAnchors > options.stepDecalOverlays > RX-93 defaults > options.stepDecalNotes)
   // sequentially through obstacle-aware anchor selection so pairwise UI/decal overlap === 0.0 px²!
   let overlayList = null;
   if (decalMode === 'step') {
-    if (hasExplicitOverlays) {
+    const bespokeDecals = [];
+    if (bespokeStep) {
+      const rawAnchors = asArr(ownProp(bespokeStep, 'decalAnchors', null), 16);
+      const scaleY = Boolean(bespokeYMap && bespokeYMap.compressY);
+      for (let di = 0; di < rawAnchors.length; di++) {
+        const rawA = rawAnchors[di];
+        if (!rawA || typeof rawA !== 'object' || isArr(rawA)) continue;
+        const ao = asObj(rawA);
+        if (ownProp(ao, 'internal', false)) continue;
+        const codeA = safeStr(ownProp(ao, 'code', '')).trim();
+        const labelA = safeStr(ownProp(ao, 'label', '')).trim();
+        if (!codeA && !labelA) continue;
+        const bxA = safeNum(ownProp(ao, 'bx', 340), 340);
+        const byRaw = safeNum(ownProp(ao, 'by', 72), 72);
+        const txA = safeNum(ownProp(ao, 'tx', bxA), bxA);
+        const tyRaw = safeNum(ownProp(ao, 'ty', byRaw + 24), byRaw + 24);
+        bespokeDecals.push({
+          code: codeA,
+          label: labelA,
+          bx: bxA,
+          by: scaleY ? bespokeYMap.mapY(byRaw) : byRaw,
+          tx: txA,
+          ty: scaleY ? bespokeYMap.mapY(tyRaw) : tyRaw,
+        });
+      }
+    }
+    if (bespokeDecals.length > 0) {
+      overlayList = bespokeDecals;
+    } else if (hasExplicitOverlays) {
       const cand = !isForbiddenProtoKey(effectiveStepCode) ? ownProp(rawOverlaysOpt, effectiveStepCode, null) : null;
       if (isArr(cand)) {
         const validItems = asArr(cand).filter((x) => x && typeof x === 'object' && !isArr(x));
@@ -4118,7 +3728,7 @@ export function render2DAssemblyDiagramSVG(stepObj = {}, runnersMeta = {}, optio
     : '';
 
   // Support non-RX-93 stepDecalNotes when decalMode === 'step' and no coordinate overlay exists
-  const trapHandledInScene = Boolean(activeTrap && (kind === 'head_core' || (useRx93Exploded && effectiveStepCode === '1-1')));
+  const trapHandledInScene = Boolean(activeTrap && (kind === 'head_core' || ((bespokeStep || useRx93Exploded) && effectiveStepCode === '1-1')));
   if (decalMode === 'step' && !outerOverlaysSVG && !trapHandledInScene) {
     if (rawNotesOpt && typeof rawNotesOpt === 'object' && !isArr(rawNotesOpt)) {
       const noteStr = !isForbiddenProtoKey(effectiveStepCode)
@@ -4911,8 +4521,8 @@ function masterDecalPin({ num, tx, ty, bx, by, bw = 194, code, desc, variant = '
     <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="4" fill="${palette.bg}" stroke="${palette.stroke}" stroke-width="1.3"/>
     <rect x="${(bx + 4).toFixed(1)}" y="${(by + 4).toFixed(1)}" width="18" height="22" rx="2.5" fill="${palette.badge}"/>
     <text x="${(bx + 13).toFixed(1)}" y="${(by + 18.5).toFixed(1)}" ${A_TM} ${A_FMS} font-size="9.4" ${A_B9} fill="${palette.badgeInk}">${esc(num)}</text>
-    <text x="${(bx + 27).toFixed(1)}" y="${(by + 13.5).toFixed(1)}" ${A_FMS} font-size="9" ${A_B9} fill="${palette.codeFill}">${esc(trunc(code, 27))}</text>
-    <text x="${(bx + 27).toFixed(1)}" y="${(by + 24.5).toFixed(1)}" ${A_FS} font-size="8.1" font-weight="700" fill="${palette.descFill}">${esc(trunc(desc, 30))}</text>
+    <text x="${(bx + 27).toFixed(1)}" y="${(by + 12.2).toFixed(1)}" ${A_FMS} font-size="9" ${A_B9} fill="${palette.codeFill}">${esc(truncToPx(code, Math.max(40, bw - 34), 9))}</text>
+    <text x="${(bx + 27).toFixed(1)}" y="${(by + 25.0).toFixed(1)}" ${A_FS} font-size="8.1" font-weight="700" fill="${palette.descFill}">${esc(truncToPx(desc, Math.max(44, bw - 34), 8.1))}</text>
   </g>`;
 }
 
@@ -5160,21 +4770,48 @@ function drawGenericMasterZoneScene(zone, uid) {
     ${pinSpecs.map((spec) => masterDecalPin(spec)).join('\n    ')}`;
 }
 
+const MC_PAL = {
+  wt: '#e2e8f0', wf: '#d4dce7', ws: '#b0bccd',
+  lt: '#cfd8e5', lf: '#b8c4d4', ls: '#93a2b7',
+  nt: '#384a68', nf: '#26344b', ns: '#1b2638',
+  ft: '#7e8b9d', ff: '#5c6878', fs: '#404a57',
+  gt: '#fcd34d', gf: '#eab308', gs: '#ca8a04',
+  et: '#6ee7b7', ef: '#10b981', es: '#059669',
+  rt: '#f87171', rf: '#dc2626', rs: '#991b1b',
+  rc: '#1e293b', rd: '#141c28',
+};
+
+function _mc(spec) {
+  return `<g class="mdz-cad-geo" ${A_LJR}>${spec.split(';').map((row) => {
+    if (!row) return '';
+    const p = row.split('|');
+    const k = p[0];
+    if (k === 'p') return `<path d="${p[3]}" fill="${MC_PAL[p[1]]}" stroke="${BP.ink}" stroke-width="${p[2] || 1.15}"/>`;
+    if (k === 'h') return `<path d="${p[3]}" fill="${MC_PAL[p[1] || 'rc']}" stroke="${p[1] === 'rd' ? '#64748b' : BP.ink}" stroke-width="${p[2] || 0.85}"/>`;
+    if (k === 'l') return `<path d="${p[3]}" fill="none" stroke="${p[1] || '#64748b'}" stroke-width="${p[2] || 0.65}"/>`;
+    if (k === 'd') return `<path d="${p[1]}" fill="none" stroke="${BP.accent}" stroke-width="0.85" stroke-dasharray="2.5 1.8" opacity="0.82"/>`;
+    if (k === 'g') return `<path d="${p[2]}" fill="none" stroke="${BP.muted}" stroke-width="${p[1] || 0.9}" stroke-dasharray="3 2" opacity="0.72"/>`;
+    if (k === 'c') return `<circle cx="${p[1]}" cy="${p[2]}" r="${p[3]}" fill="${MC_PAL[p[4]]}" stroke="${BP.ink}" stroke-width="${p[5] || 1}"/>`;
+    if (k === 'e') return `<ellipse cx="${p[1]}" cy="${p[2]}" rx="${p[3]}" ry="${p[4]}" fill="${MC_PAL[p[5]]}" stroke="${BP.ink}" stroke-width="${p[6] || 1}"/>`;
+    return '';
+  }).join('')}</g>`;
+}
+
 function drawMasterDecalZoneScene(resolvedId, uid, rm) {
   if (resolvedId === 'ALL') {
     const leftStations = [
-      { id: 'DZ-01', label: 'Đầu & Lõi Mắt', ids: '#179–181', meshes: 4, by: 46, tx: 340, ty: 68 },
-      { id: 'DZ-02', label: 'Giáp Ngực LOND BELL', ids: '#147–150,#1–13', meshes: 2, by: 86, tx: 330, ty: 98 },
-      { id: 'DZ-03', label: 'Vai GK & Cánh Tay', ids: '#136–137,#18–45', meshes: 4, by: 126, tx: 296, ty: 96 },
-      { id: 'DZ-04', label: 'Váy Trước Bất Đối Xứng', ids: '#138,#149,#46–52', meshes: 2, by: 166, tx: 326, ty: 136 },
-      { id: 'DZ-06', label: 'Ống Quyển Psycho', ids: '#59–60,#128–135', meshes: 2, by: 206, tx: 322, ty: 184 },
+      { id: 'DZ-01', label: 'Đầu & Lõi Mắt', ids: '#179–181', meshes: 4, by: 46, tx: 340, ty: 62 },
+      { id: 'DZ-02', label: 'Giáp Ngực LOND BELL', ids: '#147–150,#1–13', meshes: 2, by: 86, tx: 330, ty: 94 },
+      { id: 'DZ-03', label: 'Vai GK & Cánh Tay', ids: '#136–137,#18–45', meshes: 4, by: 126, tx: 292, ty: 108 },
+      { id: 'DZ-04', label: 'Váy Trước Bất Đối Xứng', ids: '#138,#149,#46–52', meshes: 2, by: 166, tx: 326, ty: 138 },
+      { id: 'DZ-06', label: 'Ống Quyển Psycho', ids: '#59–60,#128–135', meshes: 2, by: 206, tx: 324, ty: 180 },
     ];
     const rightStations = [
-      { id: 'DZ-10', label: '12× Double Fin Funnel', ids: '#79–127,#153–159', meshes: 24, by: 46, tx: 416, ty: 78 },
-      { id: 'DZ-08', label: 'Backpack & Vũ Khí', ids: '#14–17,#160–178', meshes: 0, by: 86, tx: 368, ty: 94 },
-      { id: 'DZ-09', label: 'Khiên Chắn GK', ids: '#139,#147,#172', meshes: 2, by: 126, tx: 392, ty: 128 },
-      { id: 'DZ-05', label: 'Váy Hông & Váy Sau', ids: '#53–58', meshes: 2, by: 166, tx: 360, ty: 138 },
-      { id: 'DZ-07', label: 'Má Ngoài Chân Loe', ids: '#61–78', meshes: 2, by: 206, tx: 366, ty: 194 },
+      { id: 'DZ-10', label: '12× Double Fin Funnel', ids: '#79–127,#153–159', meshes: 24, by: 46, tx: 418, ty: 72 },
+      { id: 'DZ-08', label: 'Backpack & Vũ Khí', ids: '#14–17,#160–178', meshes: 0, by: 86, tx: 370, ty: 92 },
+      { id: 'DZ-09', label: 'Khiên Chắn GK', ids: '#139,#147,#172', meshes: 2, by: 126, tx: 400, ty: 130 },
+      { id: 'DZ-05', label: 'Váy Hông & Váy Sau', ids: '#53–58', meshes: 2, by: 166, tx: 358, ty: 142 },
+      { id: 'DZ-07', label: 'Má Ngoài Chân Loe', ids: '#61–78', meshes: 2, by: 206, tx: 366, ty: 198 },
     ];
 
     const renderIdxCard = (st, side) => {
@@ -5183,264 +4820,333 @@ function drawMasterDecalZoneScene(resolvedId, uid, rm) {
       const bh = 32;
       const ax = side === 'L' ? bx + bw : bx;
       const ay = st.by + bh / 2;
-      return `<g class="svg-decal-callout master-zone-index-pin" data-zone-ref="${esc(st.id)}">
-        <line x1="${ax}" y1="${ay}" x2="${st.tx}" y2="${st.ty}" stroke="${BP.accent}" stroke-width="1.15" stroke-dasharray="3 2"/>
-        <circle cx="${st.tx}" cy="${st.ty}" r="3.2" fill="${BP.accent}" stroke="${BP.surface}" stroke-width="0.9"/>
-        <rect x="${bx}" y="${st.by}" width="${bw}" height="${bh}" rx="4" fill="${BP.surface}" stroke="${BP.border}" stroke-width="1.15"/>
-        <rect x="${bx + 4}" y="${st.by + 4}" width="44" height="24" rx="2.5" fill="${BP.ink}"/>
-        <text x="${bx + 26}" y="${st.by + 19.2}" ${A_TM} ${A_FMS} font-size="9" ${A_B9} fill="${BP.surface}">${esc(st.id)}</text>
-        <text x="${bx + 54}" y="${st.by + 13.8}" ${A_FS} font-size="8.4" ${A_B8} fill="${BP.ink}">${esc(trunc(st.label, 22))}</text>
-        <text x="${bx + 54}" y="${st.by + 25}" ${A_FMS} font-size="7.7" ${A_B8} fill="${BP.accent}">${esc(st.ids)} • ${st.meshes}m</text>
-      </g>`;
+      const metaStr = `${st.ids} • ${st.meshes}m`;
+      return `<g class="svg-decal-callout master-zone-index-pin" data-zone-ref="${esc(st.id)}"><line x1="${ax}" y1="${ay}" x2="${st.tx}" y2="${st.ty}" stroke="${BP.accent}" stroke-width="1.15" stroke-dasharray="3 2"/><circle cx="${st.tx}" cy="${st.ty}" r="3.2" fill="${BP.accent}" stroke="${BP.surface}" stroke-width="0.9"/><rect x="${bx}" y="${st.by}" width="${bw}" height="${bh}" rx="4" fill="${BP.surface}" stroke="${BP.border}" stroke-width="1.15"/><rect x="${bx + 4}" y="${st.by + 4}" width="44" height="24" rx="2.5" fill="${BP.ink}"/><text x="${bx + 26}" y="${st.by + 19.2}" ${A_TM} ${A_FMS} font-size="9" ${A_B9} fill="${BP.surface}">${esc(st.id)}</text><text x="${bx + 54}" y="${st.by + 13.8}" ${A_FS} font-size="8.4" ${A_B8} fill="${BP.ink}">${esc(truncToPx(st.label, 132, 8.4))}</text><text x="${bx + 54}" y="${st.by + 25}" ${A_FMS} font-size="7.7" ${A_B8} fill="${BP.accent}">${esc(truncToPx(metaStr, 132, 7.7))}</text></g>`;
     };
 
-    return `
-      <!-- Center RX-93 Double Fin Funnel Full-Body Silhouette -->
-      <g stroke="${BP.ink}" stroke-width="1.25" ${A_LJR}>
-        <polygon points="250,52 288,58 296,158 258,150" fill="url(#gWhite_${uid})"/>
-        <polygon points="430,52 392,58 384,158 422,150" fill="url(#gWhite_${uid})"/>
-        <line x1="264" y1="54" x2="270" y2="152" stroke="#64748b" stroke-width="0.9"/>
-        <line x1="276" y1="56" x2="282" y2="154" stroke="#64748b" stroke-width="0.9"/>
-        <line x1="416" y1="54" x2="410" y2="152" stroke="#64748b" stroke-width="0.9"/>
-        <line x1="404" y1="56" x2="398" y2="154" stroke="#64748b" stroke-width="0.9"/>
-        <polygon points="340,62 320,48 334,64 346,64 360,48" fill="url(#gGold_${uid})"/>
-        <rect x="331" y="61" width="18" height="16" rx="4" fill="url(#gWhite_${uid})"/>
-        <polygon points="286,84 316,78 316,104 284,100" fill="url(#gWhite_${uid})"/>
-        <polygon points="394,84 364,78 364,104 396,100" fill="url(#gWhite_${uid})"/>
-        <rect x="290" y="102" width="16" height="42" rx="3" fill="url(#gWhite_${uid})"/>
-        <rect x="374" y="102" width="16" height="42" rx="3" fill="url(#gWhite_${uid})"/>
-        <polygon points="384,96 410,102 404,166 390,174 380,156" fill="url(#gWhite_${uid})"/>
-        <polygon points="316,80 364,80 360,118 320,118" fill="url(#gNavy_${uid})"/>
-        <rect x="335" y="92" width="10" height="16" rx="1.5" fill="url(#gRed_${uid})"/>
-        <polygon points="314,120 338,120 336,154 310,150" fill="url(#gWhite_${uid})"/>
-        <polygon points="342,120 366,120 370,150 344,154" fill="url(#gWhite_${uid})"/>
-        <polygon points="316,156 334,156 338,224 308,228" fill="url(#gWhite_${uid})"/>
-        <polygon points="346,156 364,156 372,228 342,224" fill="url(#gWhite_${uid})"/>
-        <polygon points="306,228 338,228 340,238 302,238" fill="url(#gNavy_${uid})"/>
-        <polygon points="342,228 374,228 378,238 340,238" fill="url(#gNavy_${uid})"/>
-      </g>
-      ${leftStations.map((st) => renderIdxCard(st, 'L')).join('\n      ')}
-      ${rightStations.map((st) => renderIdxCard(st, 'R')).join('\n      ')}
-    `;
+    let wSpec = '';
+    for (let i = 0; i < 6; i++) {
+      const lx = 246 + i * 7.5;
+      const rx = 427 - i * 7.5;
+      const ty = 50 + i * 4.5;
+      const by = 148 + i * 4;
+      const my = Math.round((ty + by) / 2);
+      const t = i % 2 ? 'wf' : 'wt';
+      wSpec += `p|${t}|.9|M${lx},${ty + 4}L${lx + 4},${ty}L${lx + 6.8},${ty + 2}V${by}L${lx},${by - 2}Z;p|gf|.65|M${lx + 1},${my - 4}h5v8h-5Z;p|ff|.65|M${lx + 0.5},${by - 8}h5.9V${by}L${lx + 0.5},${by - 2}Z;p|${t}|.9|M${rx},${ty + 2}L${rx + 2.8},${ty}L${rx + 6.8},${ty + 4}V${by - 2}L${rx},${by}Z;p|gf|.65|M${rx + 0.8},${my - 4}h5v8h-5Z;p|ff|.65|M${rx + 0.4},${by - 8}h5.9V${by - 2}L${rx + 0.4},${by}Z;`;
+    }
+
+    const bodySpec = wSpec + [
+      'p|nf|1|M314,72L326,70V82H314ZM354,70L366,72V82H354Z',
+      'p|wt|1.1|M332,60L340,56L348,60L350,72L344,77H336L330,72Z',
+      'p|wf|.85|M337,57h6v9h-6Z',
+      'p|ef|.6|M338,59h4v4h-4Z',
+      'h|rd|.6|M333,67h14l-1,4h-12Z',
+      'p|et|.4|M334,68l5,1v1.5l-5,-.5ZM346,68l-5,1v1.5l5,-.5Z',
+      'p|rf|.6|M338,74h4l-1,3h-2Z',
+      'p|gt|.85|M340,64L318,49L322,47L340,60L358,47L362,49Z',
+      'p|gf|.75|M340,63L326,52L329,51L340,60L351,51L354,52Z',
+      'p|wt|1.1|M284,82L312,76L318,86L316,104L284,102L278,92ZM396,82L368,76L362,86L364,104L396,102L402,92Z',
+      'p|ws|.85|M284,92h32v12l-32,-2ZM396,92h-32v12l32,-2Z',
+      'p|gt|.7|M290,82l12,-2v6l-12,2ZM390,82l-12,-2v6l12,2Z',
+      'p|wf|1.05|M288,104h18l-2,42l-18,-2ZM374,104h18l2,40l-18,2Z',
+      'p|nf|.85|M283,116h6l-1,24l-6,-2Z',
+      'p|wt|1.1|M386,100L412,106L414,136L406,168L398,162L390,168L382,136Z',
+      'p|nf|.85|M394,126h12l-3,36l-5,-4l-5,4Z',
+      'p|rf|.65|M394,110L404,114L398,122L392,117Z',
+      'p|wt|1|M326,76h28l4,7h-36Z',
+      'p|nf||M316,81h48l-4,34h-40Z',
+      'p|nt|.75|M318,83h15v25h-13ZM362,83h-15v25h13Z',
+      'p|wf|.9|M334,81h12v34h-12Z',
+      'p|rf|.8|M336,92h8l-1,16h-6Z',
+      'p|gt|.7|M320,97h12v8h-11ZM348,97h12l-1,8h-11Z',
+      'p|ff|.95|M325,115h30l-3,8h-24Z',
+      'p|nf|1.05|M333,121h14l-2,31l-5,4l-5,-4Z',
+      'p|gt|.65|M337,134h6l-3,8Z',
+      'p|wt|1.05|M312,122h20v30l-24,-4ZM348,122h20l4,26l-24,4Z',
+      'p|gt|.65|M353,140h13v6h-13Z',
+      'p|lf|.85|M304,124h8l-4,22l-6,-2ZM368,124h8l2,20l-6,2Z',
+      'p|wf|1.05|M314,152h19l1,22h-22ZM347,152h19l2,22h-22Z',
+      'p|wt|1|M317,170h14l2,14h-18ZM349,170h14l2,14h-18Z',
+      'p|wt|1.1|M313,182h21l3,43l-32,2ZM346,182h21l8,45l-32,-2Z',
+      'p|ws|.8|M306,216h12v9l-13,1ZM362,216h12l1,10l-13,-1Z',
+      'p|gf|.65|M312,221h18v4h-18ZM350,221h18v4h-18Z',
+      'p|nf|1.1|M304,227h32l2,11h-39ZM344,227h32l5,11h-39Z',
+      'p|wf|.75|M312,227h16l-2,6h-16ZM352,227h16l2,6h-16Z',
+      'l|#7c8ba1||M320,89h12M348,89h12M315,134h14M351,134h14M322,188v28M358,188v28',
+    ].join(';');
+
+    return `${_mc(bodySpec)}${leftStations.map((st) => renderIdxCard(st, 'L')).join('')}${rightStations.map((st) => renderIdxCard(st, 'R')).join('')}`;
   }
 
   switch (resolvedId) {
     case 'DZ-01':
-      return `
-        ${drawMasterZoneDivider(336)}
-        ${panelBadge(16, 42, 'A. Lõi mắt kép G5⑥ (Bước 1-1)')}
-        ${panelBadge(348, 42, 'B. Đỉnh mũ A1⑨ & Sừng V-Fin (Bước 1-3)')}
-        <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-          <path d="M 222 128 L 274 128 L 270 146 L 257 149 L 255 182 L 241 182 L 239 149 L 226 146 Z" fill="url(#gEmerald_${uid})"/>
-          <polygon points="228,133 244,136 242,143 229,140" fill="#0f172a"/>
-          <polygon points="268,133 252,136 254,143 267,140" fill="#0f172a"/>
-        </g>
-        ${calloutPill(248, 214, 'G5', '6', 1, rm)}
-        ${masterDecalPin({ num: 1, tx: 248, ty: 136, bx: 16, by: 76, bw: 196, code: '#181 (FOIL LÕI KÍN)', desc: 'Dán ngay Bước 1-1 trước đóng mũ!', variant: 'foil_warn' })}
-
-        <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-          <polygon points="508,132 438,94 484,138 508,142 532,138 578,94" fill="url(#gGold_${uid})"/>
-          <path d="M 468 136 Q 508 110 548 136 L 556 184 L 528 198 L 488 198 L 460 184 Z" fill="url(#gWhite_${uid})"/>
-          <rect x="498" y="114" width="20" height="24" rx="3" fill="url(#gWhite_${uid})"/>
-          <rect x="502" y="118" width="12" height="7" rx="1" fill="url(#gEmerald_${uid})"/>
-        </g>
-        ${calloutPill(508, 224, 'A1', '9', 1, rm)}
-        ${masterDecalPin({ num: 2, tx: 504, ty: 121, bx: 348, by: 62, bw: 152, code: '#179', desc: 'Cam trán trước A1⑨' })}
-        ${masterDecalPin({ num: 3, tx: 522, ty: 122, bx: 510, by: 62, bw: 154, code: '#180', desc: 'Cam gáy sau A1⑨' })}
-      `;
+      return `${drawMasterZoneDivider(336)}${panelBadge(16, 42, 'A. Lõi mắt G5(6) & Mặt nạ (1-1)')}${panelBadge(348, 42, 'B. Trán #179 (Trước) & Gáy #180 (Sau)')}${_mc([
+        'g|.95|M228,118L262,108L296,118L302,166L284,196H240L222,166Z',
+        'l||.7|M248,170h28M250,178h24',
+        'p|ef|1.2|M226,126h72l-5,23l-17,4l-3,36h-22l-3,-36l-17,-4Z',
+        'p|et|.85|M226,126h72l-6,7h-60Z',
+        'p|es|.85|M251,153h22l-2,34h-18Z',
+        'h|rd|.9|M232,133h60l-3,13l-21,2l-6,-5l-6,5l-21,-2Z',
+        'p|et|.75|M236,136l21,3l-2,5l-17,-2ZM288,136l-21,3l2,5l17,-2Z',
+        'd|M230,131h64l-3,17h-58Z',
+        'l|#6ee7b7||M262,154v31M242,148h8M274,148h8',
+        'p|wf|1.2|M398,144C402,114 482,114 486,144L490,180L466,198H418L394,180Z',
+        'p|wt|.9|M402,142C410,118 474,118 482,142L468,150H416Z',
+        'p|ws|.95|M394,158l18,4l4,30l-18,-12ZM490,158l-18,4l-4,30l18,-12Z',
+        'h|rd|.75|M399,166l10,2l2,11l-10,-3ZM485,166l-10,2l-2,11l10,-3Z',
+        'p|wt|1.05|M416,158h52l-6,35l-20,9l-20,-9Z',
+        'h|rd|.85|M415,152h54l-3,10l-20,2l-4,-4l-4,4l-20,-2Z',
+        'p|et|.65|M420,155l17,2l-1,4l-14,-2ZM464,155l-17,2l1,4l14,-2Z',
+        'l|#475569|.75|M428,174h28M430,179h24M432,184h20',
+        'p|rf|.95|M434,189h16l-4,11h-8Z',
+        'p|wt|1.1|M432,112h20l3,28h-26Z',
+        'h|rd|.75|M435,115h14v9h-14Z',
+        'p|ef|.65|M436.5,116.5h11v6h-11Z',
+        'd|M433,113.5h18v12h-18Z',
+        'p|gt|1.1|M442,147L382,108L390,105L442,138L494,105L502,108L442,152Z',
+        'p|gf|.95|M442,146L404,116L410,114L442,139L474,114L480,116L442,150Z',
+        'p|nf|1|M436,138l6,-7l6,7l-2,15l-4,3l-4,-3Z',
+        'p|rf|.6|M440,139h4l-1,9h-2Z',
+        'l|||M412,132h16M456,132h16M420,165l2,23M464,165l-2,23',
+        'g|.85|M540,104h110v102h-110Z',
+        'p|wf||M556,144C562,114 626,114 632,144L635,176L614,188H574L553,176Z',
+        'p|wt|.85|M562,140C570,119 618,119 626,140L618,150H570Z',
+        'p|ws|.85|M553,160l17,4l4,24l-18,-10ZM635,160l-17,4l-4,24l18,-10Z',
+        'p|wt|1.05|M584,114h20l4,30h-28Z',
+        'h|rd|.8|M585,123h18v11h-18Z',
+        'p|ef|.65|M587,125h14v7h-14Z',
+        'd|M583,121h22v15h-22Z',
+        'p|fs|.95|M578,186h32l-4,9h-24Z',
+        'h|rc|.8|M574,164h40l-4,10h-32Z',
+        'l|||M564,154h60M580,169h28M594,144v18',
+      ].join(';'))}<text x="595" y="203" ${A_TM} ${A_FMS} font-size="7.4" ${A_B8} fill="${BP.muted}">MẶT SAU (A1)</text>${calloutPill(262, 224, 'G5', '6', 1, rm)}${calloutPill(498, 227, 'A1', '9', 1, rm)}${masterDecalPin({ num: 1, tx: 262, ty: 138, bx: 16, by: 68, bw: 192, code: '#181 (FOIL LÕI KÍN)', desc: 'Dán Bước 1-1 trước đóng mũ!', variant: 'foil_warn' })}${masterDecalPin({ num: 2, tx: 442, ty: 119, bx: 348, by: 62, bw: 152, code: '#179', desc: 'Cam trán trước A1(9)' })}${masterDecalPin({ num: 3, tx: 594, ty: 128, bx: 510, by: 62, bw: 154, code: '#180', desc: 'Cam gáy sau A1(9)' })}`;
 
     case 'DZ-02':
-      return `
-        ${panelBadge(220, 42, 'Mặt trước Giáp Ngực Midnight Navy A2⑮ / A2⑯')}
-        <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-          <polygon points="256,82 326,76 326,184 268,192 248,146" fill="url(#gNavy_${uid})"/>
-          <polygon points="424,82 354,76 354,184 412,192 432,146" fill="url(#gNavy_${uid})"/>
-          <rect x="326" y="78" width="28" height="114" rx="3" fill="url(#gWhite_${uid})"/>
-          <polygon points="329,112 351,112 348,158 332,158" fill="url(#gRed_${uid})"/>
-          <rect x="270" y="132" width="42" height="18" rx="2" fill="url(#gGold_${uid})"/>
-          <rect x="368" y="132" width="42" height="18" rx="2" fill="url(#gGold_${uid})"/>
-        </g>
-        ${calloutPill(288, 222, 'A2', '15', 1, rm)}
-        ${calloutPill(392, 222, 'A2', '16', 1, rm)}
-        ${masterDecalPin({ num: 1, tx: 290, ty: 108, bx: 18, by: 68, bw: 204, code: '#147, #149', desc: 'RX-93 LOND BELL ngực trái A2⑮' })}
-        ${masterDecalPin({ num: 2, tx: 390, ty: 108, bx: 458, by: 68, bw: 204, code: '#148, #150', desc: 'E.F.S.F. UNIT 01 ngực phải A2⑯' })}
-        ${masterDecalPin({ num: 3, tx: 282, ty: 168, bx: 18, by: 162, bw: 204, code: '#1–6', desc: 'Micro-caution vát sườn trái' })}
-        ${masterDecalPin({ num: 4, tx: 398, ty: 168, bx: 458, by: 162, bw: 204, code: '#7–13', desc: 'Caution khoang lái & sườn phải' })}
-      `;
+      return `${panelBadge(204, 42, 'Mặt trước Giáp Ngực Navy A2(15) / A2(16)')}${_mc([
+        'p|wt||M294,68h92l10,18h-112Z',
+        'h|rd||M314,70h52l-4,12h-44Z',
+        'p|gt|.75|M296,75h14l2,7h-18ZM384,75h-14l-2,7h18Z',
+        'p|ff||M284,174h112l-12,28h-88Z',
+        'p|fs|.9|M304,178h72l-6,20h-60Z',
+        'l|#94a3b8|.7|M310,185h60M312,192h56',
+        'p|nf|1.2|M250,86L324,82V182L268,188L244,144ZM430,86L356,82V182L412,188L436,144Z',
+        'p|nt|.9|M254,88L322,84V124L250,126ZM426,88L358,84V124L430,126Z',
+        'p|ns|.85|M244,144h24l6,42l-10,1ZM436,144h-24l-6,42l10,1Z',
+        'p|wt||M324,80h32l2,104l-18,10l-18,-10Z',
+        'p|wf|.85|M328,82h24v24h-24Z',
+        'p|ef|.75|M333,87h14v7h-14Z',
+        'p|rf|1.1|M327,109h26l-3,53h-20Z',
+        'p|rt|.75|M329,111h22l-2,13h-18Z',
+        'p|rs|.75|M330,152h20l-2,10h-16Z',
+        'l|#fca5a5||M331,134h18M332,146h16',
+        'h|rd|.9|M264,129L316,127V158L268,156ZM416,129L364,127V158L412,156Z',
+        'p|gt|.75|M268,132L313,130V137L269,138ZM269,140L313,139V146H270ZM270,148h43v6h-42ZM412,132L367,130V137L411,138ZM411,140L367,139V146H410ZM410,148h-43v6h42Z',
+        'l|#7c8ba1|.7|M258,104L318,100M422,104L362,100M272,162L318,166M408,162L362,166M274,87v37M406,87v37',
+        'd|M278,102h34v16h-34ZM368,102h34v16h-34ZM270,162l28,2l-2,10l-24,-2ZM410,162l-28,2l2,10l24,-2Z',
+      ].join(';'))}${calloutPill(288, 224, 'A2', '15', 1, rm)}${calloutPill(392, 224, 'A2', '16', 1, rm)}${masterDecalPin({ num: 1, tx: 292, ty: 110, bx: 16, by: 66, bw: 202, code: '#147, #149', desc: 'RX-93 LOND BELL ngực trái' })}${masterDecalPin({ num: 2, tx: 388, ty: 110, bx: 462, by: 66, bw: 202, code: '#148, #150', desc: 'E.F.S.F. UNIT 01 ngực phải' })}${masterDecalPin({ num: 3, tx: 280, ty: 164, bx: 16, by: 164, bw: 202, code: '#1–6', desc: 'Micro-caution vát sườn trái' })}${masterDecalPin({ num: 4, tx: 400, ty: 164, bx: 462, by: 164, bw: 202, code: '#7–13', desc: 'Caution khoang lái & sườn phải' })}`;
 
     case 'DZ-03':
-      return `
-        ${drawMasterZoneDivider(340)}
-        ${panelBadge(16, 42, 'A. Vai Trái A5⑨ & Cẳng tay Trái')}
-        ${panelBadge(352, 42, 'B. Vai Phải A5⑦ & Cẳng tay Phải')}
-        <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-          <polygon points="222,86 292,76 306,124 226,130" fill="url(#gWhite_${uid})"/>
-          <polygon points="292,76 314,90 306,124" fill="url(#gNavy_${uid})"/>
-          <rect x="242" y="144" width="44" height="58" rx="4" fill="url(#gWhite_${uid})"/>
-          <rect x="232" y="150" width="12" height="44" rx="2" fill="url(#gNavy_${uid})"/>
-        </g>
-        ${calloutPill(264, 224, 'A5', '9', 1, rm)}
-        ${masterDecalPin({ num: 1, tx: 262, ty: 104, bx: 16, by: 68, bw: 196, code: '#136–137', desc: 'Huy hiệu "A" Amuro vai trái T/S' })}
-        ${masterDecalPin({ num: 2, tx: 264, ty: 172, bx: 16, by: 162, bw: 196, code: '#26–35', desc: 'Stencil bao kiếm & cẳng tay L' })}
-
-        <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-          <polygon points="458,86 388,76 374,124 454,130" fill="url(#gWhite_${uid})"/>
-          <polygon points="388,76 366,90 374,124" fill="url(#gNavy_${uid})"/>
-          <rect x="394" y="144" width="44" height="58" rx="4" fill="url(#gWhite_${uid})"/>
-        </g>
-        ${calloutPill(416, 224, 'A5', '7', 1, rm)}
-        ${masterDecalPin({ num: 3, tx: 418, ty: 104, bx: 468, by: 68, bw: 196, code: '#148, #151', desc: 'E.F.S.F. AE•01 vai phải T/S' })}
-        ${masterDecalPin({ num: 4, tx: 416, ty: 172, bx: 468, by: 162, bw: 196, code: '#18–25, #36–45', desc: 'Micro-caution viền vai & tay R' })}
-      `;
+      return `${drawMasterZoneDivider(340)}${panelBadge(16, 42, 'A. Vai Trái A5(9) & Tay Trái')}${panelBadge(352, 42, 'B. Vai Phải A5(7) & Tay Phải')}${_mc([
+        'p|wt|1.2|M224,90L258,72L304,76L320,94L314,132L228,130L218,108ZM456,90L422,72L376,76L360,94L366,132L452,130L462,108Z',
+        'p|lt|.9|M226,90L260,74L302,78L296,94L228,98ZM454,90L420,74L378,78L384,94L452,98Z',
+        'p|nf|1|M304,76l20,16l-6,36l-14,-2ZM376,76l-20,16l6,36l14,-2Z',
+        'h|rd|.75|M244,77l18,-1l-2,10l-18,1ZM268,77l18,1l-2,10l-18,-1ZM436,77l-18,-1l2,10l18,1ZM412,77l-18,1l2,10l18,-1Z',
+        'p|gt|.65|M245,79l15,-1l-1,6l-15,1ZM269,79l15,1l-1,6l-15,-1ZM435,79l-15,-1l1,6l15,1ZM411,79l-15,1l1,6l15,-1Z',
+        'p|wf|1|M232,98L298,95L304,128H236ZM448,98L382,95L376,128H444Z',
+        'p|ft|.95|M218,104l14,-2l2,26l-14,-2ZM462,104l-14,-2l-2,26l14,-2Z',
+        'c|225|110|3.2|gt|.7', 'c|226|120|3.2|gt|.7', 'c|455|110|3.2|gt|.7', 'c|454|120|3.2|gt|.7',
+        'p|gf|.85|M236,128h28l-4,9h-22ZM444,128h-28l4,9h22Z',
+        'p|rf|.65|M262,104l12,4l-7,10l-8,-6Z',
+        'd|M252,99h32v23h-32ZM396,99h36v21h-36Z',
+        'p|lf|1|M252,135h36l-2,19h-32ZM392,135h36l-2,19h-32Z',
+        'p|ff|.95|M256,152h28l-2,10h-24ZM396,152h28l-2,10h-24Z',
+        'p|wf||M248,161h46l-4,45h-38ZM386,161h46l-2,45h-40Z',
+        'p|ws|.85|M278,161h16l-4,45h-14ZM386,161h16l2,45h-14Z',
+        'p|nf|1.05|M234,165l16,-2v39l-14,-2Z',
+        'p|gt|.75|M237,160h10v6h-10Z',
+        'p|lt|.95|M426,168l12,2l-2,28h-12Z',
+        'h|rc|.7|M429,176h6l-1,15h-6Z',
+        'l|||M234,112L298,110M252,174h39M253,192h37M238,176h8M382,110L446,112M389,174h40M390,192h38M412,162v43',
+      ].join(';'))}${calloutPill(268, 227, 'A5', '9', 1, rm)}${calloutPill(412, 227, 'A5', '7', 1, rm)}${masterDecalPin({ num: 1, tx: 266, ty: 102, bx: 16, by: 66, bw: 194, code: '#136–137', desc: 'Huy hiệu A Amuro vai trái' })}${masterDecalPin({ num: 2, tx: 268, ty: 176, bx: 16, by: 164, bw: 194, code: '#26–35', desc: 'Stencil bao kiếm & tay trái' })}${masterDecalPin({ num: 3, tx: 414, ty: 102, bx: 470, by: 66, bw: 194, code: '#148, #151', desc: 'E.F.S.F. AE-01 vai phải' })}${masterDecalPin({ num: 4, tx: 412, ty: 176, bx: 470, by: 164, bw: 194, code: '#18–25, #36–45', desc: 'Micro-caution vai & tay phải' })}`;
 
     case 'DZ-04':
-      return `
-        ${panelBadge(214, 42, 'Giáp Váy Trước Bất Đối Xứng GK A1⑫ (L) & A1⑪ (R)')}
-        <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-          <polygon points="248,84 316,84 312,196 242,186" fill="url(#gWhite_${uid})"/>
-          <polygon points="318,80 362,80 356,192 324,192" fill="url(#gNavy_${uid})"/>
-          <polygon points="332,118 348,118 340,142" fill="url(#gGold_${uid})"/>
-          <polygon points="364,84 432,84 438,186 368,196" fill="url(#gWhite_${uid})"/>
-          <rect x="380" y="152" width="40" height="16" rx="2" fill="url(#gGold_${uid})"/>
-        </g>
-        ${calloutPill(282, 224, 'A1', '12', 1, rm)}
-        ${calloutPill(398, 224, 'A1', '11', 1, rm)}
-        ${masterDecalPin({ num: 1, tx: 282, ty: 118, bx: 18, by: 68, bw: 202, code: '#138, #140', desc: 'Huy hiệu "A" & ν-93 váy trái' })}
-        ${masterDecalPin({ num: 2, tx: 398, ty: 118, bx: 460, by: 68, bw: 202, code: '#149, #152', desc: 'RX-93 E.F.S.F. váy phải A1⑪' })}
-        ${masterDecalPin({ num: 3, tx: 280, ty: 176, bx: 18, by: 162, bw: 202, code: '#46–49', desc: 'Caution mép dưới váy trước trái' })}
-        ${masterDecalPin({ num: 4, tx: 400, ty: 176, bx: 460, by: 162, bw: 202, code: '#50–52', desc: 'Hazard khe đẩy vàng váy phải' })}
-      `;
+      return `${panelBadge(196, 42, 'Giáp Váy Trước Bất Đối Xứng A1(12) & A1(11)')}${_mc([
+        'p|ff|1.05|M250,74h180l-4,12h-172Z',
+        'p|nf|1.2|M318,76h44l-2,110l-20,14l-20,-14Z',
+        'p|nt|.9|M322,78h36l-2,36h-32Z',
+        'h|rd|.75|M328,84h24l-2,10h-20Z',
+        'p|gt|.95|M326,118h8l6,14l6,-14h8l-12,28h-4Z',
+        'p|ns|.85|M325,162h30l-3,22l-12,10l-12,-10Z',
+        'l|#7c8ba1|.7|M326,102h28M328,154h24M340,148v46',
+        'p|wt|1.2|M244,86L315,84L314,194L260,192L240,174L244,148L238,140Z',
+        'p|wf|.9|M246,88L313,86V136L244,138Z',
+        'p|lt|.85|M244,140h20l-2,48l-20,-16Z',
+        'p|nf|.9|M264,162h44l-2,22h-40Z',
+        'h|rd|.7|M270,168h32l-1,10h-30Z',
+        'l||.7|M272,88v70M248,138h64M272,173h28M368,140l66,2M396,88v52M372,110h44',
+        'p|wt|1.2|M365,84L424,86L440,104L438,184L418,196L366,194Z',
+        'p|wf|.9|M367,86L422,88L434,104V142L367,140Z',
+        'p|lf|.9|M418,90l20,16l-2,74l-20,12Z',
+        'h|rd|.95|M374,152h44v32h-44Z',
+        'p|gt|.75|M378,156h36v6h-36ZM378,165h36v6h-36ZM378,174h36v6h-36Z',
+        'd|M268,104h36v28h-36ZM266,166h38v16h-38ZM374,102h42v30h-42ZM372,150h48v36h-48Z',
+      ].join(';'))}${calloutPill(282, 226, 'A1', '12', 1, rm)}${calloutPill(398, 226, 'A1', '11', 1, rm)}${masterDecalPin({ num: 1, tx: 282, ty: 118, bx: 16, by: 66, bw: 200, code: '#138, #140', desc: 'Huy hiệu A & v-93 váy trái' })}${masterDecalPin({ num: 2, tx: 398, ty: 118, bx: 464, by: 66, bw: 200, code: '#149, #152', desc: 'RX-93 E.F.S.F. váy phải' })}${masterDecalPin({ num: 3, tx: 280, ty: 174, bx: 16, by: 164, bw: 200, code: '#46–49', desc: 'Caution mép dưới váy trái' })}${masterDecalPin({ num: 4, tx: 400, ty: 174, bx: 464, by: 164, bw: 200, code: '#50–52', desc: 'Hazard khe đẩy vàng váy phải' })}`;
 
     case 'DZ-05':
-      return `
-        ${drawMasterZoneDivider(340)}
-        ${panelBadge(16, 42, 'A. Cặp Giáp Váy Hông A5⑬ ×2')}
-        ${panelBadge(352, 42, 'B. Giáp Váy Sau Lớn A4④')}
-        <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-          <polygon points="228,96 296,90 304,186 222,182" fill="url(#gFrame_${uid})"/>
-          <rect x="242" y="118" width="42" height="24" rx="3" fill="url(#gWhite_${uid})"/>
-          <rect x="246" y="156" width="34" height="12" rx="2" fill="url(#gGold_${uid})"/>
-        </g>
-        ${calloutPill(264, 222, 'A5', '13', 2, rm)}
-        ${masterDecalPin({ num: 1, tx: 263, ty: 130, bx: 16, by: 92, bw: 196, code: '#53–56', desc: '! CAUTION THRUSTER váy hông ×2' })}
+      return `${drawMasterZoneDivider(340)}${panelBadge(16, 42, 'A. Cặp Giáp Váy Hông A5(13) x2')}${panelBadge(352, 42, 'B. Giáp Váy Sau Lớn A4(4)')}${_mc([
+        'p|ff||M230,78L298,74L314,92L318,194L226,188L220,104Z',
+        'p|lf||M224,88L296,82L312,98L310,188L228,184L220,118Z',
+        'p|lt|.85|M226,88L296,82L308,96L232,102Z',
+        'p|ls|.85|M296,84l16,14l-2,90l-14,-4Z',
+        'p|wt|1.05|M236,108L292,104L294,148L236,150Z',
+        'p|wf|.75|M238,110L290,106V126L238,128Z',
+        'h|rd|.9|M240,156h52l-2,22h-48Z',
+        'p|gt|.75|M244,160h44l-1,6h-42ZM245,169h42l-1,6h-40Z',
+        'l|||M238,128L292,126M264,107v41M224,148h10',
+        'd|M242,114h46v28h-46ZM428,144h30v40h-30Z',
+        'p|ff|1.1|M402,80h22l2,100h-26Z',
+        'p|fs|.85|M406,92h14v74h-14Z',
+        'p|nf|1.2|M360,82L404,80V196L366,192L354,148ZM466,82L422,80V196L460,192L472,148Z',
+        'p|nt|.85|M362,84L402,82V130L358,134ZM464,84L424,82V130L468,134Z',
+        'h|rd||M366,160h32l-2,24l-28,-2ZM460,160h-32l2,24l28,-2Z',
+        'p|gt|.75|M370,164h25l-1,6h-24ZM370,173h24l-1,6h-22ZM456,164h-25l1,6h24ZM456,173h-24l1,6h22Z',
+        'l|#7c8ba1|.7|M364,114L402,106M462,114L424,106M360,144L402,148M466,144L424,148',
+      ].join(';'))}${calloutPill(266, 224, 'A5', '13', 2, rm)}${calloutPill(416, 224, 'A4', '4', 1, rm)}${masterDecalPin({ num: 1, tx: 268, ty: 128, bx: 16, by: 92, bw: 194, code: '#53–56', desc: '! CAUTION THRUSTER hông x2' })}${masterDecalPin({ num: 2, tx: 438, ty: 162, bx: 470, by: 92, bw: 194, code: '#57–58', desc: 'Stencil thoát nhiệt váy sau' })}`;
 
-        <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-          <polygon points="372,88 416,88 414,194 366,186" fill="url(#gNavy_${uid})"/>
-          <polygon points="424,88 468,88 474,186 426,194" fill="url(#gNavy_${uid})"/>
-          <rect x="380" y="168" width="24" height="10" rx="1.5" fill="url(#gGold_${uid})"/>
-          <rect x="436" y="168" width="24" height="10" rx="1.5" fill="url(#gGold_${uid})"/>
-        </g>
-        ${calloutPill(420, 222, 'A4', '4', 1, rm)}
-        ${masterDecalPin({ num: 2, tx: 448, ty: 164, bx: 468, by: 92, bw: 196, code: '#57–58', desc: 'Stencil thoát nhiệt giáp váy sau' })}
-      `;
-
-    case 'DZ-06':
-      return `
-        ${panelBadge(214, 42, 'Đôi Giáp Gối Trượt & Sống Ống Quyển Trước B2⑮')}
-        <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-          <polygon points="274,76 312,76 318,118 268,118" fill="url(#gWhite_${uid})"/>
-          <polygon points="268,120 318,120 312,204 274,204" fill="url(#gFrame_${uid})"/>
-          <rect x="286" y="140" width="14" height="36" rx="2" fill="url(#gGold_${uid})"/>
-          <polygon points="368,76 406,76 412,118 362,118" fill="url(#gWhite_${uid})"/>
-          <polygon points="362,120 412,120 406,204 368,204" fill="url(#gFrame_${uid})"/>
-          <rect x="380" y="140" width="14" height="36" rx="2" fill="url(#gGold_${uid})"/>
-        </g>
-        ${calloutPill(340, 226, 'B2', '15', 2, rm)}
-        ${masterDecalPin({ num: 1, tx: 293, ty: 98, bx: 18, by: 76, bw: 210, code: '#128–135', desc: 'Chữ V đỏ-cam đỉnh gối trượt L/R' })}
-        ${masterDecalPin({ num: 2, tx: 387, ty: 152, bx: 452, by: 132, bw: 210, code: '#59–60', desc: 'ν-93 PSYCHO FRAME ống quyển L/R' })}
-      `;
+    case 'DZ-06': {
+      let s = '';
+      for (const cx of [292, 388]) {
+        s += [
+          `p|wt|1.2|M${cx - 20},78L${cx},66L${cx + 20},78L${cx + 28},118L${cx + 16},126H${cx - 16}L${cx - 28},118Z`,
+          `p|wf|.9|M${cx - 12},72L${cx},68L${cx + 12},72L${cx + 15},116H${cx - 15}Z`,
+          `p|lt|.85|M${cx - 28},118L${cx - 18},82L${cx - 12},118ZM${cx + 28},118L${cx + 18},82L${cx + 12},118Z`,
+          `h|nf|.8|M${cx - 8},76h16l-2,12h-12Z`,
+          `p|rf|.7|M${cx - 10},92L${cx},104L${cx + 10},92l-3,-2l-7,8l-7,-8Z`,
+          `p|fs|.95|M${cx - 22},124h44l-2,11h-40Z`,
+          `p|ft|.7|M${cx - 14},125h6v9h-6ZM${cx + 8},125h6v9h-6Z`,
+          `p|lf|1.2|M${cx - 26},134h52l-6,72l-10,-8h-20l-10,8Z`,
+          `p|ls|.85|M${cx - 26},134l12,4l2,64l-8,4Z`,
+          `p|lt|.85|M${cx + 26},134l-12,4l-2,64l8,4Z`,
+          `h|rd|.9|M${cx - 8},140h16l-2,50h-12Z`,
+          `p|gt|.75|M${cx - 5},144h10v10h-10ZM${cx - 5},158h10v10h-10ZM${cx - 5},172h10l-1,12h-8Z`,
+          `l|||M${cx - 16},110h32M${cx - 22},156h11M${cx + 11},156h11M${cx - 20},178h10M${cx + 10},178h10`,
+        ].join(';') + ';';
+      }
+      s += 'd|M278,88h28v22h-28ZM378,138h20v54h-20Z';
+      return `${panelBadge(196, 42, 'Đôi Giáp Gối Trượt & Ống Quyển B2(15)')}${_mc(s)}${calloutPill(340, 227, 'B2', '15', 2, rm)}${masterDecalPin({ num: 1, tx: 292, ty: 98, bx: 16, by: 74, bw: 206, code: '#128–135', desc: 'Chữ V đỏ-cam đỉnh gối L/R' })}${masterDecalPin({ num: 2, tx: 388, ty: 154, bx: 458, by: 132, bw: 206, code: '#59–60', desc: 'v-93 PSYCHO FRAME ống quyển' })}`;
+    }
 
     case 'DZ-07':
-      return `
-        ${panelBadge(214, 42, 'Má Ngoài Bắp Chân Loe Bell-Bottom B1⑪ & Gót Vernier')}
-        <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-          <polygon points="286,78 364,82 392,196 266,202 272,132" fill="url(#gWhite_${uid})"/>
-          <polygon points="364,104 410,118 416,184 388,188" fill="url(#gFrame_${uid})"/>
-          <rect x="292" y="176" width="76" height="10" rx="2" fill="url(#gGold_${uid})"/>
-        </g>
-        ${calloutPill(340, 226, 'B1', '11', 2, rm)}
-        ${masterDecalPin({ num: 1, tx: 322, ty: 124, bx: 18, by: 68, bw: 212, code: '#61–70', desc: 'RX-93 LOND BELL má ngoài B1⑪ ×2' })}
-        ${masterDecalPin({ num: 2, tx: 314, ty: 182, bx: 18, by: 164, bw: 212, code: '#71–75', desc: 'NO STEP ▲ HIGH OUTPUT viền loe' })}
-        ${masterDecalPin({ num: 3, tx: 396, ty: 152, bx: 454, by: 118, bw: 208, code: '#76–78', desc: 'Vạch kỹ thuật nắp Vernier gót sau' })}
-      `;
+      return `${panelBadge(204, 42, 'Má Ngoài Chân Loe Bell-Bottom B1(11)')}${_mc([
+        'p|ff|1.1|M282,68l66,2l4,22h-72Z',
+        'c|316|82|10|fs|.9',
+        'p|wt|1.1|M264,74l28,-2l-6,32l-26,-8Z',
+        'p|wt|1.25|M280,84l80,2l26,56l18,56l-74,8l-76,-4l12,-56Z',
+        'p|wf|.9|M282,86l76,2l14,52l-102,8Z',
+        'p|ws|.85|M254,202l16,-54l102,-8l28,56l-70,8Z',
+        'p|wf|.85|M272,150l94,-6l18,48l-118,4Z',
+        'h|rd||M332,102l24,2l4,22l-24,-2Z',
+        'l|#94a3b8|.7|M336,110l20,1M337,117l20,1',
+        'h|rd|.9|M278,173l88,-3l2,17l-92,2Z',
+        'p|gt|.75|M282,176l18,-1v10h-18ZM304,175l18,-1v10l-18,1ZM326,174l18,-1v10l-18,1ZM348,173h16v10h-16Z',
+        'p|lf||M362,100l56,12l12,66l-36,6l-20,-46Z',
+        'p|lt|.85|M364,102l52,12l4,16l-50,-10Z',
+        'h|rd||M378,144l34,4l4,30l-30,2Z',
+        'p|ft|1|M384,152l24,2l6,20l-32,-2Z',
+        'p|gt|.75|M388,168l22,1l-2,7l-22,-1Z',
+        'l||.7|M274,118l56,-2M272,146l98,-6M320,88l4,54M384,126l34,8',
+        'd|M284,106h46v30h-46ZM278,172l88,-2v18l-88,1ZM382,130l36,6l4,26l-36,-4Z',
+      ].join(';'))}${calloutPill(340, 227, 'B1', '11', 2, rm)}${masterDecalPin({ num: 1, tx: 316, ty: 120, bx: 16, by: 68, bw: 208, code: '#61–70', desc: 'RX-93 LOND BELL má ngoài x2' })}${masterDecalPin({ num: 2, tx: 312, ty: 180, bx: 16, by: 164, bw: 208, code: '#71–75', desc: 'NO STEP HIGH OUTPUT viền loe' })}${masterDecalPin({ num: 3, tx: 398, ty: 148, bx: 458, by: 118, bw: 206, code: '#76–78', desc: 'Vạch nắp Vernier gót sau' })}`;
 
-    case 'DZ-08':
-      return `
-        ${drawMasterZoneDivider(228)}
-        ${drawMasterZoneDivider(452)}
-        ${panelBadge(16, 42, 'A. Backpack & Vernier')}
-        ${panelBadge(238, 42, 'B. Súng Beam Rifle')}
-        ${panelBadge(462, 42, 'C. New Hyper Bazooka')}
-        <g stroke="${BP.ink}" stroke-width="1.35" ${A_LJR}>
-          <rect x="74" y="96" width="88" height="64" rx="5" fill="url(#gNavy_${uid})"/>
-          <circle cx="94" cy="168" r="11" fill="url(#gFrame_${uid})"/>
-          <circle cx="142" cy="168" r="11" fill="url(#gFrame_${uid})"/>
-        </g>
-        ${masterDecalPin({ num: 1, tx: 118, ty: 116, bx: 16, by: 60, bw: 200, code: '#14–17', desc: 'Stencil buồng đẩy Backpack' })}
-        ${masterDecalPin({ num: 2, tx: 118, ty: 168, bx: 16, by: 200, bw: 200, code: 'PE A47 (#5, #A)', desc: 'Lưới kim loại & lòng Vernier', variant: 'pe_metal' })}
-
-        <g stroke="${BP.ink}" stroke-width="1.35" ${A_LJR}>
-          <polygon points="248,128 430,124 434,142 320,148 302,168 286,168 292,146 248,144" fill="url(#gWhite_${uid})"/>
-          <rect x="276" y="116" width="76" height="12" rx="2" fill="url(#gNavy_${uid})"/>
-        </g>
-        ${calloutPill(340, 88, 'C5', '1', 1, rm)}
-        ${masterDecalPin({ num: 3, tx: 344, ty: 134, bx: 238, by: 200, bw: 204, code: '#160–165', desc: 'Ốp thân trắng & bình E-Pac Rifle' })}
-
-        <g stroke="${BP.ink}" stroke-width="1.35" ${A_LJR}>
-          <rect x="470" y="124" width="166" height="20" rx="3" fill="url(#gWhite_${uid})"/>
-          <polygon points="632,118 654,114 654,154 632,150" fill="url(#gFrame_${uid})"/>
-          <rect x="524" y="144" width="24" height="24" rx="2" fill="url(#gNavy_${uid})"/>
-        </g>
-        ${calloutPill(560, 88, 'D2', '9', 1, rm)}
-        ${masterDecalPin({ num: 4, tx: 556, ty: 134, bx: 460, by: 200, bw: 204, code: '#166–171, #174–178', desc: 'Nòng trắng kéo dài & loa Bazooka' })}
-      `;
+    case 'DZ-08': {
+      let vSpec = '';
+      for (const vx of [72, 102, 132, 162]) {
+        vSpec += `p|ft|1.05|M${vx - 9},170h18l4,19Q${vx},194 ${vx - 13},189Z;p|gt|.7|M${vx - 6},170h12l2,9h-16Z;h|rd|.8|M${vx - 11},189A11,3.2 0 1,0 ${vx + 11},189A11,3.2 0 1,0 ${vx - 11},189Z;`;
+      }
+      const d8Spec = [
+        'p|nt|1.05|M58,102L82,98L88,120H62Z',
+        'p|gt|.7|M63,105l15,-2l1,7l-15,2Z',
+        'p|wt|1.05|M150,100l22,4l-6,18l-20,-2Z',
+        'p|gt|.7|M158,96l9,2l-2,8l-9,-2Z',
+        'p|nf|1.2|M54,118h126l6,54h-138Z',
+        'p|nt|.85|M56,120h42l-2,46h-44ZM136,120h42l4,46h-44Z',
+        'p|ff|1.05|M98,116h38l2,56h-42Z',
+        'p|fs|.85|M104,124h26v34h-26Z',
+        'p|gt|.75|M64,126h24v8h-24ZM146,126h24v8h-24Z',
+        'l|#7c8ba1|.7|M58,144h36M140,144h36M106,136h22M106,148h22',
+        'd|M102,119h30v23h-30ZM278,121h98v22h-98ZM476,123h80v22h-80Z',
+        vSpec.slice(0, -1),
+        'p|ff||M244,128l36,-6h106l42,4v14l-42,4l-142,2Z',
+        'p|nf|1|M278,108h48l6,14h-60Z',
+        'p|ef|.7|M320,111h8v8h-8Z',
+        'p|wt||M274,120h106l6,22l-116,2Z',
+        'p|ws|.8|M272,135l112,-1l2,8l-116,2Z',
+        'h|rd|.7|M284,124h6l-4,14h-6ZM297,124h6l-4,14h-6ZM310,124h6l-4,14h-6ZM323,124h6l-4,14h-6ZM336,124h6l-4,14h-6Z',
+        'p|gt|.9|M426,125l16,2v12l-16,2Z',
+        'p|nf|1.05|M282,144h16l-8,30h-14Z',
+        'p|lf|1|M324,144h44l-4,18h-36Z',
+        'p|nf|.75|M332,148h26l-2,8h-22Z',
+        'l||.7|M352,122v20M388,132h36M498,122v24M528,122v24M574,124v20M594,124v20M614,124v20',
+        'p|ff||M632,118l24,-8v48l-24,-8ZM548,120h84v28h-84Z',
+        'l|#1e293b|.85|M638,122l16,-4M638,134h16M638,146l16,4',
+        'p|fs|.85|M554,124h72v20h-72Z',
+        'p|wt||M472,122h88v24h-88Z',
+        'p|ws|.8|M472,138h88v8h-88Z',
+        'p|ft|1.05|M464,118h10v32h-10Z',
+        'p|gt|.85|M508,113h30v9h-30Z',
+        'p|nf|1.05|M538,148h36l-6,26h-26Z',
+        'p|fs|1|M588,148h16l-8,26h-14Z',
+      ].join(';');
+      return `${drawMasterZoneDivider(228)}${drawMasterZoneDivider(452)}${panelBadge(16, 42, 'A. Backpack 4-Vernier')}${panelBadge(238, 42, 'B. Beam Rifle 5 Khe')}${panelBadge(462, 42, 'C. Hyper Bazooka')}${_mc(d8Spec)}${calloutPill(341, 77, 'C5', '1', 1, rm)}${calloutPill(561, 77, 'D2', '9', 1, rm)}${masterDecalPin({ num: 1, tx: 116, ty: 124, bx: 16, by: 62, bw: 200, code: '#14–17', desc: 'Stencil buồng đẩy Backpack' })}${masterDecalPin({ num: 2, tx: 72, ty: 184, bx: 16, by: 206, bw: 200, code: 'PE A47 (#5, #A)', desc: 'Lưới kim loại & 4 Vernier', variant: 'pe_metal' })}${masterDecalPin({ num: 3, tx: 342, ty: 134, bx: 238, by: 206, bw: 204, code: '#160–165', desc: 'Ốp trắng 5 khe & E-Pac' })}${masterDecalPin({ num: 4, tx: 560, ty: 136, bx: 460, by: 206, bw: 204, code: '#166–171, #174–178', desc: 'Nòng trắng & loa Bazooka' })}`;
+    }
 
     case 'DZ-09':
-      return `
-        ${panelBadge(220, 42, 'Khiên Chắn GK Ver.CMM (Mặt ngoài C2⑯ & Sống C3②)')}
-        <g stroke="${BP.ink}" stroke-width="1.45" ${A_LJR}>
-          <polygon points="292,68 388,68 402,134 368,214 312,214 278,134" fill="url(#gWhite_${uid})"/>
-          <polygon points="318,128 362,128 354,208 326,208" fill="url(#gNavy_${uid})"/>
-          <polygon points="326,86 356,96 336,118 320,104" fill="url(#gRed_${uid})"/>
-        </g>
-        ${calloutPill(340, 232, 'C2', '16', 1, rm)}
-        ${masterDecalPin({ num: 1, tx: 340, ty: 102, bx: 18, by: 76, bw: 214, code: '#139', desc: 'Kỳ Lân "A" Amuro cỡ đại trên C2⑯' })}
-        ${masterDecalPin({ num: 2, tx: 340, ty: 166, bx: 448, by: 134, bw: 214, code: '#147, #172–173', desc: 'E.F.S.F. LOND BELL AE•93 sống C3②' })}
-      `;
+      return `${panelBadge(194, 42, 'Khiên Chắn GK Ver.CMM C2(16) & C3(2)')}${_mc([
+        'p|nf|1.2|M294,64h92l26,60l-20,64l-24,28l-20,-16h-16l-20,16l-24,-28l-20,-64Z',
+        'p|wt|1.2|M298,70h84l22,56l-18,58l-20,25l-18,-15h-16l-18,15l-20,-25l-18,-58Z',
+        'p|ws|.9|M298,70l20,4l-12,54l14,64l-6,17l-20,-25l-18,-58Z',
+        'p|wf|.9|M382,70l-20,4l12,54l-14,64l6,17l20,-25l18,-58Z',
+        'h|ff|.95|M326,64h28l-4,14h-20Z',
+        'p|gt|.75|M304,76h16l-2,7h-16ZM376,76h-16l2,7h16Z',
+        'p|nf||M316,124h48l-6,72l-18,-8l-18,8Z',
+        'p|nt|.85|M322,126h36l-4,36h-28Z',
+        'h|lf||M292,150l20,4l4,24l-18,-2ZM388,150l-20,4l-4,24l18,-2Z',
+        'p|rd|.65|M296,158l14,2l1,10l-13,-1ZM384,158l-14,2l-1,10l13,-1Z',
+        'p|rf|.85|M340,84l18,12l-6,6l-10,-7l-7,9l16,8l-6,6l-22,-12l9,-10Z',
+        'd|M318,82h44v38h-44ZM322,144h36v42h-36Z',
+        'l|#7c8ba1|.7|M284,126h32M364,126h32M326,142h28M326,172h28',
+      ].join(';'))}${calloutPill(340, 231, 'C2', '16', 1, rm)}${masterDecalPin({ num: 1, tx: 340, ty: 104, bx: 16, by: 76, bw: 210, code: '#139', desc: 'Kỳ Lân A Amuro cỡ đại C2(16)' })}${masterDecalPin({ num: 2, tx: 340, ty: 168, bx: 454, by: 136, bw: 210, code: '#147, #172–173', desc: 'E.F.S.F. LOND BELL sống C3(2)' })}`;
 
     case 'DZ-10':
-    default:
-      return `
-        ${drawMasterZoneDivider(414)}
-        ${panelBadge(16, 42, 'A. Trải phẳng từng thanh Fin Funnel (×12)')}
-        ${panelBadge(426, 42, 'B. Đánh số 2 Cánh 01–06 (L) & 07–12 (R)')}
-        <g stroke="${BP.ink}" stroke-width="1.4" ${A_LJR}>
-          <rect x="38" y="118" width="152" height="32" rx="3" fill="url(#gWhite_${uid})"/>
-          <rect x="192" y="114" width="28" height="40" rx="3" fill="url(#gGold_${uid})"/>
-          <rect x="222" y="118" width="166" height="32" rx="3" fill="url(#gWhite_${uid})"/>
-          <polygon points="96,118 124,118 106,150 78,150" fill="url(#gRed_${uid})"/>
-          <polygon points="134,118 150,118 132,150 116,150" fill="url(#gRed_${uid})"/>
-        </g>
-        ${masterDecalPin({ num: 1, tx: 118, ty: 126, bx: 16, by: 62, bw: 186, code: '#153–159', desc: 'Sọc chéo đỏ-cam Ver.Ka ×24 mặt' })}
-        ${masterDecalPin({ num: 2, tx: 286, ty: 126, bx: 212, by: 62, bw: 190, code: '#79–102', desc: 'Số hiệu 01–06 (L) & 07–12 (R)' })}
-        ${masterDecalPin({ num: 3, tx: 206, ty: 148, bx: 88, by: 196, bw: 236, code: '#103–127 (+PE A47 #B)', desc: 'Stencil AE•FUNNEL & ốp kim loại khớp gập' })}
+    default: {
+      let fSpec = [
+        'p|wt|1.2|M30,126L44,114H188l6,8v32l-6,8H44L30,150ZM224,122l6,-8H380l14,12v24l-14,12H230l-6,-8Z',
+        'p|wf|.85|M44,114h144v12H44ZM230,114h150v12H230Z',
+        'p|ws|.85|M44,150h144v12H44ZM230,150h150v12H230Z',
+        'p|ff|1|M30,126l14,-8v40l-14,-8ZM380,118l14,8v24l-14,8Z',
+        'p|ff||M192,110h34v56h-34Z',
+        'p|gf|.95|M196,114h26v48h-26Z',
+        'h|rd|.75|M199,119h20v15h-20ZM199,142h20v15h-20Z',
+        'l|#fcd34d|.75|M201,124h16M201,129h16M201,147h16M201,152h16',
+        'p|rf|.9|M98,115h26l-18,46H80Z',
+        'p|rt|.85|M132,115h14l-18,46h-14Z',
+        'h|rc|.75|M52,134h22v8H52ZM344,134h24v8h-24Z',
+        'l|||M48,126h140M48,150h140M230,126h146M230,150h146M164,115v46M260,115v46M328,115v46',
+        'd|M268,120h54v36h-54Z',
+      ].join(';') + ';';
 
-        <!-- Right Wing Index Map (01-06 Left & 07-12 Right) -->
-        <g stroke="${BP.ink}" stroke-width="1.1">
-          ${[0, 1, 2, 3, 4, 5].map((i) => {
-            const lx = 434 + i * 16;
-            const ly = 72 + i * 5;
-            const rx = 556 + i * 16;
-            const ry = 72 + i * 5;
-            return `<rect x="${lx}" y="${ly}" width="13" height="96" rx="2" fill="url(#gWhite_${uid})"/>
-              <text x="${lx + 6.5}" y="${ly + 14}" ${A_TM} ${A_FMS} font-size="7.2" ${A_B9} fill="#b91c1c" stroke="none">0${i + 1}</text>
-              <rect x="${rx}" y="${ry}" width="13" height="96" rx="2" fill="url(#gWhite_${uid})"/>
-              <text x="${rx + 6.5}" y="${ry + 14}" ${A_TM} ${A_FMS} font-size="7.2" ${A_B9} fill="#0369a1" stroke="none">${String(i + 7).padStart(2, '0')}</text>`;
-          }).join('\n          ')}
-        </g>
-        <rect x="428" y="198" width="232" height="28" rx="4" fill="${BP.amberBg}" stroke="#D98A1A" stroke-width="1.3"/>
-        <text x="544" y="215.5" ${A_TM} ${A_FS} font-size="8.4" ${A_B9} fill="${BP.amberInk}">⚠ DÁN RỜI 12 THANH TRƯỚC KHI KẸP G4①/②</text>
-      `;
+      let numLabels = '';
+      for (let i = 0; i < 6; i++) {
+        const lx = 432 + i * 16;
+        const ly = 68 + i * 5;
+        const rx = 554 + i * 16;
+        const ry = 68 + i * 5;
+        fSpec += `p|wf|.95|M${lx},${ly + 6}l6.5,-6l6.5,3v93l-13,-3ZM${rx},${ry + 3}l6.5,-3l6.5,6v87l-13,3Z;p|ws|.6|M${lx + 9},${ly + 2}l4,1v93l-4,-1ZM${rx},${ry + 3}l4,-1v93l-4,1Z;p|gf|.65|M${lx + 1},${ly + 44}h11v10h-11ZM${rx + 1},${ry + 44}h11v10h-11Z;p|ff|.65|M${lx + 0.5},${ly + 84}h12v12l-12,-3ZM${rx + 0.5},${ry + 84}h12v9l-12,3Z;`;
+        numLabels += `<text x="${lx + 6.5}" y="${ly + 16}" ${A_TM} ${A_FMS} font-size="7.1" ${A_B9} fill="#991b1b">0${i + 1}</text><text x="${rx + 6.5}" y="${ry + 16}" ${A_TM} ${A_FMS} font-size="7.1" ${A_B9} fill="#075985">${String(i + 7).padStart(2, '0')}</text>`;
+      }
+
+      return `${drawMasterZoneDivider(414)}${panelBadge(16, 42, 'A. Trải phẳng Fin Funnel (x12)')}${panelBadge(426, 42, 'B. Đánh số 01-06 (L) & 07-12 (R)')}${_mc(fSpec)}${numLabels}${masterDecalPin({ num: 1, tx: 116, ty: 134, bx: 16, by: 62, bw: 188, code: '#153–159', desc: 'Sọc chéo Ver.Ka x24 mặt' })}${masterDecalPin({ num: 2, tx: 300, ty: 134, bx: 214, by: 62, bw: 190, code: '#79–102', desc: 'Số 01-06 (L) & 07-12 (R)' })}${masterDecalPin({ num: 3, tx: 206, ty: 152, bx: 86, by: 202, bw: 242, code: '#103–127 (+PE A47 #B)', desc: 'Stencil AE-FUNNEL & khớp gập' })}<rect x="426" y="204" width="236" height="28" rx="4" fill="${BP.amberBg}" stroke="#D98A1A" stroke-width="1.3"/><text x="544" y="221.5" ${A_TM} ${A_FS} font-size="8.1" ${A_B9} fill="${BP.amberInk}">⚠ DÁN RỜI 12 THANH TRƯỚC KHI KẸP G4(1)/(2)</text>`;
+    }
   }
 }
 
@@ -5563,88 +5269,72 @@ export function renderMasterDecalBlueprintSVG(zoneId = 'DZ-01', runnersMeta = {}
 // 8. EXPORT 7 & 8: 40-Item Runner Visual Crop Dictionary & Visual Card SVG
 // ---------------------------------------------------------------------------
 
-export const RUNNER_VISUAL_CROPS = {
-  A1: { code: 'A1', label: 'Trắng Giáp Chính', category: 'runner', sheet: 'runners_a', sheetW: 544, sheetH: 727, x: 44, y: 62, w: 148, h: 162, xPct: 8.09, yPct: 8.53, wPct: 27.21, hPct: 22.28, note: 'Trang 1 H1-C1 • Giáp trắng chính (24 mảnh / 24 mã)' },
-  A2: { code: 'A2', label: 'Xanh Đen Ngực', category: 'runner', sheet: 'runners_a', sheetW: 544, sheetH: 727, x: 192, y: 48, w: 126, h: 163, xPct: 35.29, yPct: 6.6, wPct: 23.16, hPct: 22.42, note: 'Trang 1 H1-C2 • Giáp xanh đen ngực (17 mảnh / 17 mã)' },
-  A3: { code: 'A3', label: 'Xám Khung Thân', category: 'runner', sheet: 'runners_a', sheetW: 544, sheetH: 727, x: 323, y: 47, w: 157, h: 168, xPct: 59.38, yPct: 6.46, wPct: 28.86, hPct: 23.11, note: 'Trang 1 H1-C3 • Khung xám thân trên (29 mảnh / 28 mã)' },
-  A4: { code: 'A4', label: 'Xanh Đen Eo', category: 'runner', sheet: 'runners_a', sheetW: 544, sheetH: 727, x: 29, y: 234, w: 148, h: 182, xPct: 5.33, yPct: 32.19, wPct: 27.21, hPct: 25.03, note: 'Trang 1 H2-C1 • Giáp xanh đen eo & váy (21 mảnh / 21 mã)' },
-  A5: { code: 'A5', label: 'Xám Sáng Phân Mảng', category: 'runner', sheet: 'runners_a', sheetW: 544, sheetH: 727, x: 176, y: 319, w: 156, h: 104, xPct: 32.35, yPct: 43.88, wPct: 28.68, hPct: 14.31, note: 'Trang 1 H2-Giữa dưới • Xám sáng phân mảng (34 mảnh • vỉ đôi đối xứng)' },
-  A6: { code: 'A6', label: 'Xanh Đậm Viền Vai', category: 'runner', sheet: 'runners_a', sheetW: 544, sheetH: 727, x: 180, y: 215, w: 151, h: 104, xPct: 33.09, yPct: 29.57, wPct: 27.76, hPct: 14.31, note: 'Trang 1 H2-Giữa trên • Xanh đậm viền vai (18 mảnh / 11 mã)' },
-  A7: { code: 'A7', label: 'Xanh Đen Backpack', category: 'runner', sheet: 'runners_a', sheetW: 544, sheetH: 727, x: 24, y: 417, w: 144, h: 105, xPct: 4.41, yPct: 57.36, wPct: 26.47, hPct: 14.44, note: 'Trang 1 H3-C1 • Vỏ xanh đen chữ L Backpack (11 mảnh / 11 mã)' },
-  A8: { code: 'A8', label: 'Gunmetal Khung Tay', category: 'runner', sheet: 'runners_a', sheetW: 544, sheetH: 727, x: 176, y: 319, w: 156, h: 104, xPct: 32.35, yPct: 43.88, wPct: 28.68, hPct: 14.31, note: 'Trang 1 H2-Giữa dưới • Gunmetal khung tay đúp (32 mảnh / 16 mã • sách gốc gộp khung A5)' },
-  A9: { code: 'A9', label: 'Gunmetal Bàn Tay', category: 'runner', sheet: 'runners_a', sheetW: 544, sheetH: 727, x: 343, y: 220, w: 157, h: 201, xPct: 63.05, yPct: 30.26, wPct: 28.86, hPct: 27.65, note: 'Trang 1 H2-C3 • Gunmetal cặp bàn tay & khớp (15 mảnh / 15 mã)' },
-  B1: { code: 'B1', label: 'Trắng Giáp Chân', category: 'runner', sheet: 'runners_a', sheetW: 544, sheetH: 727, x: 343, y: 438, w: 157, h: 226, xPct: 63.05, yPct: 60.25, wPct: 28.86, hPct: 31.09, note: 'Trang 1 H3-C3 • Giáp trắng chân loe (36 mảnh • 2 vỉ cho 2 chân)' },
-  B2: { code: 'B2', label: 'Xám Lạnh Giáp Đùi', category: 'runner', sheet: 'runners_a', sheetW: 544, sheetH: 727, x: 174, y: 434, w: 154, h: 218, xPct: 31.99, yPct: 59.7, wPct: 28.31, hPct: 29.99, note: 'Trang 1 H3-C2 • Giáp xám lạnh đùi & ống quyển (48 mảnh • 2 vỉ cho 2 chân)' },
-  B3: { code: 'B3', label: 'Gunmetal Khung Chân', category: 'runner', sheet: 'runners_b', sheetW: 594, sheetH: 719, x: 54, y: 70, w: 140, h: 160, xPct: 9.09, yPct: 9.74, wPct: 23.57, hPct: 22.25, note: 'Trang 2 H1-C1 • Gunmetal khung xương chân (28 mảnh • 2 vỉ cho 2 chân)' },
-  B4: { code: 'B4', label: 'Xanh Đen Bàn Chân', category: 'runner', sheet: 'runners_b', sheetW: 594, sheetH: 719, x: 218, y: 70, w: 148, h: 82, xPct: 36.7, yPct: 9.74, wPct: 24.92, hPct: 11.4, note: 'Trang 2 H1-Giữa trên • Xanh đen bàn chân (24 mảnh • 2 vỉ cho 2 chân)' },
-  C1: { code: 'C1', label: 'Gunmetal Thân Súng', category: 'runner', sheet: 'runners_b', sheetW: 594, sheetH: 719, x: 393, y: 68, w: 123, h: 123, xPct: 66.16, yPct: 9.46, wPct: 20.71, hPct: 17.11, note: 'Trang 2 H1-C3 • Gunmetal 2 nửa thân súng Beam Rifle (4 mảnh / 4 mã)' },
-  C2: { code: 'C2', label: 'Trắng Mặt Khiên', category: 'runner', sheet: 'runners_b', sheetW: 594, sheetH: 719, x: 43, y: 244, w: 157, h: 188, xPct: 7.24, yPct: 33.94, wPct: 26.43, hPct: 26.15, note: 'Trang 2 H2-C1 • Mặt trắng lớn Khiên chắn GK (18 mảnh / 18 mã)' },
-  C3: { code: 'C3', label: 'Xanh Đen Giữa Khiên', category: 'runner', sheet: 'runners_b', sheetW: 594, sheetH: 719, x: 215, y: 161, w: 153, h: 72, xPct: 36.2, yPct: 22.39, wPct: 25.76, hPct: 10.01, note: 'Trang 2 H1-Giữa dưới • Sống xanh đen giữa Khiên (8 mảnh / 8 mã)' },
-  C4: { code: 'C4', label: 'Xanh Đen Hốc Đẩy', category: 'runner', sheet: 'runners_b', sheetW: 594, sheetH: 719, x: 217, y: 254, w: 157, h: 196, xPct: 36.53, yPct: 35.33, wPct: 26.43, hPct: 27.26, note: 'Trang 2 H2-C2 • Vỏ xanh đen hốc đẩy Backpack & Khiên (27 mảnh / 25 mã)' },
-  C5: { code: 'C5', label: 'Xám Chi Tiết Vũ Khí', category: 'runner', sheet: 'runners_b', sheetW: 594, sheetH: 719, x: 388, y: 195, w: 161, h: 187, xPct: 65.32, yPct: 27.12, wPct: 27.1, hPct: 26.01, note: 'Trang 2 H2-C3 trên • Xám lõi vũ khí & ống phóng khiên (25 mảnh / 24 mã)' },
-  C6: { code: 'C6', label: 'Xám Khớp Vòng & Đế', category: 'runner', sheet: 'runners_b', sheetW: 594, sheetH: 719, x: 390, y: 389, w: 166, h: 102, xPct: 65.66, yPct: 54.1, wPct: 27.95, hPct: 14.19, note: 'Trang 2 H2-C3 dưới • Xám vòng khớp & gá treo Funnel (21 mảnh / 5 mã)' },
-  D1: { code: 'D1', label: 'Xám Đậm Thân Bazooka', category: 'runner', sheet: 'runners_b', sheetW: 594, sheetH: 719, x: 37, y: 460, w: 161, h: 224, xPct: 6.23, yPct: 63.98, wPct: 27.1, hPct: 31.15, note: 'Trang 2 H3-C1 • Xám đậm hộp khóa nòng Hyper Bazooka (17 mảnh / 17 mã)' },
-  D2: { code: 'D2', label: 'Trắng Nòng Bazooka', category: 'runner', sheet: 'runners_b', sheetW: 594, sheetH: 719, x: 214, y: 470, w: 174, h: 214, xPct: 36.03, yPct: 65.37, wPct: 29.29, hPct: 29.76, note: 'Trang 2 H3-C2 • Ống nòng trắng Hyper Bazooka (20 mảnh / 19 mã)' },
-  D3: { code: 'D3', label: 'Gunmetal Ống Phóng', category: 'runner', sheet: 'runners_b', sheetW: 594, sheetH: 719, x: 397, y: 527, w: 164, h: 121, xPct: 66.84, yPct: 73.3, wPct: 27.61, hPct: 16.83, note: 'Trang 2 H3-C3 • Gunmetal loa đuôi ống phóng Bazooka (11 mảnh / 11 mã)' },
-  E1: { code: 'E1', label: 'Xám Lõi Fin Funnel', category: 'runner', sheet: 'runners_c', sheetW: 547, sheetH: 745, x: 47, y: 54, w: 117, h: 166, xPct: 8.59, yPct: 7.25, wPct: 21.39, hPct: 22.28, note: 'Trang 3 H1-C1 • Thanh xám lõi cánh Fin Funnel (24 mảnh • nhiều vỉ lặp cho 12 cánh)' },
-  E2: { code: 'E2', label: 'Trắng Cánh Fin Funnel', category: 'runner', sheet: 'runners_c', sheetW: 547, sheetH: 745, x: 376, y: 48, w: 150, h: 179, xPct: 68.74, yPct: 6.44, wPct: 27.42, hPct: 24.03, note: 'Trang 3 H1-C3 • Bản cánh trắng dài Fin Funnel (96 mảnh • nhiều vỉ lặp cho 12 cánh)' },
-  E3: { code: 'E3', label: 'Xám Bản Lề Funnel', category: 'runner', sheet: 'runners_c', sheetW: 547, sheetH: 745, x: 190, y: 48, w: 155, h: 158, xPct: 34.73, yPct: 6.44, wPct: 28.34, hPct: 21.21, note: 'Trang 3 H1-C2 • Khớp bản lề chữ H/C Fin Funnel (84 mảnh • nhiều vỉ lặp cho 12 cánh)' },
-  E4: { code: 'E4', label: 'Vàng Cam Lõi Đẩy', category: 'runner', sheet: 'runners_c', sheetW: 547, sheetH: 745, x: 41, y: 239, w: 130, h: 197, xPct: 7.5, yPct: 32.08, wPct: 23.77, hPct: 26.44, note: 'Trang 3 H2-C1 • Lõi vàng cam hốc phản lực Funnel (80 mảnh / 10 mã)' },
-  E5: { code: 'E5', label: 'Vàng Giáp Phản Lực', category: 'runner', sheet: 'runners_c', sheetW: 547, sheetH: 745, x: 195, y: 227, w: 149, h: 209, xPct: 35.65, yPct: 30.47, wPct: 27.24, hPct: 28.05, note: 'Trang 3 H2-C2 • Ốp vàng giáp phản lực (40 mảnh / 9 mã)' },
-  E6: { code: 'E6', label: 'Đen Khóa Đầu Funnel', category: 'runner', sheet: 'runners_c', sheetW: 547, sheetH: 745, x: 380, y: 220, w: 146, h: 112, xPct: 69.47, yPct: 29.53, wPct: 26.69, hPct: 15.03, note: 'Trang 3 H2-C3 trên • Ngàm đen khóa đầu Fin Funnel (36 mảnh / 2 mã)' },
-  F1: { code: 'F1', label: 'Đen Trụ Action Base', category: 'runner', sheet: 'runners_c', sheetW: 547, sheetH: 745, x: 393, y: 332, w: 133, h: 218, xPct: 71.85, yPct: 44.56, wPct: 24.31, hPct: 29.26, note: 'Trang 3 H2-C3 dưới • Ray trụ đen khóa cóc Action Base (9 mảnh / 9 mã)' },
-  F2: { code: 'F2', label: 'Đen Tay Đỡ Đế', category: 'runner', sheet: 'runners_c', sheetW: 547, sheetH: 745, x: 38, y: 473, w: 156, h: 233, xPct: 6.95, yPct: 63.49, wPct: 28.52, hPct: 31.28, note: 'Trang 3 H3-C1 • Hai má trụ đỡ đen & thanh chống đế (6 mảnh / 6 mã)' },
-  F3: { code: 'F3', label: 'Trong Suốt Thanh Bay', category: 'runner', sheet: 'sec12_03b', sheetW: 522, sheetH: 780, x: 56, y: 32, w: 178, h: 282, xPct: 10.73, yPct: 4.1, wPct: 34.1, hPct: 36.15, note: 'Trang cuối sec12_03b • Túi thanh giá đỡ bay trong suốt rời F3①–③ (10 mảnh / 3 mã)' },
-  G1: { code: 'G1', label: 'Vàng V-Fin & Khe Gió', category: 'runner', sheet: 'runners_c', sheetW: 547, sheetH: 745, x: 214, y: 470, w: 152, h: 230, xPct: 39.12, yPct: 63.09, wPct: 27.79, hPct: 30.87, note: 'Trang 3 H3-C2 • Vàng kim sừng V-Fin 4 nhánh & khe gió ngực (45 mảnh / 37 mã)' },
-  G2: { code: 'G2', label: 'Bạc Kim Loại Vernier', category: 'runner', sheet: 'runners_c', sheetW: 547, sheetH: 745, x: 382, y: 563, w: 144, h: 130, xPct: 69.84, yPct: 75.57, wPct: 26.33, hPct: 17.45, note: 'Trang 3 H3-C3 • Bạc kim loại loa chuông Vernier & piston (44 mảnh / 18 mã)' },
-  G3: { code: 'G3', label: 'Xám Khớp Trục Chịu Lực', category: 'runner', sheet: 'runners_d', sheetW: 655, sheetH: 864, x: 34, y: 38, w: 148, h: 158, xPct: 5.19, yPct: 4.4, wPct: 22.6, hPct: 18.29, note: 'Trang 4 H1-C1 • Nhựa xám chịu lực trục khớp lớn (23 mảnh / 15 mã)' },
-  G4: { code: 'G4', label: 'Xám Khớp Cầu & Kẹp', category: 'runner', sheet: 'runners_d', sheetW: 655, sheetH: 864, x: 226, y: 37, w: 152, h: 159, xPct: 34.5, yPct: 4.28, wPct: 23.21, hPct: 18.4, note: 'Trang 4 H1-C2 • Nhựa xám khớp cầu & kẹp chữ H Funnel (30 mảnh / 12 mã)' },
-  G5: { code: 'G5', label: 'Xanh Lục Psycho/Mắt', category: 'runner', sheet: 'runners_d', sheetW: 655, sheetH: 864, x: 409, y: 34, w: 112, h: 118, xPct: 62.44, yPct: 3.94, wPct: 17.1, hPct: 13.66, note: 'Trang 4 H1-C3 • Nhựa trong xanh lục mắt kép & cảm biến Psycho (15 mảnh / 9 mã)' },
-  G6: { code: 'G6', label: 'Hồng Trong Beam Saber', category: 'runner', sheet: 'runners_d', sheetW: 655, sheetH: 864, x: 538, y: 36, w: 90, h: 126, xPct: 82.14, yPct: 4.17, wPct: 13.74, hPct: 14.58, note: 'Trang 4 H1-C4 • Nhựa trong hồng tia hiệu ứng Beam Saber (7 mảnh / 7 mã)' },
-  BASE: { code: 'BASE', label: 'Đế Bát Giác Action Base', category: 'accessory', sheet: 'runners_d', sheetW: 655, sheetH: 864, x: 34, y: 218, w: 202, h: 192, xPct: 5.19, yPct: 25.23, wPct: 30.84, hPct: 22.22, note: 'Trang 4 H2-C1 • Bệ đế bát giác Action Base đúc rời nguyên tấm (1 tấm phụ kiện)' },
-  PE_A47: { code: 'PE_A47', label: 'Tấm Kim Loại Photo-Etch A47', category: 'accessory', sheet: 'runners_d', sheetW: 655, sheetH: 864, x: 242, y: 215, w: 266, h: 122, xPct: 36.95, yPct: 24.88, wPct: 40.61, hPct: 14.12, note: 'Trang 4 H2-C2 • Tấm kim loại khắc axit vàng đồng Photo-Etch A47 (mã 1–22, A, B)' },
-  DECAL: { code: 'DECAL', label: 'Tờ Decal Nước 1–181', category: 'accessory', sheet: 'runners_d', sheetW: 655, sheetH: 864, x: 30, y: 426, w: 240, h: 286, xPct: 4.58, yPct: 49.31, wPct: 36.64, hPct: 33.1, note: 'Trang 4 H3-C1 • Tờ Decal nước Water-slide GK & sticker mắt kim loại (#1–#181)' },
-};
+const _R_SHEETS = [
+  ['runners_a', 544, 727], ['runners_b', 594, 719], ['runners_c', 547, 745], ['runners_d', 655, 864], ['sec12_03b', 522, 780],
+];
+const _pct2 = (v, d) => Math.round((v / d) * 10000) / 100;
 
-const RUNNER_FALLBACK_PARTS = {
-  A1: { totalPieces: 24, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1], ['12', 1], ['13', 1], ['14', 1], ['15', 1], ['16', 1], ['17', 1], ['18', 1], ['19', 1], ['20', 1], ['21', 1], ['22', 1], ['23', 1], ['24', 1], ['25', 1]] },
-  A2: { totalPieces: 17, parts: [['1', 1], ['2', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1], ['12', 1], ['13', 1], ['14', 1], ['15', 1], ['16', 1], ['17', 1], ['18', 1]] },
-  A3: { totalPieces: 29, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 2], ['9', 1], ['10', 1], ['11', 1], ['12', 1], ['13', 1], ['14', 1], ['15', 1], ['16', 1], ['17', 1], ['18', 1], ['19', 1], ['20', 1], ['21', 1], ['22', 1], ['23', 1], ['24', 1], ['25', 1], ['26', 1], ['27', 1], ['28', 1]] },
-  A4: { totalPieces: 21, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1], ['13', 1], ['14', 1], ['15', 1], ['16', 1], ['17', 1], ['18', 1], ['19', 1], ['20', 1], ['21', 1], ['22', 1]] },
-  A5: { totalPieces: 34, parts: [['1', 2], ['2', 2], ['3', 2], ['4', 4], ['5', 4], ['7', 2], ['8', 2], ['9', 2], ['10', 2], ['11', 2], ['12', 2], ['13', 2], ['14', 2], ['15', 2], ['16', 2]] },
-  A6: { totalPieces: 18, parts: [['1', 4], ['2', 1], ['3', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 2], ['10', 1], ['11', 2], ['12', 2], ['13', 2]] },
-  A7: { totalPieces: 11, parts: [['2', 1], ['3', 1], ['4', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1], ['17', 1], ['18', 1]] },
-  A8: { totalPieces: 32, parts: [['1', 2], ['2', 2], ['3', 2], ['4', 2], ['5', 2], ['6', 2], ['8', 2], ['9', 2], ['10', 2], ['11', 2], ['12', 2], ['13', 2], ['14', 2], ['15', 2], ['16', 2], ['17', 2]] },
-  A9: { totalPieces: 15, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1], ['12', 1], ['15', 1], ['16', 1], ['19', 1]] },
-  B1: { totalPieces: 36, parts: [['1', 2], ['2', 2], ['3', 2], ['4', 2], ['5', 2], ['6', 2], ['7', 2], ['8', 2], ['9', 2], ['10', 2], ['11', 2], ['12', 2], ['13', 2], ['15', 2], ['16', 2], ['18', 2], ['19', 2], ['20', 2]] },
-  B2: { totalPieces: 48, parts: [['1', 4], ['2', 2], ['3', 2], ['4', 2], ['5', 4], ['6', 2], ['7', 2], ['8', 2], ['9', 2], ['10', 2], ['11', 2], ['12', 2], ['13', 2], ['14', 2], ['15', 2], ['16', 2], ['17', 2], ['18', 2], ['19', 4], ['20', 2], ['21', 2]] },
-  B3: { totalPieces: 28, parts: [['1', 4], ['2', 2], ['3', 2], ['5', 2], ['6', 2], ['7', 2], ['8', 2], ['9', 2], ['10', 2], ['11', 2], ['12', 2], ['13', 2], ['14', 2]] },
-  B4: { totalPieces: 24, parts: [['1', 2], ['2', 2], ['3', 2], ['5', 2], ['6', 2], ['7', 2], ['8', 2], ['9', 2], ['10', 2], ['11', 2], ['12', 2], ['13', 2]] },
-  C1: { totalPieces: 4, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1]] },
-  C2: { totalPieces: 18, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1], ['12', 1], ['13', 1], ['14', 1], ['15', 1], ['16', 1], ['17', 1], ['18', 1]] },
-  C3: { totalPieces: 8, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1]] },
-  C4: { totalPieces: 27, parts: [['1', 1], ['2', 2], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 2], ['12', 1], ['13', 1], ['15', 1], ['16', 1], ['17', 1], ['18', 1], ['19', 1], ['20', 1], ['21', 1], ['22', 1], ['23', 1], ['24', 1], ['25', 1], ['26', 1]] },
-  C5: { totalPieces: 25, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1], ['12', 1], ['13', 1], ['15', 1], ['16', 1], ['17', 1], ['18', 1], ['19', 1], ['20', 2], ['21', 1], ['22', 1], ['23', 1], ['24', 1], ['25', 1]] },
-  C6: { totalPieces: 21, parts: [['1', 2], ['2', 1], ['3', 6], ['4', 6], ['5', 6]] },
-  D1: { totalPieces: 17, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1], ['13', 1], ['14', 1], ['15', 1], ['16', 1], ['17', 1], ['18', 1]] },
-  D2: { totalPieces: 20, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 2], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1], ['12', 1], ['13', 1], ['14', 1], ['15', 1], ['16', 1], ['17', 1], ['18', 1], ['19', 1]] },
-  D3: { totalPieces: 11, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1]] },
-  E1: { totalPieces: 24, parts: [['1', 24]] },
-  E2: { totalPieces: 96, parts: [['1', 48], ['2', 24], ['3', 24]] },
-  E3: { totalPieces: 84, parts: [['1', 24], ['2', 12], ['3', 12], ['4', 12], ['5', 12], ['6', 12]] },
-  E4: { totalPieces: 80, parts: [['1', 4], ['2', 2], ['3', 2], ['4', 4], ['5', 24], ['6', 12], ['7', 24], ['8', 4], ['9', 2], ['11', 2]] },
-  E5: { totalPieces: 40, parts: [['1', 24], ['2', 2], ['3', 2], ['4', 2], ['5', 2], ['6', 2], ['7', 2], ['8', 2], ['9', 2]] },
-  E6: { totalPieces: 36, parts: [['1', 24], ['2', 12]] },
-  F1: { totalPieces: 9, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1]] },
-  F2: { totalPieces: 6, parts: [['1', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1]] },
-  F3: { totalPieces: 10, parts: [['1', 6], ['2', 2], ['3', 2]] },
-  G1: { totalPieces: 45, parts: [['1', 1], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1], ['12', 2], ['13', 1], ['14', 1], ['15', 1], ['16', 1], ['17', 1], ['18', 1], ['19', 2], ['20', 2], ['21', 1], ['22', 1], ['23', 1], ['24', 2], ['25', 1], ['26', 1], ['27', 1], ['28', 2], ['29', 1], ['30', 1], ['31', 1], ['32', 1], ['33', 1], ['34', 4], ['35', 1], ['36', 1], ['37', 1]] },
-  G2: { totalPieces: 44, parts: [['1', 4], ['2', 2], ['3', 2], ['4', 2], ['5', 2], ['6', 4], ['7', 4], ['8', 2], ['9', 2], ['10', 2], ['11', 2], ['12', 2], ['15', 2], ['16', 2], ['17', 2], ['18', 4], ['19', 2], ['20', 2]] },
-  G3: { totalPieces: 23, parts: [['1', 2], ['2', 1], ['3', 1], ['4', 2], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1], ['12', 1], ['13', 2], ['14', 2], ['15', 4], ['16', 2]] },
-  G4: { totalPieces: 30, parts: [['1', 5], ['2', 5], ['4', 2], ['5', 2], ['6', 1], ['7', 2], ['8', 1], ['9', 2], ['10', 2], ['11', 2], ['12', 2], ['13', 4]] },
-  G5: { totalPieces: 15, parts: [['1', 2], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 2], ['8', 2], ['9', 4]] },
-  G6: { totalPieces: 7, parts: [['1', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1]] },
-};
+export const RUNNER_VISUAL_CROPS = Object.fromEntries([
+  ['A1', 'Trắng Giáp Chính', 0, 44, 62, 148, 162, 'Trang 1 H1-C1 • Giáp trắng chính (24 mảnh / 24 mã)'],
+  ['A2', 'Xanh Đen Ngực', 0, 192, 48, 126, 163, 'Trang 1 H1-C2 • Giáp xanh đen ngực (17 mảnh / 17 mã)'],
+  ['A3', 'Xám Khung Thân', 0, 323, 47, 157, 168, 'Trang 1 H1-C3 • Khung xám thân trên (29 mảnh / 28 mã)'],
+  ['A4', 'Xanh Đen Eo', 0, 29, 234, 148, 182, 'Trang 1 H2-C1 • Giáp xanh đen eo & váy (21 mảnh / 21 mã)'],
+  ['A5', 'Xám Sáng Phân Mảng', 0, 176, 319, 156, 104, 'Trang 1 H2-Giữa dưới • Xám sáng phân mảng (34 mảnh • vỉ đôi đối xứng)'],
+  ['A6', 'Xanh Đậm Viền Vai', 0, 180, 215, 151, 104, 'Trang 1 H2-Giữa trên • Xanh đậm viền vai (18 mảnh / 11 mã)'],
+  ['A7', 'Xanh Đen Backpack', 0, 24, 417, 144, 105, 'Trang 1 H3-C1 • Vỏ xanh đen chữ L Backpack (11 mảnh / 11 mã)'],
+  ['A8', 'Gunmetal Khung Tay', 0, 176, 319, 156, 104, 'Trang 1 H2-Giữa dưới • Gunmetal khung tay đúp (32 mảnh / 16 mã • sách gốc gộp khung A5)'],
+  ['A9', 'Gunmetal Bàn Tay', 0, 343, 220, 157, 201, 'Trang 1 H2-C3 • Gunmetal cặp bàn tay & khớp (15 mảnh / 15 mã)'],
+  ['B1', 'Trắng Giáp Chân', 0, 343, 438, 157, 226, 'Trang 1 H3-C3 • Giáp trắng chân loe (36 mảnh • 2 vỉ cho 2 chân)'],
+  ['B2', 'Xám Lạnh Giáp Đùi', 0, 174, 434, 154, 218, 'Trang 1 H3-C2 • Giáp xám lạnh đùi & ống quyển (48 mảnh • 2 vỉ cho 2 chân)'],
+  ['B3', 'Gunmetal Khung Chân', 1, 54, 70, 140, 160, 'Trang 2 H1-C1 • Gunmetal khung xương chân (28 mảnh • 2 vỉ cho 2 chân)'],
+  ['B4', 'Xanh Đen Bàn Chân', 1, 218, 70, 148, 82, 'Trang 2 H1-Giữa trên • Xanh đen bàn chân (24 mảnh • 2 vỉ cho 2 chân)'],
+  ['C1', 'Gunmetal Thân Súng', 1, 393, 68, 123, 123, 'Trang 2 H1-C3 • Gunmetal 2 nửa thân súng Beam Rifle (4 mảnh / 4 mã)'],
+  ['C2', 'Trắng Mặt Khiên', 1, 43, 244, 157, 188, 'Trang 2 H2-C1 • Mặt trắng lớn Khiên chắn GK (18 mảnh / 18 mã)'],
+  ['C3', 'Xanh Đen Giữa Khiên', 1, 215, 161, 153, 72, 'Trang 2 H1-Giữa dưới • Sống xanh đen giữa Khiên (8 mảnh / 8 mã)'],
+  ['C4', 'Xanh Đen Hốc Đẩy', 1, 217, 254, 157, 196, 'Trang 2 H2-C2 • Vỏ xanh đen hốc đẩy Backpack & Khiên (27 mảnh / 25 mã)'],
+  ['C5', 'Xám Chi Tiết Vũ Khí', 1, 388, 195, 161, 187, 'Trang 2 H2-C3 trên • Xám lõi vũ khí & ống phóng khiên (25 mảnh / 24 mã)'],
+  ['C6', 'Xám Khớp Vòng & Đế', 1, 390, 389, 166, 102, 'Trang 2 H2-C3 dưới • Xám vòng khớp & gá treo Funnel (21 mảnh / 5 mã)'],
+  ['D1', 'Xám Đậm Thân Bazooka', 1, 37, 460, 161, 224, 'Trang 2 H3-C1 • Xám đậm hộp khóa nòng Hyper Bazooka (17 mảnh / 17 mã)'],
+  ['D2', 'Trắng Nòng Bazooka', 1, 214, 470, 174, 214, 'Trang 2 H3-C2 • Ống nòng trắng Hyper Bazooka (20 mảnh / 19 mã)'],
+  ['D3', 'Gunmetal Ống Phóng', 1, 397, 527, 164, 121, 'Trang 2 H3-C3 • Gunmetal loa đuôi ống phóng Bazooka (11 mảnh / 11 mã)'],
+  ['E1', 'Xám Lõi Fin Funnel', 2, 47, 54, 117, 166, 'Trang 3 H1-C1 • Thanh xám lõi cánh Fin Funnel (24 mảnh • nhiều vỉ lặp cho 12 cánh)'],
+  ['E2', 'Trắng Cánh Fin Funnel', 2, 376, 48, 150, 179, 'Trang 3 H1-C3 • Bản cánh trắng dài Fin Funnel (96 mảnh • nhiều vỉ lặp cho 12 cánh)'],
+  ['E3', 'Xám Bản Lề Funnel', 2, 190, 48, 155, 158, 'Trang 3 H1-C2 • Khớp bản lề chữ H/C Fin Funnel (84 mảnh • nhiều vỉ lặp cho 12 cánh)'],
+  ['E4', 'Vàng Cam Lõi Đẩy', 2, 41, 239, 130, 197, 'Trang 3 H2-C1 • Lõi vàng cam hốc phản lực Funnel (80 mảnh / 10 mã)'],
+  ['E5', 'Vàng Giáp Phản Lực', 2, 195, 227, 149, 209, 'Trang 3 H2-C2 • Ốp vàng giáp phản lực (40 mảnh / 9 mã)'],
+  ['E6', 'Đen Khóa Đầu Funnel', 2, 380, 220, 146, 112, 'Trang 3 H2-C3 trên • Ngàm đen khóa đầu Fin Funnel (36 mảnh / 2 mã)'],
+  ['F1', 'Đen Trụ Action Base', 2, 393, 332, 133, 218, 'Trang 3 H2-C3 dưới • Ray trụ đen khóa cóc Action Base (9 mảnh / 9 mã)'],
+  ['F2', 'Đen Tay Đỡ Đế', 2, 38, 473, 156, 233, 'Trang 3 H3-C1 • Hai má trụ đỡ đen & thanh chống đế (6 mảnh / 6 mã)'],
+  ['F3', 'Trong Suốt Thanh Bay', 4, 56, 32, 178, 282, 'Trang cuối sec12_03b • Túi thanh giá đỡ bay trong suốt rời F3①–③ (10 mảnh / 3 mã)'],
+  ['G1', 'Vàng V-Fin & Khe Gió', 2, 214, 470, 152, 230, 'Trang 3 H3-C2 • Vàng kim sừng V-Fin 4 nhánh & khe gió ngực (45 mảnh / 37 mã)'],
+  ['G2', 'Bạc Kim Loại Vernier', 2, 382, 563, 144, 130, 'Trang 3 H3-C3 • Bạc kim loại loa chuông Vernier & piston (44 mảnh / 18 mã)'],
+  ['G3', 'Xám Khớp Trục Chịu Lực', 3, 34, 38, 148, 158, 'Trang 4 H1-C1 • Nhựa xám chịu lực trục khớp lớn (23 mảnh / 15 mã)'],
+  ['G4', 'Xám Khớp Cầu & Kẹp', 3, 226, 37, 152, 159, 'Trang 4 H1-C2 • Nhựa xám khớp cầu & kẹp chữ H Funnel (30 mảnh / 12 mã)'],
+  ['G5', 'Xanh Lục Psycho/Mắt', 3, 409, 34, 112, 118, 'Trang 4 H1-C3 • Nhựa trong xanh lục mắt kép & cảm biến Psycho (15 mảnh / 9 mã)'],
+  ['G6', 'Hồng Trong Beam Saber', 3, 538, 36, 90, 126, 'Trang 4 H1-C4 • Nhựa trong hồng tia hiệu ứng Beam Saber (7 mảnh / 7 mã)'],
+  ['BASE', 'Đế Bát Giác Action Base', 3, 34, 218, 202, 192, 'Trang 4 H2-C1 • Bệ đế bát giác Action Base đúc rời nguyên tấm (1 tấm phụ kiện)'],
+  ['PE_A47', 'Tấm Kim Loại Photo-Etch A47', 3, 242, 215, 266, 122, 'Trang 4 H2-C2 • Tấm kim loại khắc axit vàng đồng Photo-Etch A47 (mã 1–22, A, B)'],
+  ['DECAL', 'Tờ Decal Nước 1–181', 3, 30, 426, 240, 286, 'Trang 4 H3-C1 • Tờ Decal nước Water-slide GK & sticker mắt kim loại (#1–#181)'],
+].map(([code, label, si, x, y, w, h, note], i) => {
+  const [sheet, sheetW, sheetH] = _R_SHEETS[si];
+  return [code, { code, label, category: i < 37 ? 'runner' : 'accessory', sheet, sheetW, sheetH, x, y, w, h, xPct: _pct2(x, sheetW), yPct: _pct2(y, sheetH), wPct: _pct2(w, sheetW), hPct: _pct2(h, sheetH), note }];
+}));
+
+const RUNNER_FALLBACK_PARTS = Object.fromEntries(
+  'A1:24|1-4,6-25;A2:17|1-2,4-18;A3:29|1-7,8*2,9-28;A4:21|1-11,13-22;A5:34|1-3*2,4-5*4,7-16*2;A6:18|1*4,2-3,6-8,9*2,10,11-13*2;A7:11|2-4,6-11,17-18;A8:32|1-6*2,8-17*2;A9:15|1-12,15-16,19;B1:36|1-13*2,15-16*2,18-20*2;B2:48|1*4,2-4*2,5*4,6-18*2,19*4,20-21*2;B3:28|1*4,2-3*2,5-14*2;B4:24|1-3*2,5-13*2;C1:4|1-4;C2:18|1-18;C3:8|1-8;C4:27|1,2*2,3-10,11*2,12-13,15-26;C5:25|1-13,15-19,20*2,21-25;C6:21|1*2,2,3-5*6;D1:17|1-11,13-18;D2:20|1-5,6*2,7-19;D3:11|1-11;E1:24|1*24;E2:96|1*48,2-3*24;E3:84|1*24,2-6*12;E4:80|1*4,2-3*2,4*4,5*24,6*12,7*24,8*4,9*2,11*2;E5:40|1*24,2-9*2;E6:36|1*24,2*12;F1:9|1-5,7-10;F2:6|1,3-7;F3:10|1*6,2-3*2;G1:45|1-11,12*2,13-18,19-20*2,21-23,24*2,25-27,28*2,29-33,34*4,35-37;G2:44|1*4,2-5*2,6-7*4,8-12*2,15-17*2,18*4,19-20*2;G3:23|1*2,2-3,4*2,6-12,13-14*2,15*4,16*2;G4:30|1-2*5,4-5*2,6,7*2,8,9-12*2,13*4;G5:15|1*2,2-6,7-8*2,9*4;G6:7|1,3-8'
+    .split(';').map((row) => {
+      const [head, body] = row.split('|');
+      const [code, tot] = head.split(':');
+      const parts = [];
+      for (const tok of body.split(',')) {
+        const [rng, qStr] = tok.split('*');
+        const q = qStr ? Number(qStr) : 1;
+        const [a, b] = rng.split('-').map(Number);
+        for (let n = a; n <= (b ?? a); n++) parts.push([String(n), q]);
+      }
+      return [code, { totalPieces: Number(tot), parts }];
+    })
+);
 
 const SAFE_DATA_IMAGE_RE = /^data:image\/(?:webp|png|jpe?g|gif|avif);base64,[A-Za-z0-9+/=]+$/i;
 const SAFE_REL_IMAGE_RE = /^\/[A-Za-z0-9._~/-]+(?:\?[A-Za-z0-9._~=&%-]*)?$/;

@@ -394,19 +394,50 @@ def test_t1_r6_f03_per_kit_local_storage_isolates_rx93_and_rx78_progress_complet
     page.locator("#builderNotesInput").fill("Ghi chú riêng RX-93 v4")
 
     switch_kit_via_switcher(page, KIT2_ID)
+    # Contract §3: Non-GLB kit opens cleanly on Sách 2D in 2D-Only mode with zero RX-93 bleed
+    expect(page.locator("#tab-2d")).to_be_visible()
+    minfo_rx78 = call_studio_debug(page, "getModelInfo")
+    assert minfo_rx78.get("source") == "2d-only" and minfo_rx78.get("upgradedFromGLB") is False
     st_rx78 = call_studio_debug(page, "getState")
     assert pick_first(st_rx78, "completedSteps", default=[]) == [], (
         f"[R6-F3 ISOLATION VIOLATION] RX-93 completedSteps leaked into RX-78: {st_rx78}"
     )
+    assert (st_rx78.get("notes") or "") == "", (
+        f"[R6-F3 ISOLATION VIOLATION] RX-93 notes leaked into RX-78: {st_rx78}"
+    )
+
+    # Complete Step 1-1 directly inside Sách 2D on the 2D-Only kit
+    chk_2d = page.locator('article.pdf-sheet[data-step-id="1-1"] [data-book-step-done="1-1"]').first
+    chk_2d.scroll_into_view_if_needed()
+    if not chk_2d.is_checked():
+        chk_2d.click()
+    expect(page.locator("#kpiDoneSteps")).to_contain_text(re.compile(r"1\s*/\s*24"))
+
+    # Switch to 3D tab: honest 2D-Only notice banner + unobstructed inspector notes input
+    switch_main_tab(page, "3d")
+    expect(page.locator("#webglStatusCard.is-2d-only")).to_be_visible()
+    expect(page.locator("#btnRetryWebGL")).to_be_hidden()
     assert (page.locator("#builderNotesInput").input_value() or "") == ""
     page.locator("#builderNotesInput").fill("Ghi chú riêng RX-78 Beyond Global")
 
     ls_rx93 = read_kit_local_storage(page, DEFAULT_KIT_ID)
     ls_rx78 = read_kit_local_storage(page, KIT2_ID)
     assert "2-9" in ls_rx93.get("completedSteps", [])
+    assert "1-1" not in ls_rx93.get("completedSteps", [])
     assert "RX-93 v4" in ls_rx93.get("notes", "")
-    assert "RX-78 Beyond Global" in ls_rx78.get("notes", "")
+    assert "1-1" in ls_rx78.get("completedSteps", [])
     assert "2-9" not in ls_rx78.get("completedSteps", [])
+    assert "RX-78 Beyond Global" in ls_rx78.get("notes", "")
+
+    # Verify full reload persistence on the non-GLB 2D-Only kit
+    page.reload(wait_until="domcontentloaded")
+    wait_workshop_ready(page, KIT2_ID)
+    expect(page.locator("#tab-2d")).to_be_visible()
+    st_reloaded = call_studio_debug(page, "getState")
+    assert "1-1" in st_reloaded.get("completedSteps", [])
+    assert "RX-78 Beyond Global" in (st_reloaded.get("notes") or "")
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
 
 
 def test_t1_r6_f03_legacy_rx93_v3_local_storage_automatically_migrates_into_v4_on_boot(
@@ -464,61 +495,205 @@ def test_t1_r6_f03_rx93_firestore_payload_preserves_strict_9_key_contract_under_
 # R6-F4 — Multi-Kit 3D Engine & Dual-Theme Scene Harmonization (5 tests)
 # ===========================================================================
 
+def _assert_non_glb_2d_only_contract(
+    page: Page,
+    expected_kit_id: str,
+    expected_svg_tokens: tuple[str, ...],
+) -> str:
+    """
+    Strictly verify PROJECT.md Round 8 Binding Contract §3 (`Non-GLB Kit 2D-Only Policy`):
+    1. `modelUrl` is null; `getModelInfo()` reports `source == '2d-only'`, `upgradedFromGLB == False`,
+       `totalPartGroups == 0`, `glbMeshCount == 0`; `visiblePartCount == 0`; `sprue.visible == False`.
+    2. Entering the kit lands cleanly on Sách 2D (`#tab-2d` visible) with crisp, theme-synced,
+       kit-specific 2D SVG blueprint (zero RX-93 bleed, zero hardcoded white paper hex).
+    3. Switching to `[data-tab="3d"]` displays the honest `2D-Only` notice card (`#webglStatusCard.is-2d-only`,
+       `#btnRetryWebGL` hidden, `[data-2d-only-actions]` visible) and renders ZERO crude procedural 3D boxes
+       (`nonZeroAlpha == 0`), with zero console/page errors.
+    """
+    info = get_kit_info(page)
+    assert info.get("id") == expected_kit_id, f"Expected kit {expected_kit_id}, got {info}"
+    assert info.get("modelUrl") in (None, ""), f"Expected non-GLB modelUrl=null, got {info}"
+
+    minfo = call_studio_debug(page, "getModelInfo")
+    assert minfo.get("source") == "2d-only", f"[Contract §3] Expected source='2d-only', got {minfo}"
+    assert minfo.get("upgradedFromGLB") is False and minfo.get("glbLoaded") is False, minfo
+    assert int(minfo.get("totalPartGroups", -1)) == 0, f"[Contract §3] Expected 0 procedural groups: {minfo}"
+    assert int(minfo.get("glbMeshCount", -1)) == 0, minfo
+
+    st = call_studio_debug(page, "getState")
+    assert int(pick_first(st, "visiblePartCount", "visibleParts", default=-1)) == 0, (
+        f"[Contract §3] Expected visiblePartCount === 0 on 2D-Only kit, got {st}"
+    )
+    sprue = call_studio_debug(page, "getSprueStats")
+    assert bool(pick_first(sprue, "visible", "sprueVisible")) is False, (
+        f"[Contract §3] Expected sprue.visible === false on 2D-Only kit, got {sprue}"
+    )
+    assert int(pick_first(sprue, "runnerCount", default=0)) == 0, sprue
+
+    # Default landing on Sách 2D (#tab-2d) with crisp kit-specific blueprint and zero RX-93 bleed
+    expect(page.locator("#tab-2d")).to_be_visible()
+    svg = get_2d_step_svg(page, "1-1")
+    svg_info = svg.evaluate(
+        """(s) => ({
+            html: s.outerHTML || '',
+            text: (s.textContent || '').trim(),
+            primitives: s.querySelectorAll('path, rect, circle, ellipse, line, polygon, polyline').length,
+            viewBox: s.getAttribute('viewBox') || ''
+        })"""
+    )
+    assert svg_info["viewBox"] != "" and int(svg_info["primitives"]) >= 10, svg_info
+    assert "var(--bp-" in svg_info["html"], (
+        f"[Contract §3] Expected theme-tokenized --bp-* SVG on {expected_kit_id} 1-1"
+    )
+    assert "#F8F7F4" not in svg_info["html"].upper() and "#F8FAFC" not in svg_info["html"].upper(), (
+        f"[Contract §3] Hardcoded light paper slab hex found in {expected_kit_id} 1-1 SVG"
+    )
+    sheet_txt = (page.locator('article.pdf-sheet[data-step-id="1-1"]').first.text_content() or "").upper()
+    assert "RX-93" not in sheet_txt and "FIN FUNNEL" not in sheet_txt, (
+        f"[Contract §3 BLEED] RX-93 text leaked into {expected_kit_id} Sách 2D: {sheet_txt[:220]!r}"
+    )
+    for tok in expected_svg_tokens:
+        assert tok.upper() in sheet_txt, (
+            f"[Contract §3] Expected kit token {tok!r} in {expected_kit_id} Step 1-1 sheet, got {sheet_txt[:240]!r}"
+        )
+
+    # Switching to 3D tab shows honest 2D-Only banner with zero procedural boxes and zero errors
+    switch_main_tab(page, "3d")
+    wait_raf_frames(page, 2)
+    expect(page.locator("#webglStatusOverlay")).to_be_visible()
+    card = page.locator("#webglStatusCard")
+    expect(card).to_be_visible()
+    assert bool(card.evaluate("el => el.classList.contains('is-2d-only')")), (
+        f"[Contract §3] #webglStatusCard missing .is-2d-only on {expected_kit_id}"
+    )
+    expect(page.locator("#webglStatusTitle")).to_contain_text(re.compile(r"2D\s*Only", re.I))
+    expect(page.locator("#btnRetryWebGL")).to_be_hidden()
+    expect(page.locator('[data-2d-only-actions] [data-action="open-2d-manual"]')).to_be_visible()
+    expect(page.locator('[data-2d-only-actions] [data-action="open-rx93-3d"]')).to_be_visible()
+
+    px = sample_webgl_canvas(page, patch_size=180)
+    assert px["nonZeroAlpha"] == 0, (
+        f"[Contract §3 VIOLATION] Non-GLB kit {expected_kit_id} rendered procedural 3D pixels: {px}"
+    )
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
+    return str(svg_info["html"])
+
+
 def test_t1_r6_f04_rx78_beyond_global_builds_live_procedural_mecha_3d_webgl2_scene(
     kit2_page: Page,
 ) -> None:
-    info = get_kit_info(kit2_page)
-    assert info.get("id") == KIT2_ID
-    px = sample_webgl_canvas(kit2_page, patch_size=180)
-    assert px["hasWebGL2"] is True
-    assert px["nonZeroAlpha"] > 400 and px["quantizedColors"] >= 4, (
-        f"[R6-F4] RX-78 procedural mecha rendered blank/flat in WebGL2: {px}"
+    # Fresh reload verifies real cold-entry behavior of /kit/rx78-beyond-global under Contract §3
+    kit2_page.reload(wait_until="domcontentloaded")
+    wait_workshop_ready(kit2_page, expected_kit_id=KIT2_ID)
+
+    _assert_non_glb_2d_only_contract(
+        kit2_page,
+        KIT2_ID,
+        expected_svg_tokens=("RX-78-2", "BANDAI 2D BLUEPRINT", "A1①", "A2①"),
     )
-    set_step_anim_progress(kit2_page, 10)
-    sprue = call_studio_debug(kit2_page, "getSprueStats")
-    assert bool(pick_first(sprue, "visible", "sprueVisible")) is True
+    # Clicking the honest 2D-Only banner's primary CTA returns smoothly to Sách 2D
+    kit2_page.locator('[data-2d-only-actions] [data-action="open-2d-manual"]').click()
+    expect(kit2_page.locator("#tab-2d")).to_be_visible()
+    assert get_console_errors(kit2_page) == []
+    assert get_page_errors(kit2_page) == []
 
 
 def test_t1_r6_f04_mnq_aobing_and_snaa_lancelot_render_distinct_3d_color_palettes_in_webgl2(
     page: Page, base_url: str
 ) -> None:
     open_kit_workshop(page, base_url, "mnq-xh05-aobing")
-    set_stage_mode_3d(page, "fullkit")
-    wait_raf_frames(page, 4)
-    px_mnq = sample_webgl_canvas(page, patch_size=200)
-    assert px_mnq["hasWebGL2"] is True and px_mnq["nonZeroAlpha"] > 400 and px_mnq["quantizedColors"] >= 4
+    svg_mnq = _assert_non_glb_2d_only_contract(
+        page,
+        "mnq-xh05-aobing",
+        expected_svg_tokens=("MOTOR NUCLEAR", "MNQ-XH05", "C1①", "H2①"),
+    )
+    switch_main_tab(page, "2d")
+    set_theme(page, "dark")
+    wait_raf_frames(page, 2)
+    assert_no_glaring_white_in_dark_mode(
+        page,
+        selectors=("#tab-2d", ".pdf-sheet", ".svg-paper-frame", ".diagram-2d-box", ".step2d-part-tray"),
+        max_luminance=0.25,
+    )
+    assert_svg_has_no_hardcoded_white_bg(page, 'article.pdf-sheet[data-step-id="1-1"] .diagram-2d-box svg', max_luminance=0.25)
+    set_theme(page, "light")
 
     open_kit_workshop(page, base_url, "snaa-yr04-lancelot")
-    set_stage_mode_3d(page, "fullkit")
-    wait_raf_frames(page, 4)
-    px_snaa = sample_webgl_canvas(page, patch_size=200)
-    assert px_snaa["hasWebGL2"] is True and px_snaa["nonZeroAlpha"] > 400 and px_snaa["quantizedColors"] >= 4
-
-    assert px_mnq["checksum"] != px_snaa["checksum"], (
-        "Motor Nuclear Ao Bing and SNAA Lancelot rendered identical WebGL2 framebuffers"
+    svg_snaa = _assert_non_glb_2d_only_contract(
+        page,
+        "snaa-yr04-lancelot",
+        expected_svg_tokens=("SNAA", "YR-04", "E①", "H①"),
     )
+    switch_main_tab(page, "2d")
+    set_theme(page, "dark")
+    wait_raf_frames(page, 2)
+    assert_no_glaring_white_in_dark_mode(
+        page,
+        selectors=("#tab-2d", ".pdf-sheet", ".svg-paper-frame", ".diagram-2d-box", ".step2d-part-tray"),
+        max_luminance=0.25,
+    )
+    assert_svg_has_no_hardcoded_white_bg(page, 'article.pdf-sheet[data-step-id="1-1"] .diagram-2d-box svg', max_luminance=0.25)
+    set_theme(page, "light")
+
+    assert svg_mnq != svg_snaa, (
+        "[Contract §3] Motor Nuclear Ao Bing and SNAA Lancelot rendered identical 2D blueprints"
+    )
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
 
 
 def test_t1_r6_f04_procedural_mecha_supports_gray_cad_and_ghost_xray_modes(
-    kit2_page: Page,
+    page: Page,
 ) -> None:
-    set_stage_mode_3d(kit2_page, "fullkit")
-    set_color_mode_3d(kit2_page, "verified")
-    px_ver = sample_webgl_canvas(kit2_page, patch_size=180)
+    # 1. Verify full live WebGL2 color & X-Ray fidelity on the real GLB-backed RX-93 kit
+    set_stage_mode_3d(page, "fullkit")
+    set_color_mode_3d(page, "verified")
+    px_ver = sample_webgl_canvas(page, patch_size=180)
+    assert px_ver["hasWebGL2"] is True and px_ver["nonZeroAlpha"] > 400
 
-    set_color_mode_3d(kit2_page, "gray_cad")
-    px_gray = sample_webgl_canvas(kit2_page, patch_size=180)
+    set_color_mode_3d(page, "gray_cad")
+    px_gray = sample_webgl_canvas(page, patch_size=180)
     assert px_gray["nonZeroAlpha"] > 350
     assert px_gray["checksum"] != px_ver["checksum"]
     assert px_gray["avgChroma"] < px_ver["avgChroma"] + 1.0
 
-    set_xray_mode_3d(kit2_page, "ghost")
-    px_ghost = sample_webgl_canvas(kit2_page, patch_size=180)
+    set_xray_mode_3d(page, "ghost")
+    px_ghost = sample_webgl_canvas(page, patch_size=180)
     assert px_ghost["nonZeroAlpha"] > 250 and px_ghost["checksum"] != px_gray["checksum"]
 
-    set_xray_mode_3d(kit2_page, "frame_only")
-    px_frame = sample_webgl_canvas(kit2_page, patch_size=180)
+    set_xray_mode_3d(page, "frame_only")
+    px_frame = sample_webgl_canvas(page, patch_size=180)
     assert px_frame["nonZeroAlpha"] > 150
+
+    # 2. Verify non-GLB RX-78 strictly obeys Contract §3 2D-Only guard & dual-theme 2D sync
+    switch_kit_via_switcher(page, KIT2_ID)
+    _assert_non_glb_2d_only_contract(
+        page,
+        KIT2_ID,
+        expected_svg_tokens=("RX-78-2", "A1①"),
+    )
+    switch_main_tab(page, "2d")
+    for theme in ("light", "dark"):
+        set_theme(page, theme)
+        wait_raf_frames(page, 2)
+        svg = get_2d_step_svg(page, "1-1")
+        svg_html = svg.evaluate("s => s.outerHTML || ''")
+        assert "var(--bp-" in svg_html
+        if theme == "dark":
+            assert_no_glaring_white_in_dark_mode(
+                page,
+                selectors=("#tab-2d", ".pdf-sheet", ".svg-paper-frame", ".diagram-2d-box", ".step2d-part-tray"),
+                max_luminance=0.25,
+            )
+            assert_svg_has_no_hardcoded_white_bg(
+                page,
+                'article.pdf-sheet[data-step-id="1-1"] .diagram-2d-box svg',
+                max_luminance=0.25,
+            )
+    set_theme(page, "light")
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
 
 
 def test_t1_r6_f04_light_and_dark_theme_both_render_clear_3d_silhouette_and_neutral_gray_cad(
@@ -746,10 +921,20 @@ def test_t1_r6_f06_clicking_vao_xuong_navigates_to_kit_workshop_and_reflects_per
 ) -> None:
     enter_kit_from_hangar(catalog_page, KIT2_ID)
     assert f"/kit/{KIT2_ID}" in catalog_page.url
-    chk = catalog_page.locator("#chkStepCompleted")
-    chk.scroll_into_view_if_needed()
-    if not chk.is_checked():
-        chk.click()
+
+    # Contract §3: Entering a non-GLB kit opens cleanly on Sách 2D in 2D-Only mode
+    expect(catalog_page.locator("#tab-2d")).to_be_visible()
+    minfo = call_studio_debug(catalog_page, "getModelInfo")
+    assert minfo.get("source") == "2d-only" and minfo.get("upgradedFromGLB") is False
+
+    # Complete Step 1-1 directly inside Sách 2D and verify persistence + top-bar progress
+    chk_2d = catalog_page.locator('article.pdf-sheet[data-step-id="1-1"] [data-book-step-done="1-1"]').first
+    chk_2d.scroll_into_view_if_needed()
+    if not chk_2d.is_checked():
+        chk_2d.click()
+    expect(catalog_page.locator("#kpiDoneSteps")).to_contain_text(re.compile(r"1\s*/\s*24"))
+    ls_rx78 = read_kit_local_storage(catalog_page, KIT2_ID)
+    assert "1-1" in ls_rx78.get("completedSteps", [])
 
     back_btn = require_contract_selector(catalog_page, "#btnBackHangar", "R6-F8 #btnBackHangar").first
     back_btn.click()
@@ -762,6 +947,8 @@ def test_t1_r6_f06_clicking_vao_xuong_navigates_to_kit_workshop_and_reflects_per
     assert re.search(r"(1\s*/\s*24|4\s*%)", card_txt), (
         f"Expected personal progress 1 / 24 (or 4%) reflected on RX-78 Hangar card, got {card_txt!r}"
     )
+    assert get_console_errors(catalog_page) == []
+    assert get_page_errors(catalog_page) == []
 
 
 # ===========================================================================

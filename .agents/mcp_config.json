@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "blender-mcp": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/sandraschi/blender-mcp.git",
+        "blender-mcp"
+      ],
+      "env": {
+        "BLENDER_EXECUTABLE": "/usr/bin/blender",
+        "BLENDER_MCP_LIVE_SESSION": "0"
+      }
+    }
+  }
+}

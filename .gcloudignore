@@ -41,3 +41,6 @@ coverage/
 *.blend1
 *.blend2
 *.blend*
+/pilot_ai3d/
+/preview_audit/
+/scripts/

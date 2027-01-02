@@ -46,6 +46,7 @@ from helpers import (
     extract_funnel_units,
     get_2d_step_svg,
     get_console_errors,
+    get_kit_info,
     get_page_errors,
     get_runner_quick_filter_keys,
     http_fetch,
@@ -1568,16 +1569,59 @@ def test_t2_f16_spa_deep_link_and_query_hash_urls_boot_cleanly_zero_pageerror(
     wait_hangar_ready(page)
     assert get_page_errors(page) == []
 
-    # 2. Workshop deep links for RX-93 and Kit #2 boot Workshop + WebGL2 cleanly
-    for path, expected_kit in (
-        (f"/kit/{DEFAULT_KIT_ID}?step=1-1#preview", DEFAULT_KIT_ID),
-        (f"/kit/{KIT2_ID}", KIT2_ID),
-    ):
-        page.goto(f"{base_url}{path}", wait_until="domcontentloaded")
-        wait_workshop_ready(page, expected_kit)
-        px = sample_webgl_canvas(page)
-        assert px["hasWebGL2"] is True and px["nonZeroAlpha"] > 350
-        assert get_page_errors(page) == []
+    # 2. GLB-backed RX-93 workshop deep link boots Workshop + live WebGL2 cleanly
+    page.goto(f"{base_url}/kit/{DEFAULT_KIT_ID}?step=1-1#preview", wait_until="domcontentloaded")
+    wait_workshop_ready(page, DEFAULT_KIT_ID)
+    assert get_kit_info(page).get("id") == DEFAULT_KIT_ID
+    expect(page.locator("#tab-3d")).to_be_visible()
+    expect(page.locator("#webglStatusOverlay")).to_be_hidden()
+    px_rx93 = sample_webgl_canvas(page)
+    assert px_rx93["hasWebGL2"] is True and px_rx93["nonZeroAlpha"] > 350
+    assert get_page_errors(page) == []
+
+    # 3. Non-GLB Kit #2 deep link boots cleanly under Contract §3 (2D-Only policy)
+    page.goto(f"{base_url}/kit/{KIT2_ID}", wait_until="domcontentloaded")
+    wait_workshop_ready(page, KIT2_ID)
+    assert get_kit_info(page).get("id") == KIT2_ID
+    minfo = call_studio_debug(page, "getModelInfo")
+    assert minfo.get("kitId") == KIT2_ID and minfo.get("source") == "2d-only", minfo
+    assert minfo.get("modelUrl") in (None, "") and minfo.get("glbUrl") in (None, ""), minfo
+    assert minfo.get("upgradedFromGLB") is False and minfo.get("glbLoaded") is False, minfo
+    assert int(minfo.get("totalPartGroups", -1)) == 0 and int(minfo.get("glbMeshCount", -1)) == 0, minfo
+    st = call_studio_debug(page, "getState")
+    assert int(pick_first(st, "visiblePartCount", "visibleParts", default=-1)) == 0, st
+    sprue = call_studio_debug(page, "getSprueStats")
+    assert bool(pick_first(sprue, "visible", "sprueVisible")) is False, sprue
+
+    expect(page.locator("#tab-2d")).to_be_visible()
+    svg = get_2d_step_svg(page, "1-1")
+    svg_info = svg.evaluate(
+        """(s) => ({
+            html: s.outerHTML || '',
+            primitives: s.querySelectorAll('path, rect, circle, ellipse, line, polygon, polyline').length,
+            viewBox: s.getAttribute('viewBox') || ''
+        })"""
+    )
+    assert svg_info["viewBox"] != "" and int(svg_info["primitives"]) >= 10, svg_info
+    assert "var(--bp-" in svg_info["html"]
+    sheet_txt = (page.locator('article.pdf-sheet[data-step-id="1-1"]').first.text_content() or "").upper()
+    assert "RX-93" not in sheet_txt and "FIN FUNNEL" not in sheet_txt
+    assert "RX-78-2" in sheet_txt and "BANDAI 2D BLUEPRINT" in sheet_txt
+
+    switch_main_tab(page, "3d")
+    wait_raf_frames(page, 2)
+    expect(page.locator("#webglStatusOverlay")).to_be_visible()
+    card = page.locator("#webglStatusCard")
+    expect(card).to_be_visible()
+    assert bool(card.evaluate("el => el.classList.contains('is-2d-only')"))
+    expect(page.locator("#webglStatusTitle")).to_contain_text(re.compile(r"2D\s*Only", re.I))
+    expect(page.locator("#btnRetryWebGL")).to_be_hidden()
+    expect(page.locator('[data-2d-only-actions] [data-action="open-2d-manual"]')).to_be_visible()
+    expect(page.locator('[data-2d-only-actions] [data-action="open-rx93-3d"]')).to_be_visible()
+    px_rx78 = sample_webgl_canvas(page, patch_size=400)
+    assert px_rx78["hasWebGL2"] is True and px_rx78["nonZeroAlpha"] == 0, px_rx78
+    assert get_console_errors(page) == []
+    assert get_page_errors(page) == []
 
 
 def test_t2_f16_responsive_orientation_resize_360x740_to_844x390_to_1440x900(page: Page) -> None:
